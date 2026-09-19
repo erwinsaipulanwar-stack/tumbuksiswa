@@ -668,6 +668,7 @@ function initOtsForm() {
     const otsResultInv  = document.getElementById('otsResultInvoice');
     const btnPrintOts   = document.getElementById('btnPrintOts');
     const otsJumlahInput = document.getElementById('otsJumlahInput');
+    const otsTierSelect  = document.getElementById('otsTierSelect');
     const otsQrisBox     = document.getElementById('otsQrisBox');
     const otsQrisImage   = document.getElementById('otsQrisImage');
     const otsQrisLoader  = document.getElementById('otsQrisLoader');
@@ -713,53 +714,6 @@ function initOtsForm() {
             otsQrisLoader.style.display = 'none';
         }
     }
-
-    otsJumlahInput.addEventListener('input', renderOtsQris);
-    document.querySelectorAll('input[name="otsMetode"]').forEach(radio => {
-        radio.addEventListener('change', renderOtsQris);
-    });
-
-    otsForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-
-        const jumlah = parseInt(otsJumlahInput.value) || 0;
-        const metode = document.querySelector('input[name="otsMetode"]:checked')?.value;
-
-        if (jumlah < 1) { showToast('Jumlah orang minimal 1!', 'danger'); return; }
-        if (!metode)    { showToast('Pilih metode bayar dulu!', 'danger'); return; }
-
-        btnSubmitOts.disabled  = true;
-        btnSubmitOts.innerText = 'Memproses...';
-
-        try {
-            const { data, error } = await sb.rpc('checkout_order_ots', {
-                p_jumlah_tiket: jumlah,
-                p_metode_pembayaran: metode
-            });
-            if (error) throw error;
-
-            const result = data[0];
-            otsResultInv.textContent = result.invoice_code;
-            otsResultBox.style.display = 'block';
-
-            if (btnPrintOts) {
-                btnPrintOts.onclick = () => printTicketCyberpunk(result.order_id);
-            }
-
-            showToast('Tiket OTS berhasil disimpan!', 'success');
-            await fetchDataFromSupabase(true);
-
-            otsForm.reset();
-            otsQrisBox.style.display = 'none';
-        } catch (err) {
-            console.error(err);
-            showToast(`Gagal: ${err.message}`, 'danger');
-        } finally {
-            btnSubmitOts.disabled  = false;
-            btnSubmitOts.innerText = 'Catat & Simpan Tiket';
-        }
-    });
-
 
     // Re-generate QRIS tiap kali tier/jumlah/metode berubah
     otsTierSelect.addEventListener('change', renderOtsQris);
