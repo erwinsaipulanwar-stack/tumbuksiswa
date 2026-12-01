@@ -347,63 +347,119 @@
                     </section>
 
                     <!-- SECTION: TIKET OTS (AKSES OWNER & GATE TICKETING) -->
+                    <!-- SECTION: TIKET OTS (AKSES OWNER & GATE TICKETING) -->
                     <section id="section-ots" class="content-section">
-                        <div class="card-panel" style="max-width: 480px; padding: 24px;">
-                            <h2 class="hud-title" style="margin-bottom: 20px;">JUAL TIKET <span>OTS</span></h2>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px; align-items: start; max-width: 1020px;">
+                            <!-- KOLOM KIRI: FORM KASIR OTS -->
+                            <div class="card-panel" style="padding: 24px;">
+                                <h2 class="hud-title" style="margin-bottom: 20px;">JUAL TIKET <span>OTS</span></h2>
 
-                            <div id="otsStatusAlert" style="display:none; padding:12px; border-radius:8px; margin-bottom:16px; background:rgba(205,1,0,0.15); border:1px solid #CD0100; color:#ff6b6b; font-size:13px;"></div>
+                                <div id="otsStatusAlert" style="display:none; padding:12px; border-radius:8px; margin-bottom:16px; background:rgba(205,1,0,0.15); border:1px solid #CD0100; color:#ff6b6b; font-size:13px;"></div>
 
-                            <form id="otsForm" class="modern-form">
-                                <div class="form-group">
-                                    <label for="otsTierSelect">Kategori Tiket OTS</label>
-                                    <select id="otsTierSelect" class="modern-input" required>
-                                        <option value="">Memuat kategori OTS...</option>
-                                    </select>
+                                <form id="otsForm" class="modern-form">
+                                    <div class="form-group">
+                                        <label for="otsTierSelect">Kategori Tiket OTS</label>
+                                        <select id="otsTierSelect" class="modern-input" required>
+                                            <option value="">Memuat kategori OTS...</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="otsJumlahInput">Jumlah Orang</label>
+                                        <input type="number" id="otsJumlahInput" class="modern-input" min="1" max="20" value="1" required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label>Metode Bayar</label>
+                                        <div style="display:flex; gap:16px; margin-top:8px;">
+                                            <label style="display:flex; align-items:center; gap:6px; font-weight:normal; cursor:pointer;">
+                                                <input type="radio" name="otsMetode" value="CASH" checked> Cash
+                                            </label>
+                                            <label style="display:flex; align-items:center; gap:6px; font-weight:normal; cursor:pointer;">
+                                                <input type="radio" name="otsMetode" value="QRIS"> QRIS
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <div style="padding:12px; border-radius:8px; background:rgba(255,255,255,0.03); border:1px solid var(--border-color); margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
+                                        <span style="font-size:12px; color:#888;">TOTAL TAGIHAN OTS</span>
+                                        <strong id="otsTotalText" style="font-size:18px; color:#fff;">Rp 0</strong>
+                                    </div>
+
+                                    <div id="otsQrisBox" style="display:none; margin-top:12px; margin-bottom:14px; text-align:center;">
+                                        <p style="font-size:13px; color:var(--text-gray); margin-bottom:10px;">
+                                            Scan QRIS: <strong id="otsQrisNominal" style="color:#fff;"></strong>
+                                        </p>
+                                        <div style="background:#fff; border-radius:12px; padding:14px; display:inline-flex; align-items:center; justify-content:center; min-height:208px; min-width:208px;">
+                                            <div id="otsQrisCanvas" style="display:none;"></div>
+                                            <img id="otsQrisImage" src="" alt="QRIS" style="width:180px; height:180px; display:none;">
+                                            <p id="otsQrisLoader" style="font-size:12px; color:#333; max-width:180px; margin:0;">Memuat QRIS...</p>
+                                        </div>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-primary" id="btnSubmitOts" style="width:100%; margin-top:8px;">
+                                        <i class="fa-solid fa-check"></i> Catat & Simpan Tiket OTS
+                                    </button>
+                                </form>
+
+                                <div id="otsResultBox" style="display:none; margin-top:20px; padding:16px; border:1px solid var(--border-color); border-radius:var(--radius-md); background:rgba(0,255,0,0.05);">
+                                    <p style="margin:0 0 8px;">✅ Tersimpan! Invoice: <code id="otsResultInvoice" style="color:#ff003c;"></code></p>
+                                    <button type="button" class="btn btn-primary" id="btnPrintOts" style="width:100%;">
+                                        <i class="fa-solid fa-print"></i> Print Tiket OTS
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- KOLOM KANAN: STATUS & REKAP KASIR OTS -->
+                            <div class="card-panel" style="padding: 24px;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px;">
+                                    <h2 class="hud-title" style="margin:0;">STATUS <span>OTS</span></h2>
+                                    <button type="button" id="btnRefreshOtsStats" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" title="Refresh Status OTS">
+                                        <i class="fa-solid fa-rotate-right"></i> Refresh
+                                    </button>
                                 </div>
 
-                                <div class="form-group">
-                                    <label for="otsJumlahInput">Jumlah Orang</label>
-                                    <input type="number" id="otsJumlahInput" class="modern-input" min="1" max="20" value="1" required>
+                                <!-- Card Penonton Beli -->
+                                <div style="padding: 16px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); margin-bottom: 12px; display:flex; justify-content:space-between; align-items:center;">
+                                    <div>
+                                        <span style="font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 1px; display:block;">Penonton Beli (OTS)</span>
+                                        <strong id="otsStatPenonton" style="font-size: 24px; color: #fff;">0 Orang</strong>
+                                    </div>
+                                    <span id="otsStatTransaksi" class="badge badge-info">0 Transaksi</span>
                                 </div>
 
-                                <div class="form-group">
-                                    <label>Metode Bayar</label>
-                                    <div style="display:flex; gap:16px; margin-top:8px;">
-                                        <label style="display:flex; align-items:center; gap:6px; font-weight:normal; cursor:pointer;">
-                                            <input type="radio" name="otsMetode" value="CASH" checked> Cash
-                                        </label>
-                                        <label style="display:flex; align-items:center; gap:6px; font-weight:normal; cursor:pointer;">
-                                            <input type="radio" name="otsMetode" value="QRIS"> QRIS
-                                        </label>
+                                <!-- Grid Cash & QRIS -->
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+                                    <div style="padding: 14px; border-radius: 10px; background: rgba(0,255,102,0.05); border: 1px solid rgba(0,255,102,0.2);">
+                                        <span style="font-size: 11px; color: #00ff66; text-transform: uppercase; letter-spacing: 1px; display:block; margin-bottom: 4px;">
+                                            <i class="fa-solid fa-money-bill-wave"></i> Masuk Cash
+                                        </span>
+                                        <strong id="otsStatCash" style="font-size: 16px; color: #fff;">Rp 0</strong>
+                                    </div>
+
+                                    <div style="padding: 14px; border-radius: 10px; background: rgba(56,189,248,0.05); border: 1px solid rgba(56,189,248,0.2);">
+                                        <span style="font-size: 11px; color: #38bdf8; text-transform: uppercase; letter-spacing: 1px; display:block; margin-bottom: 4px;">
+                                            <i class="fa-solid fa-qrcode"></i> Masuk QRIS
+                                        </span>
+                                        <strong id="otsStatQris" style="font-size: 16px; color: #fff;">Rp 0</strong>
                                     </div>
                                 </div>
 
-                                <div style="padding:12px; border-radius:8px; background:rgba(255,255,255,0.03); border:1px solid var(--border-color); margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
-                                    <span style="font-size:12px; color:#888;">TOTAL TAGIHAN OTS</span>
-                                    <strong id="otsTotalText" style="font-size:18px; color:#fff;">Rp 0</strong>
+                                <!-- Total Uang Masuk -->
+                                <div style="padding: 14px 16px; border-radius: 10px; background: rgba(205,1,0,0.1); border: 1px solid rgba(205,1,0,0.35); margin-bottom: 20px; display:flex; justify-content:space-between; align-items:center;">
+                                    <span style="font-size: 12px; color: #ccc; font-weight: 600;">TOTAL UANG MASUK OTS</span>
+                                    <strong id="otsStatTotalUang" style="font-size: 18px; color: #fff;">Rp 0</strong>
                                 </div>
 
-                                <div id="otsQrisBox" style="display:none; margin-top:12px; margin-bottom:14px; text-align:center;">
-                                    <p style="font-size:13px; color:var(--text-gray); margin-bottom:10px;">
-                                        Scan QRIS: <strong id="otsQrisNominal" style="color:#fff;"></strong>
-                                    </p>
-                                    <div style="background:#fff; border-radius:12px; padding:14px; display:inline-flex; align-items:center; justify-content:center; min-height:208px; min-width:208px;">
-                                        <div id="otsQrisCanvas" style="display:none;"></div>
-                                        <img id="otsQrisImage" src="" alt="QRIS" style="width:180px; height:180px; display:none;">
-                                        <p id="otsQrisLoader" style="font-size:12px; color:#333; max-width:180px; margin:0;">Memuat QRIS...</p>
+                                <!-- Riwayat 5 Transaksi OTS Terakhir -->
+                                <div>
+                                    <div style="font-size: 11px; color: #666; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px;">
+                                        // 5 TRANSAKSI OTS TERAKHIR
+                                    </div>
+                                    <div id="otsRecentList" style="display:flex; flex-direction:column; gap:8px;">
+                                        <p style="font-size:12px; color:#555; margin:0;">Memuat riwayat OTS...</p>
                                     </div>
                                 </div>
-
-                                <button type="submit" class="btn btn-primary" id="btnSubmitOts" style="width:100%; margin-top:8px;">
-                                    <i class="fa-solid fa-check"></i> Catat & Simpan Tiket OTS
-                                </button>
-                            </form>
-
-                            <div id="otsResultBox" style="display:none; margin-top:20px; padding:16px; border:1px solid var(--border-color); border-radius:var(--radius-md); background:rgba(0,255,0,0.05);">
-                                <p style="margin:0 0 8px;">✅ Tersimpan! Invoice: <code id="otsResultInvoice" style="color:#ff003c;"></code></p>
-                                <button type="button" class="btn btn-primary" id="btnPrintOts" style="width:100%;">
-                                    <i class="fa-solid fa-print"></i> Print Tiket OTS
-                                </button>
                             </div>
                         </div>
                     </section>

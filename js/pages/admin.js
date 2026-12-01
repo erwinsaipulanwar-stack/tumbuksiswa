@@ -283,9 +283,81 @@ async function fetchOtsAvailabilityOnly() {
         if (error) throw error;
         appState.pricing = data || [];
         renderOtsTierOptions();
+        await fetchOtsStats();
     } catch (err) {
         console.error(err);
         showToast("Gagal memuat tarif Tiket OTS.", "danger");
+    }
+}
+
+async function fetchOtsStats() {
+    const penontonEl = document.getElementById('otsStatPenonton');
+    const transaksiEl = document.getElementById('otsStatTransaksi');
+    const cashEl = document.getElementById('otsStatCash');
+    const qrisEl = document.getElementById('otsStatQris');
+    const totalUangEl = document.getElementById('otsStatTotalUang');
+    const recentListEl = document.getElementById('otsRecentList');
+    if (!penontonEl) return;
+
+    try {
+        const { data, error } = await sb.rpc('get_ots_rekap_stats');
+        if (error) throw error;
+
+        const stats = data || {};
+        penontonEl.textContent = `${Number(stats.total_penonton || 0)} Orang`;
+        if (transaksiEl) transaksiEl.textContent = `${Number(stats.total_transaksi || 0)} Transaksi`;
+        if (cashEl) cashEl.textContent = `Rp ${Number(stats.total_cash || 0).toLocaleString('id-ID')}`;
+        if (qrisEl) qrisEl.textContent = `Rp ${Number(stats.total_qris || 0).toLocaleString('id-ID')}`;
+        if (totalUangEl) totalUangEl.textContent = `Rp ${Number(stats.total_uang || 0).toLocaleString('id-ID')}`;
+
+        if (recentListEl) {
+            const recents = Array.isArray(stats.recent_orders) ? stats.recent_orders : [];
+            if (recents.length === 0) {
+                recentListEl.innerHTML = `<p style="font-size:12px; color:#555; margin:0;">Belum ada transaksi OTS.</p>`;
+            } else {
+                recentListEl.innerHTML = '';
+                recents.forEach(item => {
+                    const isQris = String(item.metode || '').toUpperCase() === 'QRIS';
+                    const badgeStyle = isQris
+                        ? 'background:rgba(56,189,248,0.15); color:#38bdf8;'
+                        : 'background:rgba(0,255,102,0.15); color:#00ff66;';
+                    const row = document.createElement('div');
+                    row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border-radius:8px; background:rgba(0,0,0,0.25); border:1px solid rgba(255,255,255,0.05); gap:8px;';
+                    row.innerHTML = `
+                        <div>
+                            <div style="display:flex; align-items:center; gap:6px;">
+                                <code style="font-size:12px; color:#ff003c;">${escapeHtml(item.invoice_code)}</code>
+                                <span style="font-size:10px; font-weight:700; padding:2px 6px; border-radius:4px; ${badgeStyle}">${isQris ? 'QRIS' : 'CASH'}</span>
+                            </div>
+                            <div style="font-size:11px; color:#888; margin-top:3px;">
+                                ${Number(item.jumlah_tiket)} Org &bull; Rp ${Number(item.total_harga || 0).toLocaleString('id-ID')}
+                            </div>
+                        </div>
+                        <button type="button" class="btn-action-icon btn-reprint-ots" title="Cetak Ulang Tiket" style="color:#fff;">
+                            <i class="fa-solid fa-print"></i>
+                        </button>
+                    `;
+                    const reprintBtn = row.querySelector('.btn-reprint-ots');
+                    if (reprintBtn) {
+                        reprintBtn.addEventListener('click', () => {
+                            openCyberpunkPrintWindow({
+                                invoice_code: item.invoice_code,
+                                nama_pemesan: 'PENONTON OTS',
+                                tier_label: 'TIKET OTS',
+                                total_harga: item.total_harga,
+                                holders: item.tickets || []
+                            });
+                        });
+                    }
+                    recentListEl.appendChild(row);
+                });
+            }
+        }
+    } catch (err) {
+        console.error('Gagal memuat rekap OTS:', err);
+        if (recentListEl) {
+            recentListEl.innerHTML = `<p style="font-size:12px; color:#ff6b6b; margin:0;">Gagal memuat status OTS.</p>`;
+        }
     }
 }
 
@@ -410,6 +482,7 @@ function renderAllModules() {
     triggerOrderFilter();
     renderPricingCards();
     renderOtsTierOptions();
+    fetchOtsStats();
 }
 
 // ==========================================================================
@@ -888,6 +961,10 @@ function renderOtsTierOptions() {
 }
 
 function initOtsForm() {
+    const btnRefreshOtsStats = document.getElementById('btnRefreshOtsStats');
+    if (btnRefreshOtsStats) {
+        btnRefreshOtsStats.addEventListener('click', () => fetchOtsStats());
+    }
     const otsForm = document.getElementById('otsForm');
     const btnSubmitOts = document.getElementById('btnSubmitOts');
     const otsResultBox = document.getElementById('otsResultBox');
