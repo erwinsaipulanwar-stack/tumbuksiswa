@@ -965,6 +965,30 @@ function initOtsForm() {
     if (btnRefreshOtsStats) {
         btnRefreshOtsStats.addEventListener('click', () => fetchOtsStats());
     }
+    const btnToggleOtsVisibility = document.getElementById('btnToggleOtsVisibility');
+    const otsStatsBody = document.getElementById('otsStatsBody');
+    const otsStatsHiddenNote = document.getElementById('otsStatsHiddenNote');
+
+    function applyOtsVisibility(isHidden) {
+        if (!otsStatsBody || !btnToggleOtsVisibility) return;
+        otsStatsBody.style.display = isHidden ? 'none' : 'block';
+        if (otsStatsHiddenNote) otsStatsHiddenNote.style.display = isHidden ? 'block' : 'none';
+        btnToggleOtsVisibility.innerHTML = isHidden
+            ? '<i class="fa-solid fa-eye-slash"></i>'
+            : '<i class="fa-solid fa-eye"></i>';
+        btnToggleOtsVisibility.title = isHidden ? 'Tampilkan Status OTS' : 'Sembunyikan Status OTS';
+    }
+
+    if (btnToggleOtsVisibility && otsStatsBody) {
+        let isOtsHidden = localStorage.getItem('tumsis_ots_stats_hidden') === 'true';
+        applyOtsVisibility(isOtsHidden);
+
+        btnToggleOtsVisibility.addEventListener('click', () => {
+            isOtsHidden = !isOtsHidden;
+            localStorage.setItem('tumsis_ots_stats_hidden', String(isOtsHidden));
+            applyOtsVisibility(isOtsHidden);
+        });
+    }
     const otsForm = document.getElementById('otsForm');
     const btnSubmitOts = document.getElementById('btnSubmitOts');
     const otsResultBox = document.getElementById('otsResultBox');
