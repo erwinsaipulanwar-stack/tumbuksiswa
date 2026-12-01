@@ -15,6 +15,9 @@ let verifiedSessionCount = 0;
 let currentStaffRole = null;
 let lastOtsPrintPayload = null;
 
+// Opsional: isi string QRIS statis Tumsis (diawali 000201...) sebagai backup offline jika Edge Function error
+const FALLBACK_STATIC_QRIS = "";
+
 let appState = {
     pesanan: [],
     fighters: [],
@@ -51,6 +54,54 @@ function safeImageUrl(url, fallback = 'https://via.placeholder.com/100') {
 
 function isOwnerRole() {
     return currentStaffRole === 'owner' || currentStaffRole === 'admin';
+}
+
+// ==========================================================================
+// KONVERTER QRIS STATIS -> QRIS DINAMIS (EMVCo TLV + CRC-16)
+// ==========================================================================
+function computeCrc16Ccitt(str) {
+    let crc = 0xFFFF;
+    for (let i = 0; i < str.length; i++) {
+        crc ^= str.charCodeAt(i) << 8;
+        for (let j = 0; j < 8; j++) {
+            crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+            crc &= 0xFFFF;
+        }
+    }
+    return crc.toString(16).toUpperCase().padStart(4, '0');
+}
+
+function buildDynamicQrisString(staticQris, amount) {
+    const clean = String(staticQris || '').trim();
+    if (!clean.startsWith('000201')) return '';
+
+    const amountStr = String(Math.round(Number(amount) || 0));
+    let idx = 0;
+    const tlvs = [];
+
+    while (idx + 4 <= clean.length) {
+        const tag = clean.slice(idx, idx + 2);
+        const len = parseInt(clean.slice(idx + 2, idx + 4), 10);
+        if (isNaN(len) || idx + 4 + len > clean.length) break;
+        const val = clean.slice(idx + 4, idx + 4 + len);
+        idx += 4 + len;
+
+        if (tag === '63' || tag === '54') continue;
+        if (tag === '01') {
+            tlvs.push({ tag: '01', val: '12' });
+        } else {
+            tlvs.push({ tag, val });
+        }
+        if (tag === '53' && Number(amountStr) > 0) {
+            tlvs.push({ tag: '54', val: amountStr });
+        }
+    }
+
+    const body = tlvs
+        .map(t => `${t.tag}${String(t.val.length).padStart(2, '0')}${t.val}`)
+        .join('') + '6304';
+
+    return body + computeCrc16Ccitt(body);
 }
 
 // ==========================================================================
@@ -196,7 +247,6 @@ async function launchDashboardUtilities() {
         await fetchDataFromSupabase();
         subscribeRealtimeAdmin();
     } else {
-        // Petugas ticketing hanya memuat data harga & kuota tier OTS
         await fetchOtsAvailabilityOnly();
     }
 }
@@ -847,6 +897,7 @@ function initOtsForm() {
     const otsTierSelect = document.getElementById('otsTierSelect');
     const otsTotalText = document.getElementById('otsTotalText');
     const otsQrisBox = document.getElementById('otsQrisBox');
+    const otsQrisCanvas = document.getElementById('otsQrisCanvas');
     const otsQrisImage = document.getElementById('otsQrisImage');
     const otsQrisLoader = document.getElementById('otsQrisLoader');
     const otsQrisNominal = document.getElementById('otsQrisNominal');
@@ -862,6 +913,23 @@ function initOtsForm() {
         return total;
     }
 
+    function renderQrCanvas(qrisPayload) {
+        if (!otsQrisCanvas || typeof QRCode === 'undefined') return false;
+        otsQrisCanvas.innerHTML = '';
+        new QRCode(otsQrisCanvas, {
+            text: qrisPayload,
+            width: 180,
+            height: 180,
+            colorDark: '#000000',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M
+        });
+        otsQrisCanvas.style.display = 'block';
+        otsQrisImage.style.display = 'none';
+        otsQrisLoader.style.display = 'none';
+        return true;
+    }
+
     async function renderOtsQris() {
         const metode = document.querySelector('input[name="otsMetode"]:checked')?.value;
         const total = hitungTotalOts();
@@ -872,6 +940,10 @@ function initOtsForm() {
         }
 
         otsQrisBox.style.display = 'block';
+        if (otsQrisCanvas) {
+            otsQrisCanvas.innerHTML = '';
+            otsQrisCanvas.style.display = 'none';
+        }
         otsQrisImage.style.display = 'none';
         otsQrisLoader.style.display = 'block';
         otsQrisLoader.textContent = 'Memuat QRIS...';
@@ -881,15 +953,36 @@ function initOtsForm() {
             const { data, error } = await sb.functions.invoke('generate-qris', {
                 body: { amount: total }
             });
-            if (error || !data || data.status !== 'success' || !data.qris_base64) {
-                throw new Error('generate-qris gagal/kosong');
+
+            if (error) {
+                throw new Error(error.message || 'Edge function generate-qris gagal dipanggil');
             }
-            otsQrisImage.src = `data:image/png;base64,${data.qris_base64}`;
-            otsQrisImage.style.display = 'block';
-            otsQrisLoader.style.display = 'none';
+
+            if (data?.qris_string) {
+                renderQrCanvas(data.qris_string);
+                return;
+            }
+
+            if (data?.qris_base64) {
+                const rawSrc = data.qris_base64.startsWith('data:')
+                    ? data.qris_base64
+                    : `data:image/png;base64,${data.qris_base64}`;
+                otsQrisImage.src = rawSrc;
+                otsQrisImage.style.display = 'block';
+                otsQrisLoader.style.display = 'none';
+                return;
+            }
+
+            throw new Error(data?.message || 'Response QRIS kosong');
         } catch (err) {
-            console.error('QRIS OTS gagal:', err);
-            otsQrisLoader.textContent = 'QRIS dinamis gagal dimuat. Gunakan QRIS kasir atau metode Cash.';
+            console.error('QRIS OTS Edge Function error:', err);
+
+            if (FALLBACK_STATIC_QRIS) {
+                const dynamicStr = buildDynamicQrisString(FALLBACK_STATIC_QRIS, total);
+                if (dynamicStr && renderQrCanvas(dynamicStr)) return;
+            }
+
+            otsQrisLoader.textContent = `Gagal memuat QRIS (${err.message}). Gunakan QRIS kasir atau Cash.`;
         }
     }
 
@@ -1645,7 +1738,6 @@ function initNavigation() {
             e.preventDefault();
             const targetSection = item.getAttribute('data-section');
 
-            // Role ticketing hanya boleh buka 'verify' dan 'ots'
             if (!isOwnerRole() && !['verify', 'ots'].includes(targetSection)) {
                 return;
             }

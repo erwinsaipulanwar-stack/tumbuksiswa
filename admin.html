@@ -387,9 +387,10 @@
                                     <p style="font-size:13px; color:var(--text-gray); margin-bottom:10px;">
                                         Scan QRIS: <strong id="otsQrisNominal" style="color:#fff;"></strong>
                                     </p>
-                                    <div style="background:#fff; border-radius:12px; padding:12px; display:inline-block; min-height:180px; min-width:180px;">
+                                    <div style="background:#fff; border-radius:12px; padding:14px; display:inline-flex; align-items:center; justify-content:center; min-height:208px; min-width:208px;">
+                                        <div id="otsQrisCanvas" style="display:none;"></div>
                                         <img id="otsQrisImage" src="" alt="QRIS" style="width:180px; height:180px; display:none;">
-                                        <p id="otsQrisLoader" style="font-size:12px; color:#333; margin:70px 0;">Memuat QRIS...</p>
+                                        <p id="otsQrisLoader" style="font-size:12px; color:#333; max-width:180px; margin:0;">Memuat QRIS...</p>
                                     </div>
                                 </div>
 
@@ -562,6 +563,7 @@
     <div class="toast-container" id="toastContainer"></div>
 
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/core/supabase-client.js"></script>
     <script src="js/pages/admin.js"></script>
