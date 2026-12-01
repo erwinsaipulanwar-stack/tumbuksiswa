@@ -16,7 +16,7 @@ let currentStaffRole = null;
 let lastOtsPrintPayload = null;
 
 // Opsional: isi string QRIS statis Tumsis (diawali 000201...) sebagai backup offline jika Edge Function error
-const FALLBACK_STATIC_QRIS = "";
+const FALLBACK_STATIC_QRIS = "00020101021126570011ID.DANA.WWW011893600915302440156402090244015640303UMI51440014ID.CO.QRIS.WWW0215ID10265173474270303UMI5204581353033605802ID5917Erwin berkah jaya6011Kab. Bekasi6105177116304BE03";
 
 let appState = {
     pesanan: [],
