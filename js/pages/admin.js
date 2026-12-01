@@ -1,62 +1,156 @@
 /**
  * ==========================================================================
- * TUMBUK SISWA — ADMIN DASHBOARD ENGINE (admin-v2.js)
- * Full Supabase. Semua revisi per Juni 2026:
- *  - Stats tiket terjual & terverifikasi dipisah dengan benar
- *  - Notif bell diisi dari pesanan WAITING real
- *  - Tabel Pesanan: expand row tiket holder + filter status PAID/WAITING
- *  - Print tiket pakai desain cyberpunk landscape (sama dengan payment.html)
- *  - fighters.js alert() diganti modal
+ * TUMBUK SISWA VOL. 5 — ADMIN & GATE SCANNER ENGINE
+ *  - Role isolation:
+ *      * 'owner'/'admin' -> Akses penuh seluruh modul & 4 tier pricing
+ *      * 'ticketing'     -> Hanya akses Gate Scanner (#section-verify) & Kasir Tiket OTS (#section-ots)
+ *  - Dedicated OTS tier ('ots') dikontrol harga, kapasitas, & statusnya oleh Owner
+ *  - Server-side HMAC QR generation & Atomic Gate Check-In
  * ==========================================================================
  */
 
 let html5QrcodeScanner = null;
-let isScanningActive   = false;
+let isScanningActive = false;
 let verifiedSessionCount = 0;
+let currentStaffRole = null;
+let lastOtsPrintPayload = null;
 
 let appState = {
-    pesanan:     [],
-    fighters:    [],
-    matches:     [],
-    logs:        [],
-    pricing:     [],
-    total_hadir: 0,
-    notifications: []
+    pesanan: [],
+    fighters: [],
+    matches: [],
+    logs: [],
+    pricing: [],
+    total_hadir: 0
 };
 
-let globalTargetType  = null;
-let globalTargetId    = null;
-let globalTargetIndex = null;
-let globalTargetExtra = null;
+let globalTargetType = null;
+let globalTargetId = null;
 
 // ==========================================================================
-// AUTH
+// SECURITY HELPERS
+// ==========================================================================
+function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
+function safeImageUrl(url, fallback = 'https://via.placeholder.com/100') {
+    if (!url || typeof url !== 'string') return fallback;
+    const trimmed = url.trim();
+    if (trimmed.startsWith('https://') || trimmed.startsWith('assets/')) {
+        return escapeHtml(trimmed);
+    }
+    return fallback;
+}
+
+function isOwnerRole() {
+    return currentStaffRole === 'owner' || currentStaffRole === 'admin';
+}
+
+// ==========================================================================
+// AUTH & ROLE ISOLATION
 // ==========================================================================
 async function initAuthGate() {
     const { data: { session } } = await sb.auth.getSession();
-    const loginScreen     = document.getElementById('loginScreen');
+    const loginScreen = document.getElementById('loginScreen');
     const dashboardLayout = document.querySelector('.admin-layout');
 
     if (!session) {
-        if (loginScreen)     loginScreen.style.display     = 'flex';
+        if (loginScreen) loginScreen.style.display = 'flex';
         if (dashboardLayout) dashboardLayout.style.display = 'none';
         return false;
     }
-    if (loginScreen)     loginScreen.style.display     = 'none';
+
+    const { data: role, error } = await sb.rpc('get_my_staff_role');
+    if (error || !role || !['owner', 'admin', 'ticketing'].includes(role)) {
+        await sb.auth.signOut();
+        if (loginScreen) loginScreen.style.display = 'flex';
+        if (dashboardLayout) dashboardLayout.style.display = 'none';
+        showToast("Akses ditolak: akun tidak terdaftar di staff_roles.", "danger");
+        return false;
+    }
+
+    currentStaffRole = role;
+    if (loginScreen) loginScreen.style.display = 'none';
     if (dashboardLayout) dashboardLayout.style.display = '';
     return true;
 }
 
 async function handleLogin(email, password) {
     const { error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) { showToast("Login gagal: " + error.message, "danger"); return false; }
-    showToast("Login berhasil! Selamat datang.", "success");
+    if (error) {
+        showToast("Login gagal: " + error.message, "danger");
+        return false;
+    }
+
+    const { data: role, error: roleErr } = await sb.rpc('get_my_staff_role');
+    if (roleErr || !role || !['owner', 'admin', 'ticketing'].includes(role)) {
+        await sb.auth.signOut();
+        showToast("Akses ditolak: akun ini bukan staff terdaftar.", "danger");
+        return false;
+    }
+
+    currentStaffRole = role;
+    showToast(`Login berhasil (${role.toUpperCase()})!`, "success");
     return true;
 }
 
 async function handleLogout() {
+    stopKameraScanner();
     await sb.auth.signOut();
     window.location.reload();
+}
+
+function applyRoleUIRestrictions() {
+    const userNameEl = document.getElementById('topbarUserName');
+    const userRoleEl = document.getElementById('topbarUserRole');
+    const notifWrapper = document.getElementById('topbarNotifWrapper');
+
+    if (isOwnerRole()) {
+        if (userNameEl) userNameEl.innerText = 'CEO-TUMSIS';
+        if (userRoleEl) userRoleEl.innerText = 'OWNER ACCESS';
+        if (notifWrapper) notifWrapper.style.display = '';
+        document.querySelectorAll('[data-owner-only="true"]').forEach(el => {
+            el.style.display = '';
+        });
+        return;
+    }
+
+    // MODE KHUSUS PETUGAS TICKETING (GATE SCANNER + TIKET OTS)
+    if (userNameEl) userNameEl.innerText = 'GATE-STAFF';
+    if (userRoleEl) userRoleEl.innerText = 'TICKETING & OTS';
+    if (notifWrapper) notifWrapper.style.display = 'none';
+
+    document.querySelectorAll('[data-owner-only="true"]').forEach(el => {
+        el.style.display = 'none';
+    });
+
+    ['dashboard', 'fighters', 'matches', 'tickets', 'pricing'].forEach(secName => {
+        const secEl = document.getElementById(`section-${secName}`);
+        if (secEl) {
+            secEl.classList.remove('active');
+            secEl.style.display = 'none';
+        }
+    });
+
+    // Default aktif ke Gate Scanner (#section-verify)
+    document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+    const verifyMenu = document.querySelector('.menu-item[data-section="verify"]');
+    if (verifyMenu) verifyMenu.classList.add('active');
+
+    const verifySection = document.getElementById('section-verify');
+    if (verifySection) verifySection.classList.add('active');
+
+    const pageTitle = document.getElementById('pageTitle');
+    if (pageTitle) pageTitle.innerText = 'Verify & Print';
+
+    jalankanKameraScanner();
 }
 
 function initLoginForm() {
@@ -64,18 +158,18 @@ function initLoginForm() {
     if (!loginForm) return;
     loginForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const email    = document.getElementById('loginEmail').value.trim();
+        const email = document.getElementById('loginEmail').value.trim();
         const password = document.getElementById('loginPassword').value;
-        const btn      = loginForm.querySelector('button[type="submit"]');
-        btn.disabled   = true;
-        btn.innerText  = "Memproses...";
+        const btn = loginForm.querySelector('button[type="submit"]');
+        btn.disabled = true;
+        btn.innerText = "Memproses...";
         const success = await handleLogin(email, password);
         if (success) {
-            document.getElementById('loginScreen').style.display     = 'none';
-            document.querySelector('.admin-layout').style.display    = '';
+            document.getElementById('loginScreen').style.display = 'none';
+            document.querySelector('.admin-layout').style.display = '';
             await launchDashboardUtilities();
         } else {
-            btn.disabled  = false;
+            btn.disabled = false;
             btn.innerHTML = '<span>ESTABLISH CONNECTION</span><i class="fa-solid fa-terminal"></i>';
         }
     });
@@ -87,15 +181,24 @@ function initLoginForm() {
 async function launchDashboardUtilities() {
     initNavigation();
     initDropdowns();
-    initSearchEngines();
-    initModalSystem();
-    initFormHandlers();
     initScannerUIHandlers();
     initOtsForm();
-    await fetchDataFromSupabase();
-    subscribeRealtimeAdmin();
+
     const logoutBtn = document.getElementById('logoutBtn');
     if (logoutBtn) logoutBtn.addEventListener('click', handleLogout);
+
+    applyRoleUIRestrictions();
+
+    if (isOwnerRole()) {
+        initSearchEngines();
+        initModalSystem();
+        initFormHandlers();
+        await fetchDataFromSupabase();
+        subscribeRealtimeAdmin();
+    } else {
+        // Petugas ticketing hanya memuat data harga & kuota tier OTS
+        await fetchOtsAvailabilityOnly();
+    }
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -109,17 +212,38 @@ document.addEventListener("DOMContentLoaded", async () => {
 // SKELETON
 // ==========================================================================
 function toggleSkeleton(show) {
-    const loader  = document.getElementById('skeletonLoader');
+    const loader = document.getElementById('skeletonLoader');
     const content = document.getElementById('realContent');
     if (!loader || !content) return;
-    if (show) { loader.classList.remove('hidden'); content.classList.add('hidden'); }
-    else      { loader.classList.add('hidden');    content.classList.remove('hidden'); }
+    if (show) {
+        loader.classList.remove('hidden');
+        content.classList.add('hidden');
+    } else {
+        loader.classList.add('hidden');
+        content.classList.remove('hidden');
+    }
 }
 
 // ==========================================================================
 // DATA FETCHING
 // ==========================================================================
+async function fetchOtsAvailabilityOnly() {
+    try {
+        const { data, error } = await sb.rpc('get_tier_availability');
+        if (error) throw error;
+        appState.pricing = data || [];
+        renderOtsTierOptions();
+    } catch (err) {
+        console.error(err);
+        showToast("Gagal memuat tarif Tiket OTS.", "danger");
+    }
+}
+
 async function fetchDataFromSupabase(silent = false) {
+    if (!isOwnerRole()) {
+        await fetchOtsAvailabilityOnly();
+        return;
+    }
     if (!silent) toggleSkeleton(true);
     try {
         const [fightersRes, matchesRes, ordersRes, pricingRes, logsRes] = await Promise.all([
@@ -131,7 +255,7 @@ async function fetchDataFromSupabase(silent = false) {
                 red:fighter_red  ( id, nama, gym, photo_url )
             `).order('match_order', { ascending: true }),
             sb.from('orders').select(`
-                id, invoice_code, nama_pemesan, kontak_wa, tier_key,
+                id, invoice_code, access_token, event_vol, nama_pemesan, kontak_wa, tier_key,
                 jumlah_tiket, harga_satuan, total_harga, payment_status, created_at,
                 ticket_holders ( id, nama_pengunjung, qr_code, checked_in, checked_in_at )
             `).order('created_at', { ascending: false }),
@@ -140,22 +264,23 @@ async function fetchDataFromSupabase(silent = false) {
         ]);
 
         if (fightersRes.error) throw fightersRes.error;
-        if (matchesRes.error)  throw matchesRes.error;
-        if (ordersRes.error)   throw ordersRes.error;
-        if (pricingRes.error)  throw pricingRes.error;
-        if (logsRes.error)     throw logsRes.error;
+        if (matchesRes.error) throw matchesRes.error;
+        if (ordersRes.error) throw ordersRes.error;
+        if (pricingRes.error) throw pricingRes.error;
+        if (logsRes.error) throw logsRes.error;
 
         appState.fighters = fightersRes.data || [];
-        appState.matches  = matchesRes.data  || [];
-        appState.pesanan  = ordersRes.data   || [];
-        appState.pricing  = pricingRes.data  || [];
-        appState.logs     = (logsRes.data || []).map(l => ({
-            teks:  l.log_text,
-            type:  l.log_type,
+        appState.matches = matchesRes.data || [];
+        appState.pesanan = ordersRes.data || [];
+        appState.pricing = pricingRes.data || [];
+        appState.logs = (logsRes.data || []).map(l => ({
+            teks: l.log_text,
+            type: l.log_type,
             waktu: new Date(l.created_at).toLocaleString('id-ID')
         }));
 
-        appState.total_hadir = appState.pesanan.reduce((sum, o) => {
+        const vol5Orders = appState.pesanan.filter(o => (o.event_vol || 'vol5') === 'vol5');
+        appState.total_hadir = vol5Orders.reduce((sum, o) => {
             return sum + (o.ticket_holders || []).filter(t => t.checked_in).length;
         }, 0);
 
@@ -169,62 +294,31 @@ async function fetchDataFromSupabase(silent = false) {
 }
 
 // ==========================================================================
-// REALTIME SYNC — auto refresh dashboard tanpa reload manual
+// REALTIME SYNC (KHUSUS OWNER)
 // ==========================================================================
 let realtimeDebounceTimer = null;
 function triggerRealtimeRefresh() {
+    if (!isOwnerRole()) return;
     clearTimeout(realtimeDebounceTimer);
     realtimeDebounceTimer = setTimeout(() => {
-        fetchDataFromSupabase(true); // silent, gak nge-flash skeleton loader
-        silentFetchStats();
+        fetchDataFromSupabase(true);
     }, 800);
 }
 
 function subscribeRealtimeAdmin() {
+    if (!isOwnerRole()) return;
     sb.channel('admin-live')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' },         triggerRealtimeRefresh)
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'ticket_holders' },  triggerRealtimeRefresh)
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'matches' },         triggerRealtimeRefresh)
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'fighters' },        triggerRealtimeRefresh)
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'activity_logs' },   triggerRealtimeRefresh)
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'pricing_tiers' },   triggerRealtimeRefresh)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, triggerRealtimeRefresh)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'ticket_holders' }, triggerRealtimeRefresh)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'matches' }, triggerRealtimeRefresh)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'fighters' }, triggerRealtimeRefresh)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'activity_logs' }, triggerRealtimeRefresh)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'pricing_tiers' }, triggerRealtimeRefresh)
         .subscribe();
 }
 
-async function silentFetchStats() {
-    const { data, error } = await sb.rpc('get_dashboard_stats');
-    if (error) {
-        console.error("Gagal load stats:", error);
-        return;
-    }
-    
-    // Render langsung ke UI
-    document.getElementById('statRevenue').innerText = `Rp ${parseInt(data.totalRevenue).toLocaleString('id-ID')}`;
-    document.getElementById('statTickets').innerText = `${data.ticketsSold} Terjual`;
-    document.getElementById('statVerifiedTickets').innerText = `${data.ticketsVerified} Terverif`;
-    document.getElementById('statFighters').innerText = data.totalFighters;
-}
-
 // ==========================================================================
-// [FIX SECURITY] ESCAPE HTML — cegah stored XSS dari data user (nama_pemesan,
-// nama_pengunjung, kontak_wa) yang sebelumnya ditembak mentah ke .innerHTML
-// di renderNotifications, renderOrdersTable, dan printTicketCyberpunk.
-// Data ini asalnya dari form publik tiket.html yang bisa diisi siapa aja,
-// jadi kalau nama diisi payload script, admin yang lihat/print tiketnya
-// yang kena eksekusi (session admin bisa dibajak).
-// ==========================================================================
-function escapeHtml(str) {
-    if (str === null || str === undefined) return '';
-    return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-}
-
-// ==========================================================================
-// TOAST
+// TOAST & LOG
 // ==========================================================================
 function showToast(message, type = "success") {
     const container = document.getElementById('toastContainer');
@@ -232,24 +326,24 @@ function showToast(message, type = "success") {
     const toast = document.createElement('div');
     toast.className = `toast-item ${type}`;
     let icon = "fa-check-circle";
-    if (type === "danger")  icon = "fa-exclamation-triangle";
+    if (type === "danger") icon = "fa-exclamation-triangle";
     if (type === "warning") icon = "fa-bell";
-    toast.innerHTML = `<i class="fa-solid ${icon}"></i> <span>${message}</span>`;
+    toast.innerHTML = `<i class="fa-solid ${icon}"></i> <span>${escapeHtml(message)}</span>`;
     container.appendChild(toast);
     setTimeout(() => {
-        toast.style.opacity   = "0";
+        toast.style.opacity = "0";
         toast.style.transform = "translateX(50px)";
         setTimeout(() => toast.remove(), 300);
     }, 3500);
 }
 
-async function logActivity(text, type = "info") {
+async function logActivity(text) {
+    if (!isOwnerRole()) return;
     try {
-        // Sekarang kita tembak lewat RPC agar lolos RLS, bukan insert langsung
         const { error } = await sb.rpc('log_admin_activity', { p_action: text });
         if (error) throw error;
-    } catch (e) { 
-        console.warn("Gagal mencatat log aktivitas:", e); 
+    } catch (e) {
+        console.warn("Gagal mencatat log aktivitas:", e);
     }
 }
 
@@ -263,36 +357,36 @@ function renderAllModules() {
     renderActivityLogs();
     renderFightersTable();
     renderMatchesTable();
-    renderOrdersTable();
+    triggerOrderFilter();
     renderPricingCards();
     renderOtsTierOptions();
 }
 
 // ==========================================================================
-// RENDER: DASHBOARD STATS  (TIKET TERJUAL ≠ TIKET TERVERIFIKASI)
+// RENDER: DASHBOARD STATS (FOKUS VOL. 5)
 // ==========================================================================
 function renderDashboardStats() {
-    const statRevenue         = document.getElementById('statRevenue');
-    const statTickets         = document.getElementById('statTickets');
+    const statRevenue = document.getElementById('statRevenue');
+    const statTickets = document.getElementById('statTickets');
     const statVerifiedTickets = document.getElementById('statVerifiedTickets');
-    const statFighters        = document.getElementById('statFighters');
+    const statFighters = document.getElementById('statFighters');
+
+    const vol5Orders = appState.pesanan.filter(o => (o.event_vol || 'vol5') === 'vol5');
 
     if (statRevenue) {
-        const totalRevenue = appState.pesanan
+        const totalRevenue = vol5Orders
             .filter(o => o.payment_status === "PAID")
             .reduce((sum, o) => sum + (o.total_harga || 0), 0);
         statRevenue.innerText = `Rp ${totalRevenue.toLocaleString('id-ID')}`;
     }
 
-    // Tiket Terjual = total lembar tiket dari order PAID
     if (statTickets) {
-        const totalTiketTerjual = appState.pesanan
+        const totalTiketTerjual = vol5Orders
             .filter(o => o.payment_status === "PAID")
             .reduce((sum, o) => sum + (o.jumlah_tiket || 0), 0);
         statTickets.innerText = `${totalTiketTerjual} Terjual`;
     }
 
-    // Tiket Terverifikasi = yang sudah scan masuk gate (checked_in)
     if (statVerifiedTickets) {
         statVerifiedTickets.innerText = `${appState.total_hadir} Terverif`;
     }
@@ -303,31 +397,32 @@ function renderDashboardStats() {
 }
 
 // ==========================================================================
-// RENDER: NOTIFIKASI BELL — pesanan WAITING terbaru
+// RENDER: NOTIFIKASI BELL — pesanan WAITING Vol. 5
 // ==========================================================================
 function renderNotifications() {
-    const container  = document.getElementById('notifContainer');
-    const badge      = document.getElementById('notifBadgeCount');
-    if (!container)  return;
+    const container = document.getElementById('notifContainer');
+    const badge = document.getElementById('notifBadgeCount');
+    if (!container) return;
 
-    const waiting = appState.pesanan.filter(o => o.payment_status !== "PAID");
+    const waiting = appState.pesanan.filter(
+        o => (o.event_vol || 'vol5') === 'vol5' && o.payment_status === "WAITING"
+    );
 
     if (badge) {
         if (waiting.length > 0) {
-            badge.style.display  = 'flex';
-            badge.innerText      = waiting.length > 9 ? '9+' : waiting.length;
+            badge.style.display = 'flex';
+            badge.innerText = waiting.length > 9 ? '9+' : waiting.length;
         } else {
-            badge.style.display  = 'none';
+            badge.style.display = 'none';
         }
     }
 
     if (waiting.length === 0) {
-        container.innerHTML = `<p style="font-size:12px; color:#555; padding:12px 16px;">Tidak ada pesanan yang menunggu konfirmasi.</p>`;
+        container.innerHTML = `<p style="font-size:12px; color:#555; padding:12px 16px;">Tidak ada pesanan Vol. 5 yang menunggu konfirmasi.</p>`;
         return;
     }
 
     container.innerHTML = "";
-    // Tampilkan maksimal 8 entri di dropdown
     waiting.slice(0, 8).forEach(o => {
         const item = document.createElement('div');
         item.className = "notif-item";
@@ -337,7 +432,7 @@ function renderNotifications() {
         item.innerHTML = `
             <div style="font-size:13px; font-weight:600; color:#fff;">${escapeHtml(o.nama_pemesan)}</div>
             <div style="font-size:11px; color:#666; margin-top:2px;">
-                <code style="color:#ff003c;">${escapeHtml(o.invoice_code)}</code> &bull; ${o.jumlah_tiket} tiket &bull; ${escapeHtml(String(o.tier_key).toUpperCase())}
+                <code style="color:#ff003c;">${escapeHtml(o.invoice_code)}</code> &bull; ${o.jumlah_tiket} tiket &bull; Rp ${Number(o.total_harga || 0).toLocaleString('id-ID')}
             </div>
         `;
         item.addEventListener('click', () => {
@@ -368,28 +463,28 @@ function renderFightCardPreview() {
     }
     appState.matches.forEach(m => {
         const fBlue = m.blue || {};
-        const fRed  = m.red  || {};
+        const fRed = m.red || {};
         let badgeClass = m.status === "LIVE" ? "badge-danger" : (m.status === "FINISHED" ? "badge-success" : "badge-warning");
         const row = document.createElement('div');
         row.className = "preview-match-row";
         row.innerHTML = `
             <div class="fighter-mini-profile">
-                <img src="${fBlue.photo_url || 'https://via.placeholder.com/100'}" class="avatar-mini">
+                <img src="${safeImageUrl(fBlue.photo_url)}" class="avatar-mini">
                 <div>
-                    <div class="name-mini">${fBlue.nama || '-'}</div>
-                    <div class="school-mini">${fBlue.gym || 'Corner Biru'}</div>
+                    <div class="name-mini">${escapeHtml(fBlue.nama || '-')}</div>
+                    <div class="school-mini">${escapeHtml(fBlue.gym || 'Corner Biru')}</div>
                 </div>
             </div>
             <div class="vs-badge-box">
                 <span class="vs-text">VS</span>
-                <div class="match-meta-info">${m.weight_class || 'Catchweight'}</div>
-                <span class="badge ${badgeClass}" style="margin-top:6px;">${m.status || 'PENDING'}</span>
+                <div class="match-meta-info">${escapeHtml(m.weight_class || 'Catchweight')}</div>
+                <span class="badge ${badgeClass}" style="margin-top:6px;">${escapeHtml(m.status || 'PENDING')}</span>
             </div>
             <div class="fighter-mini-profile text-right">
-                <img src="${fRed.photo_url || 'https://via.placeholder.com/100'}" class="avatar-mini">
+                <img src="${safeImageUrl(fRed.photo_url)}" class="avatar-mini">
                 <div>
-                    <div class="name-mini">${fRed.nama || '-'}</div>
-                    <div class="school-mini">${fRed.gym || 'Corner Merah'}</div>
+                    <div class="name-mini">${escapeHtml(fRed.nama || '-')}</div>
+                    <div class="school-mini">${escapeHtml(fRed.gym || 'Corner Merah')}</div>
                 </div>
             </div>
         `;
@@ -411,7 +506,7 @@ function renderActivityLogs() {
     appState.logs.forEach(log => {
         const item = document.createElement('div');
         item.className = `log-item ${log.type === 'error' ? 'warning' : 'info'}`;
-        item.innerHTML = `<div class="log-bullet"></div><p class="log-text">${log.teks}</p><span class="log-time">${log.waktu}</span>`;
+        item.innerHTML = `<div class="log-bullet"></div><p class="log-text">${escapeHtml(log.teks)}</p><span class="log-time">${escapeHtml(log.waktu)}</span>`;
         container.appendChild(item);
     });
 }
@@ -423,26 +518,27 @@ function renderFightersTable(filterQuery = "") {
     const tbody = document.querySelector('#fighterTable tbody');
     if (!tbody) return;
     tbody.innerHTML = "";
-    const filtered = appState.fighters.filter(f => f.nama.toLowerCase().includes(filterQuery.toLowerCase()));
+    const filtered = appState.fighters.filter(f => String(f.nama || '').toLowerCase().includes(filterQuery.toLowerCase()));
     filtered.forEach(f => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
-    <td>
-        <div class="identity-cell">
-            <img src="${f.photo_url || 'https://via.placeholder.com/100'}">
-            <div class="identity-meta">
-                <h4>${f.nama}</h4>
-                <p>"${f.nickname || 'No Nickname'}"</p>
-            </div>
-        </div>
-    </td>
-    <td>${f.gym || '-'}</td>
-    <td><strong>${f.height || '-'} cm</strong></td>
-    <td><strong>${f.weight || '-'} kg</strong></td> <td>
-        <button class="btn-action-icon edit-trigger" onclick="openEditFighter('${f.id}')"><i class="fa-solid fa-pen-to-square"></i></button>
-        <button class="btn-action-icon delete-trigger" onclick="triggerDeleteConfirm('fighter', '${f.id}')"><i class="fa-solid fa-trash-can"></i></button>
-    </td>
-`;
+            <td>
+                <div class="identity-cell">
+                    <img src="${safeImageUrl(f.photo_url)}">
+                    <div class="identity-meta">
+                        <h4>${escapeHtml(f.nama)}</h4>
+                        <p>"${escapeHtml(f.nickname || 'No Nickname')}"</p>
+                    </div>
+                </div>
+            </td>
+            <td>${escapeHtml(f.gym || '-')}</td>
+            <td><strong>${escapeHtml(f.height || '-')} cm</strong></td>
+            <td><strong>${escapeHtml(f.weight || '-')} kg</strong></td>
+            <td>
+                <button class="btn-action-icon edit-trigger" onclick="openEditFighter('${escapeHtml(f.id)}')"><i class="fa-solid fa-pen-to-square"></i></button>
+                <button class="btn-action-icon delete-trigger" onclick="triggerDeleteConfirm('fighter', '${escapeHtml(f.id)}')"><i class="fa-solid fa-trash-can"></i></button>
+            </td>
+        `;
         tbody.appendChild(tr);
     });
     updateMatchFormSelectOptions();
@@ -457,7 +553,7 @@ function renderMatchesTable(filterQuery = "") {
     tbody.innerHTML = "";
     appState.matches.forEach(m => {
         const namaBlue = m.blue ? m.blue.nama : '-';
-        const namaRed  = m.red  ? m.red.nama  : '-';
+        const namaRed = m.red ? m.red.nama : '-';
         if (filterQuery && !namaRed.toLowerCase().includes(filterQuery.toLowerCase()) && !namaBlue.toLowerCase().includes(filterQuery.toLowerCase())) return;
         let statusBadge = m.status === "LIVE"
             ? `<span class="badge badge-danger">LIVE</span>`
@@ -466,14 +562,14 @@ function renderMatchesTable(filterQuery = "") {
                 : `<span class="badge badge-warning">PENDING</span>`);
         const tr = document.createElement('tr');
         tr.innerHTML = `
-            <td><strong>${m.title || 'Regular Fight'}</strong></td>
-            <td class="text-info">${namaBlue}</td>
-            <td class="text-danger">${namaRed}</td>
-            <td>${m.weight_class || '-'}</td>
+            <td><strong>${escapeHtml(m.title || 'Regular Fight')}</strong></td>
+            <td class="text-info">${escapeHtml(namaBlue)}</td>
+            <td class="text-danger">${escapeHtml(namaRed)}</td>
+            <td>${escapeHtml(m.weight_class || '-')}</td>
             <td>${statusBadge}</td>
             <td>
-                <button class="btn-action-icon edit-trigger" onclick="openEditMatch('${m.id}')"><i class="fa-solid fa-pen-to-square"></i></button>
-                <button class="btn-action-icon delete-trigger" onclick="triggerDeleteConfirm('match', '${m.id}')"><i class="fa-solid fa-trash-can"></i></button>
+                <button class="btn-action-icon edit-trigger" onclick="openEditMatch('${escapeHtml(m.id)}')"><i class="fa-solid fa-pen-to-square"></i></button>
+                <button class="btn-action-icon delete-trigger" onclick="triggerDeleteConfirm('match', '${escapeHtml(m.id)}')"><i class="fa-solid fa-trash-can"></i></button>
             </td>
         `;
         tbody.appendChild(tr);
@@ -481,20 +577,30 @@ function renderMatchesTable(filterQuery = "") {
 }
 
 // ==========================================================================
-// RENDER: ORDERS TABLE — expand row tiket holder + filter status
+// RENDER: ORDERS TABLE
 // ==========================================================================
-function renderOrdersTable(filterQuery = "", statusFilter = "ALL") {
+function buildWaTicketLink(order) {
+    const cleanPhone = String(order.kontak_wa || '').replace(/[^0-9]/g, '');
+    const waNumber = cleanPhone.startsWith('0') ? '62' + cleanPhone.slice(1) : cleanPhone;
+    const ticketUrl = `${window.location.origin}/payment.html?token=${encodeURIComponent(order.access_token)}`;
+    const msg = `Halo *${order.nama_pemesan}*! Pembayaran tiket *Tumbuk Siswa Vol. 5* (Invoice: *${order.invoice_code}*, ${order.jumlah_tiket} Tiket) sudah *LUNAS*.\n\nSimpan & buka E-Ticket QR kamu di link ini untuk masuk gate:\n${ticketUrl}`;
+    return `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`;
+}
+
+function renderOrdersTable(filterQuery = "", statusFilter = "ALL", volFilter = "vol5") {
     const tbody = document.querySelector('#orderTable tbody');
     if (!tbody) return;
     tbody.innerHTML = "";
 
     const filtered = appState.pesanan.filter(o => {
+        const orderVol = o.event_vol || 'vol5';
+        const matchVol = volFilter === "ALL" || orderVol === volFilter;
         const matchText = String(o.invoice_code).toLowerCase().includes(filterQuery.toLowerCase())
             || String(o.nama_pemesan).toLowerCase().includes(filterQuery.toLowerCase());
         const matchStatus = statusFilter === "ALL"
-            || (statusFilter === "PAID"    && o.payment_status === "PAID")
-            || (statusFilter === "WAITING" && o.payment_status !== "PAID");
-        return matchText && matchStatus;
+            || (statusFilter === "PAID" && o.payment_status === "PAID")
+            || (statusFilter === "WAITING" && o.payment_status === "WAITING");
+        return matchVol && matchText && matchStatus;
     });
 
     if (filtered.length === 0) {
@@ -503,42 +609,52 @@ function renderOrdersTable(filterQuery = "", statusFilter = "ALL") {
     }
 
     filtered.forEach(o => {
-        const isLunas    = o.payment_status === "PAID";
-        const holders    = o.ticket_holders || [];
-        const statusBadge = isLunas
-            ? `<span class="badge badge-success">LUNAS / PAID</span>`
-            : `<span class="badge badge-warning">WAITING</span>`;
+        const isLunas = o.payment_status === "PAID";
+        const isExpired = o.payment_status === "EXPIRED";
+        const holders = o.ticket_holders || [];
 
-        // Baris utama
+        let statusBadge = `<span class="badge badge-warning">WAITING</span>`;
+        if (isLunas) statusBadge = `<span class="badge badge-success">LUNAS / PAID</span>`;
+        else if (isExpired) statusBadge = `<span class="badge badge-danger">EXPIRED</span>`;
+
+        const hasValidWa = o.kontak_wa && o.kontak_wa !== '-' && o.kontak_wa.length >= 8;
+        const sendWaBtn = (isLunas && o.access_token && hasValidWa)
+            ? `<a href="${buildWaTicketLink(o)}" target="_blank" class="btn-action-icon" title="Kirim Link E-Ticket ke WA" style="color:#25D366;"><i class="fa-brands fa-whatsapp"></i></a>`
+            : '';
+
+        const waColumnHtml = hasValidWa
+            ? `<a href="https://wa.me/${encodeURIComponent(o.kontak_wa)}" target="_blank" class="text-info" style="text-decoration:none;"><i class="fa-brands fa-whatsapp"></i> +${escapeHtml(o.kontak_wa)}</a>`
+            : `<span style="color:#666;">OTS Gate</span>`;
+
         const trMain = document.createElement('tr');
         trMain.className = "order-main-row";
         trMain.innerHTML = `
             <td>
-                <button class="btn-expand-row" data-order-id="${o.id}" title="Lihat tiket holder" style="background:none;border:none;cursor:pointer;color:#666;font-size:14px;padding:4px 8px;border-radius:4px;transition:color 0.2s;">
+                <button class="btn-expand-row" data-order-id="${escapeHtml(o.id)}" title="Lihat tiket holder" style="background:none;border:none;cursor:pointer;color:#666;font-size:14px;padding:4px 8px;border-radius:4px;transition:color 0.2s;">
                     <i class="fa-solid fa-chevron-right"></i>
                 </button>
             </td>
             <td><code>${escapeHtml(o.invoice_code)}</code></td>
             <td><strong>${escapeHtml(o.nama_pemesan)}</strong> <small class="text-muted">(${o.jumlah_tiket} Tiket)</small></td>
-            <td><a href="https://wa.me/${encodeURIComponent(o.kontak_wa)}" target="_blank" class="text-info" style="text-decoration:none;"><i class="fa-brands fa-whatsapp"></i> +${escapeHtml(o.kontak_wa)}</a></td>
+            <td>${waColumnHtml}</td>
             <td><span class="badge badge-info">${escapeHtml(String(o.tier_key).toUpperCase())}</span></td>
             <td>${statusBadge}</td>
             <td>
-                <button class="btn-action-icon" style="color:var(--success);" data-order-id="${o.id}" data-nama="${escapeHtml(o.nama_pemesan)}" data-wa="${escapeHtml(o.kontak_wa)}" onclick="openEditOrder(this.dataset.orderId, this.dataset.nama, this.dataset.wa)"><i class="fa-solid fa-user-pen"></i></button>
-                <button class="btn-action-icon" style="color:#fff;" onclick="printTicketCyberpunk('${o.id}')"><i class="fa-solid fa-print"></i></button>
+                <button class="btn-action-icon" title="Edit / Konfirmasi Bayar" style="color:var(--success);" data-order-id="${escapeHtml(o.id)}" data-nama="${escapeHtml(o.nama_pemesan)}" data-wa="${escapeHtml(o.kontak_wa)}" onclick="openEditOrder(this.dataset.orderId, this.dataset.nama, this.dataset.wa)"><i class="fa-solid fa-user-pen"></i></button>
+                ${sendWaBtn}
+                <button class="btn-action-icon" title="Print E-Ticket" style="color:#fff;" onclick="printTicketCyberpunk('${escapeHtml(o.id)}')"><i class="fa-solid fa-print"></i></button>
             </td>
         `;
         tbody.appendChild(trMain);
 
-        // Baris expand (hidden by default)
         const trExpand = document.createElement('tr');
-        trExpand.className   = "order-expand-row";
-        trExpand.id          = `expand-${o.id}`;
+        trExpand.className = "order-expand-row";
+        trExpand.id = `expand-${o.id}`;
         trExpand.style.display = "none";
 
         let holdersHtml = "";
         if (holders.length === 0) {
-            holdersHtml = `<td colspan="7" style="padding:12px 24px; color:#555; font-size:12px; font-style:italic;">Belum ada tiket holder terdaftar (order belum di-set LUNAS).</td>`;
+            holdersHtml = `<td colspan="7" style="padding:12px 24px; color:#555; font-size:12px; font-style:italic;">Belum ada tiket holder terdaftar.</td>`;
         } else {
             const listItems = holders.map((t, idx) => {
                 const checkinBadge = t.checked_in
@@ -547,7 +663,7 @@ function renderOrdersTable(filterQuery = "", statusFilter = "ALL") {
                 return `
                     <div style="display:flex; align-items:center; gap:12px; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.04);">
                         <span style="font-size:11px; color:#444; width:20px; text-align:center;">${idx + 1}</span>
-                        <code style="font-size:11px; color:#888; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(t.qr_code)}</code>
+                        <code style="font-size:11px; color:#888; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(t.qr_code || 'MENUNGGU PEMBAYARAN')}</code>
                         <span style="font-size:13px; color:#ccc; flex:1.5;">${escapeHtml(t.nama_pengunjung)}</span>
                         ${checkinBadge}
                     </div>
@@ -564,57 +680,76 @@ function renderOrdersTable(filterQuery = "", statusFilter = "ALL") {
         tbody.appendChild(trExpand);
     });
 
-    // Pasang event expand/collapse
     tbody.querySelectorAll('.btn-expand-row').forEach(btn => {
         btn.addEventListener('click', () => {
-            const orderId    = btn.getAttribute('data-order-id');
-            const expandRow  = document.getElementById(`expand-${orderId}`);
-            const icon       = btn.querySelector('i');
+            const orderId = btn.getAttribute('data-order-id');
+            const expandRow = document.getElementById(`expand-${orderId}`);
+            const icon = btn.querySelector('i');
             if (!expandRow) return;
             if (expandRow.style.display === "none") {
                 expandRow.style.display = "";
-                icon.className          = "fa-solid fa-chevron-down";
-                btn.style.color         = "#ff003c";
+                icon.className = "fa-solid fa-chevron-down";
+                btn.style.color = "#ff003c";
             } else {
                 expandRow.style.display = "none";
-                icon.className          = "fa-solid fa-chevron-right";
-                btn.style.color         = "#666";
+                icon.className = "fa-solid fa-chevron-right";
+                btn.style.color = "#666";
             }
         });
     });
 }
 
 // ==========================================================================
-// RENDER: PRICING CARDS
+// RENDER: PRICING CARDS (4 TIER: PRESALE 1, PRESALE 2, GENERAL, & TIKET OTS)
 // ==========================================================================
 function renderPricingCards() {
     const container = document.getElementById('pricingTierContainer');
     if (!container) return;
     container.innerHTML = "";
-    appState.pricing.forEach(tier => {
+
+    const orderMap = { tribun: 1, ringside: 2, vvip: 3, ots: 4 };
+    const sortedTiers = [...appState.pricing].sort(
+        (a, b) => (orderMap[a.tier_key] || 99) - (orderMap[b.tier_key] || 99)
+    );
+
+    sortedTiers.forEach(tier => {
+        const isActive = Boolean(tier.is_active);
+        const isOts = tier.tier_key === 'ots';
+        const statusPill = isActive
+            ? `<span class="badge badge-success" style="margin-bottom:8px; display:inline-block;">PENJUALAN DIBUKA</span>`
+            : `<span class="badge badge-danger" style="margin-bottom:8px; display:inline-block;">TERKUNCI / DITUTUP</span>`;
+        const channelNote = isOts
+            ? `<span class="badge badge-warning" style="margin-bottom:8px; margin-left:6px; display:inline-block;">KHUSUS KASIR GATE</span>`
+            : '';
+
         const card = document.createElement('div');
-        card.className = `tier-card ${tier.tier_key === 'vvip' ? 'VIP' : ''}`;
+        card.className = `tier-card ${tier.tier_key === 'vvip' || isOts ? 'VIP' : ''}`;
         card.innerHTML = `
-            <div class="tier-name">${tier.nama_tampil.toUpperCase()}</div>
+            <div>${statusPill}${channelNote}</div>
+            <div class="tier-name">${escapeHtml(tier.nama_tampil).toUpperCase()}</div>
             <div class="tier-price">Rp ${Number(tier.harga).toLocaleString('id-ID')}</div>
             <ul class="tier-meta-list">
                 <li>Sisa Kuota Terbuka <span>${tier.sisa_kuota} / ${tier.kapasitas} Kursi</span></li>
             </ul>
-            <form class="modern-form pricing-edit-form" data-tier="${tier.tier_key}">
+            <form class="modern-form pricing-edit-form" data-tier="${escapeHtml(tier.tier_key)}">
                 <div class="form-group">
-                    <label for="namaInput-${tier.tier_key}">Nama Tier</label>
-                    <input type="text" id="namaInput-${tier.tier_key}" value="${tier.nama_tampil}" required>
+                    <label for="namaInput-${escapeHtml(tier.tier_key)}">Nama Gelombang / Tier</label>
+                    <input type="text" id="namaInput-${escapeHtml(tier.tier_key)}" value="${escapeHtml(tier.nama_tampil)}" required>
                 </div>
                 <div class="form-group">
-                    <label for="hargaInput-${tier.tier_key}">Harga Tiket (Rp)</label>
-                    <input type="number" id="hargaInput-${tier.tier_key}" min="0" step="1000" value="${tier.harga}" required>
+                    <label for="hargaInput-${escapeHtml(tier.tier_key)}">Harga Tiket (Rp)</label>
+                    <input type="number" id="hargaInput-${escapeHtml(tier.tier_key)}" min="0" step="1000" value="${tier.harga}" required>
                 </div>
                 <div class="form-group">
-                    <label for="kapInput-${tier.tier_key}">Total Kapasitas Kursi</label>
-                    <input type="number" id="kapInput-${tier.tier_key}" min="1" step="1" value="${tier.kapasitas}" required>
+                    <label for="kapInput-${escapeHtml(tier.tier_key)}">Total Kapasitas Kursi</label>
+                    <input type="number" id="kapInput-${escapeHtml(tier.tier_key)}" min="1" step="1" value="${tier.kapasitas}" required>
+                </div>
+                <div class="form-group" style="display:flex; align-items:center; justify-content:space-between; background:rgba(255,255,255,0.03); padding:10px 12px; border-radius:8px; border:1px solid var(--border-color);">
+                    <label for="activeInput-${escapeHtml(tier.tier_key)}" style="margin:0; cursor:pointer;">Buka Penjualan Tier Ini</label>
+                    <input type="checkbox" id="activeInput-${escapeHtml(tier.tier_key)}" ${isActive ? 'checked' : ''} style="width:18px; height:18px; accent-color:#CD0100; cursor:pointer;">
                 </div>
                 <button type="submit" class="btn btn-primary btn-full">
-                    <i class="fa-solid fa-floppy-disk"></i> Simpan ${tier.tier_key.toUpperCase()}
+                    <i class="fa-solid fa-floppy-disk"></i> Simpan ${escapeHtml(tier.nama_tampil).toUpperCase()}
                 </button>
             </form>
         `;
@@ -624,19 +759,28 @@ function renderPricingCards() {
     container.querySelectorAll('.pricing-edit-form').forEach(form => {
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const tierKey  = form.getAttribute('data-tier');
+            const tierKey = form.getAttribute('data-tier');
             const hargaBaru = parseInt(document.getElementById(`hargaInput-${tierKey}`).value) || 0;
-            const namaBaru  = document.getElementById(`namaInput-${tierKey}`).value.trim();
-            const kapBaru   = parseInt(document.getElementById(`kapInput-${tierKey}`).value) || 50;
+            const namaBaru = document.getElementById(`namaInput-${tierKey}`).value.trim();
+            const kapBaru = parseInt(document.getElementById(`kapInput-${tierKey}`).value) || 1;
+            const activeBaru = document.getElementById(`activeInput-${tierKey}`).checked;
+
             toggleSkeleton(true);
             const { error } = await sb.from('pricing_tiers')
-                .update({ nama_tampil: namaBaru, harga: hargaBaru, kapasitas: kapBaru })
+                .update({
+                    nama_tampil: namaBaru,
+                    harga: hargaBaru,
+                    kapasitas: kapBaru,
+                    is_active: activeBaru,
+                    updated_at: new Date().toISOString()
+                })
                 .eq('tier_key', tierKey);
+
             if (error) {
                 showToast(`Gagal update tier: ${error.message}`, "danger");
             } else {
-                showToast(`Konfigurasi tier ${tierKey.toUpperCase()} berhasil diupdate!`, "success");
-                await logActivity(`Update pricing tier ${tierKey}`);
+                showToast(`Tier ${namaBaru.toUpperCase()} (${activeBaru ? 'AKTIF' : 'DITUTUP'}) berhasil disimpan!`, "success");
+                await logActivity(`Update pricing tier ${tierKey}: ${namaBaru}, Rp ${hargaBaru}, kuota ${kapBaru}, aktif=${activeBaru}`);
                 await fetchDataFromSupabase();
             }
             toggleSkeleton(false);
@@ -645,57 +789,93 @@ function renderPricingCards() {
 }
 
 // ==========================================================================
-// TIKET OTS (On-The-Spot)
+// TIKET OTS (KHUSUS KATEGORI BARU 'ots' — AKSES OWNER & TICKETING)
 // ==========================================================================
 function renderOtsTierOptions() {
     const select = document.getElementById('otsTierSelect');
+    const alertBox = document.getElementById('otsStatusAlert');
+    const btnSubmit = document.getElementById('btnSubmitOts');
+    const totalText = document.getElementById('otsTotalText');
+    const jumlahInput = document.getElementById('otsJumlahInput');
     if (!select) return;
-    const currentValue = select.value;
-    select.innerHTML = '<option value="">-- Pilih Tier --</option>';
-    (appState.pricing || []).forEach(tier => {
-        const opt = document.createElement('option');
-        opt.value = tier.tier_key;
-        opt.textContent = `${tier.nama_tampil} — Rp ${Number(tier.harga).toLocaleString('id-ID')} (Sisa ${tier.sisa_kuota})`;
-        select.appendChild(opt);
-    });
-    if (currentValue) select.value = currentValue;
+
+    const otsTier = (appState.pricing || []).find(t => t.tier_key === 'ots');
+    select.innerHTML = '';
+
+    if (!otsTier) {
+        select.innerHTML = '<option value="">Kategori OTS belum tersedia di database</option>';
+        if (btnSubmit) btnSubmit.disabled = true;
+        return;
+    }
+
+    const opt = document.createElement('option');
+    opt.value = 'ots';
+    opt.textContent = `${otsTier.nama_tampil} — Rp ${Number(otsTier.harga).toLocaleString('id-ID')} (Sisa ${otsTier.sisa_kuota} / ${otsTier.kapasitas})`;
+    select.appendChild(opt);
+    select.value = 'ots';
+
+    const jml = parseInt(jumlahInput?.value) || 1;
+    if (totalText) {
+        totalText.textContent = `Rp ${(Number(otsTier.harga) * jml).toLocaleString('id-ID')}`;
+    }
+
+    if (!otsTier.is_active) {
+        if (alertBox) {
+            alertBox.style.display = 'block';
+            alertBox.textContent = '⚠️ Penjualan Tiket OTS sedang DITUTUP. Minta Owner mengaktifkannya di menu Ticket Pricing.';
+        }
+        if (btnSubmit) btnSubmit.disabled = true;
+    } else if (Number(otsTier.sisa_kuota) <= 0) {
+        if (alertBox) {
+            alertBox.style.display = 'block';
+            alertBox.textContent = '⚠️ Kuota Tiket OTS sudah HABIS.';
+        }
+        if (btnSubmit) btnSubmit.disabled = true;
+    } else {
+        if (alertBox) alertBox.style.display = 'none';
+        if (btnSubmit) btnSubmit.disabled = false;
+    }
 }
 
 function initOtsForm() {
-    const otsForm       = document.getElementById('otsForm');
-    const btnSubmitOts  = document.getElementById('btnSubmitOts');
-    const otsResultBox  = document.getElementById('otsResultBox');
-    const otsResultInv  = document.getElementById('otsResultInvoice');
-    const btnPrintOts   = document.getElementById('btnPrintOts');
+    const otsForm = document.getElementById('otsForm');
+    const btnSubmitOts = document.getElementById('btnSubmitOts');
+    const otsResultBox = document.getElementById('otsResultBox');
+    const otsResultInv = document.getElementById('otsResultInvoice');
+    const btnPrintOts = document.getElementById('btnPrintOts');
     const otsJumlahInput = document.getElementById('otsJumlahInput');
-    const otsTierSelect  = document.getElementById('otsTierSelect');
-    const otsQrisBox     = document.getElementById('otsQrisBox');
-    const otsQrisImage   = document.getElementById('otsQrisImage');
-    const otsQrisLoader  = document.getElementById('otsQrisLoader');
+    const otsTierSelect = document.getElementById('otsTierSelect');
+    const otsTotalText = document.getElementById('otsTotalText');
+    const otsQrisBox = document.getElementById('otsQrisBox');
+    const otsQrisImage = document.getElementById('otsQrisImage');
+    const otsQrisLoader = document.getElementById('otsQrisLoader');
     const otsQrisNominal = document.getElementById('otsQrisNominal');
 
     if (!otsForm) return;
 
-    const HARGA_FIX_OTS = 25000; // <<< HARUS SAMA dengan v_harga_fix di SQL
-
     function hitungTotalOts() {
+        const otsTier = (appState.pricing || []).find(t => t.tier_key === 'ots');
+        const hargaSatuan = otsTier ? Number(otsTier.harga) : 0;
         const jumlah = parseInt(otsJumlahInput.value) || 0;
-        return jumlah > 0 ? HARGA_FIX_OTS * jumlah : 0;
+        const total = (hargaSatuan > 0 && jumlah > 0) ? hargaSatuan * jumlah : 0;
+        if (otsTotalText) otsTotalText.textContent = `Rp ${total.toLocaleString('id-ID')}`;
+        return total;
     }
 
     async function renderOtsQris() {
         const metode = document.querySelector('input[name="otsMetode"]:checked')?.value;
-        const total  = hitungTotalOts();
+        const total = hitungTotalOts();
 
         if (metode !== 'QRIS' || total <= 0) {
             otsQrisBox.style.display = 'none';
             return;
         }
 
-        otsQrisBox.style.display    = 'block';
-        otsQrisImage.style.display  = 'none';
+        otsQrisBox.style.display = 'block';
+        otsQrisImage.style.display = 'none';
         otsQrisLoader.style.display = 'block';
-        otsQrisNominal.textContent  = `Rp ${total.toLocaleString('id-ID')}`;
+        otsQrisLoader.textContent = 'Memuat QRIS...';
+        otsQrisNominal.textContent = `Rp ${total.toLocaleString('id-ID')}`;
 
         try {
             const { data, error } = await sb.functions.invoke('generate-qris', {
@@ -705,17 +885,14 @@ function initOtsForm() {
                 throw new Error('generate-qris gagal/kosong');
             }
             otsQrisImage.src = `data:image/png;base64,${data.qris_base64}`;
-        } catch (err) {
-            console.error('QRIS OTS gagal, fallback statis:', err);
-            const QRIS_STATIC_PAYLOAD = "00020101021126570011ID.DANA.WWW011893600915302440156402090244015640303UMI51440014ID.CO.QRIS.WWW0215ID10265173474270303UMI5204581353033605802ID5917Erwin berkah jaya6011Kab. Bekasi6105177116304BE03";
-            otsQrisImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(QRIS_STATIC_PAYLOAD)}`;
-        } finally {
-            otsQrisImage.style.display  = 'block';
+            otsQrisImage.style.display = 'block';
             otsQrisLoader.style.display = 'none';
+        } catch (err) {
+            console.error('QRIS OTS gagal:', err);
+            otsQrisLoader.textContent = 'QRIS dinamis gagal dimuat. Gunakan QRIS kasir atau metode Cash.';
         }
     }
 
-    // Re-generate QRIS tiap kali tier/jumlah/metode berubah
     otsTierSelect.addEventListener('change', renderOtsQris);
     otsJumlahInput.addEventListener('input', renderOtsQris);
     document.querySelectorAll('input[name="otsMetode"]').forEach(radio => {
@@ -725,70 +902,80 @@ function initOtsForm() {
     otsForm.addEventListener('submit', async (e) => {
         e.preventDefault();
 
-        const tierKey  = document.getElementById('otsTierSelect').value;
-        const jumlah   = parseInt(document.getElementById('otsJumlahInput').value) || 0;
-        const metode   = document.querySelector('input[name="otsMetode"]:checked')?.value;
+        const jumlah = parseInt(document.getElementById('otsJumlahInput').value) || 0;
+        const metode = document.querySelector('input[name="otsMetode"]:checked')?.value;
 
-        if (!tierKey) { showToast('Pilih kategori tiket dulu!', 'danger'); return; }
-        if (jumlah < 1) { showToast('Jumlah orang minimal 1!', 'danger'); return; }
-        if (!metode) { showToast('Pilih metode bayar dulu!', 'danger'); return; }
+        if (jumlah < 1 || jumlah > 20) {
+            showToast('Jumlah orang harus 1 sampai 20!', 'danger');
+            return;
+        }
+        if (!metode) {
+            showToast('Pilih metode bayar dulu!', 'danger');
+            return;
+        }
 
-        btnSubmitOts.disabled  = true;
+        btnSubmitOts.disabled = true;
         btnSubmitOts.innerText = 'Memproses...';
 
         try {
             const { data, error } = await sb.rpc('checkout_order_ots', {
-                p_tier_key: tierKey,
+                p_tier_key: 'ots',
                 p_jumlah_tiket: jumlah,
                 p_metode_pembayaran: metode
             });
             if (error) throw error;
 
-            const result = data[0];
+            const result = Array.isArray(data) ? data[0] : data;
+            lastOtsPrintPayload = {
+                invoice_code: result.invoice_code,
+                nama_pemesan: 'PENONTON OTS',
+                tier_label: result.tier_nama || 'TIKET OTS',
+                total_harga: result.total_harga,
+                holders: result.tickets || []
+            };
+
             otsResultInv.textContent = result.invoice_code;
             otsResultBox.style.display = 'block';
 
             if (btnPrintOts) {
-                btnPrintOts.onclick = () => printTicketCyberpunk(result.order_id);
+                btnPrintOts.onclick = () => openCyberpunkPrintWindow(lastOtsPrintPayload);
             }
 
-            await logActivity(`Tiket OTS dijual: ${jumlah} tiket tier ${tierKey} (${metode})`);
             showToast('Tiket OTS berhasil disimpan!', 'success');
             await fetchDataFromSupabase(true);
 
-            otsForm.reset();
+            otsJumlahInput.value = '1';
+            document.querySelector('input[name="otsMetode"][value="CASH"]').checked = true;
             otsQrisBox.style.display = 'none';
+            hitungTotalOts();
         } catch (err) {
             console.error(err);
             showToast(`Gagal: ${err.message}`, 'danger');
         } finally {
-            btnSubmitOts.disabled  = false;
-            btnSubmitOts.innerText = 'Catat & Simpan Tiket';
+            btnSubmitOts.disabled = false;
+            btnSubmitOts.innerHTML = '<i class="fa-solid fa-check"></i> Catat & Simpan Tiket OTS';
+            renderOtsTierOptions();
         }
     });
 }
 
 // ==========================================================================
-// PRINT TIKET — desain cyberpunk landscape (sama dengan payment.html)
+// PRINT TIKET — QR RENDERED LOKAL DI BROWSER (UNTUK ONLINE & OTS)
 // ==========================================================================
-function printTicketCyberpunk(orderId) {
-    const order = appState.pesanan.find(o => o.id === orderId);
-    if (!order) return;
-
-    const holders = order.ticket_holders || [];
-    if (holders.length === 0) {
-        showToast("Tiket belum digenerate. Set order ke LUNAS terlebih dahulu.", "warning");
+function openCyberpunkPrintWindow({ invoice_code, nama_pemesan, tier_label, total_harga, holders }) {
+    const validHolders = (holders || []).filter(h => h.qr_code);
+    if (validHolders.length === 0) {
+        showToast("QR tiket belum tersedia.", "warning");
         return;
     }
 
     let tiketHtml = "";
-    holders.forEach((tiket, idx) => {
-        const urlQr = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=5&data=${encodeURIComponent(tiket.qr_code)}`;
-        // [FIX SECURITY] Escape semua field yang asalnya dari input publik
-        const safeNama    = escapeHtml(tiket.nama_pengunjung.trim().toUpperCase());
-        const safeTier    = escapeHtml(String(order.tier_key).toUpperCase());
-        const safeInvoice = escapeHtml(order.invoice_code);
-        const safeQrCode  = escapeHtml(tiket.qr_code);
+    validHolders.forEach((tiket, idx) => {
+        const safeNama = escapeHtml(String(tiket.nama_pengunjung || 'PENONTON').trim().toUpperCase());
+        const safeTier = escapeHtml(String(tier_label || '').toUpperCase());
+        const safeInvoice = escapeHtml(invoice_code);
+        const safeQrCode = escapeHtml(tiket.qr_code);
+
         tiketHtml += `
         <div class="h-ticket-card" style="page-break-after: always;">
             <div class="h-hud-corner h-tl"></div>
@@ -798,7 +985,7 @@ function printTicketCyberpunk(orderId) {
             <div class="h-left-panel">
                 <div class="h-brand-row">
                     <div class="h-logo-txt">TUMBUK<span style="color:#CD0100;">SISWA</span></div>
-                    <div class="h-event-tag">VOL. 4 / 2026</div>
+                    <div class="h-event-tag">VOL. 5 / 2026</div>
                 </div>
                 <div class="h-info-box">
                     <div class="h-mini-lbl">// COMPETITOR_NAME</div>
@@ -806,8 +993,8 @@ function printTicketCyberpunk(orderId) {
                 </div>
                 <div class="h-flex-row">
                     <div class="h-info-box">
-                        <div class="h-mini-lbl">// ARENA_ZONE</div>
-                        <div class="h-main-val h-tier-txt">${safeTier} RING</div>
+                        <div class="h-mini-lbl">// TICKET_TIER</div>
+                        <div class="h-main-val h-tier-txt">${safeTier}</div>
                     </div>
                     <div class="h-info-box">
                         <div class="h-mini-lbl">// INVOICE_REF</div>
@@ -821,7 +1008,7 @@ function printTicketCyberpunk(orderId) {
             <div class="h-right-panel">
                 <div class="h-vertical-tag">GATE PASS</div>
                 <div class="h-qr-border">
-                    <img class="h-qr-img" src="${urlQr}" alt="QR">
+                    <div class="h-qr-box" id="qr-render-${idx}" data-qr="${safeQrCode}"></div>
                 </div>
                 <div class="h-qr-code-str">${safeQrCode}</div>
             </div>
@@ -830,8 +1017,9 @@ function printTicketCyberpunk(orderId) {
 
     const printWindow = window.open('', '_blank', 'width=800,height=600');
     printWindow.document.write(`<!DOCTYPE html><html><head>
-        <title>Tiket — ${escapeHtml(order.invoice_code)}</title>
+        <title>Tiket — ${escapeHtml(invoice_code)}</title>
         <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>
         <style>
             * { margin:0; padding:0; box-sizing:border-box; }
             body { background:#030303; color:#fff; font-family:'Share Tech Mono',monospace; padding:24px; }
@@ -863,8 +1051,8 @@ function printTicketCyberpunk(orderId) {
             .h-footer-lbl  { font-family:'Share Tech Mono',monospace; font-size:8px; color:#333; line-height:1.3; border-top:1px dashed #262626; padding-top:8px; text-transform:uppercase; }
             .h-right-panel { width:190px; background:#0d0d0d; padding:25px 15px; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; }
             .h-qr-border   { padding:10px; border:2px solid #CD0100; background:#050505; box-shadow:0 0 15px rgba(205,1,0,0.2); margin-bottom:8px; }
-            .h-qr-img      { width:125px; height:125px; display:block; border:3px solid #fff; background:#fff; }
-            .h-qr-code-str { font-family:'Share Tech Mono',monospace; font-size:11px; font-weight:bold; letter-spacing:2px; color:#fff; text-align:center; }
+            .h-qr-box      { width:125px; height:125px; display:flex; align-items:center; justify-content:center; border:4px solid #fff; background:#fff; }
+            .h-qr-code-str { font-family:'Share Tech Mono',monospace; font-size:10px; font-weight:bold; letter-spacing:1px; color:#fff; text-align:center; word-break:break-all; }
             .h-vertical-tag { font-family:'Orbitron',sans-serif; font-size:8px; color:#222; letter-spacing:4px; transform:rotate(90deg); position:absolute; right:-28px; top:45%; text-transform:uppercase; }
             @media print {
                 body { padding:0; }
@@ -875,34 +1063,80 @@ function printTicketCyberpunk(orderId) {
         </style>
     </head><body>
         <div class="print-header">
-            <h2>✓ CETAK TIKET — ${escapeHtml(order.invoice_code)}</h2>
-            <p>${escapeHtml(order.nama_pemesan)} &bull; ${escapeHtml(String(order.tier_key).toUpperCase())} &bull; ${order.jumlah_tiket} Tiket &bull; Rp ${Number(order.total_harga).toLocaleString('id-ID')}</p>
+            <h2>✓ CETAK TIKET — ${escapeHtml(invoice_code)}</h2>
+            <p>${escapeHtml(nama_pemesan)} &bull; ${escapeHtml(String(tier_label).toUpperCase())} &bull; ${validHolders.length} Tiket &bull; Rp ${Number(total_harga || 0).toLocaleString('id-ID')}</p>
         </div>
         <button class="print-btn" onclick="window.print()">// CETAK / SAVE PDF</button>
         ${tiketHtml}
+        <script>
+            window.addEventListener('DOMContentLoaded', function() {
+                document.querySelectorAll('.h-qr-box').forEach(function(box) {
+                    var code = box.getAttribute('data-qr');
+                    if (code && typeof QRCode !== 'undefined') {
+                        new QRCode(box, {
+                            text: code,
+                            width: 117,
+                            height: 117,
+                            colorDark: '#000000',
+                            colorLight: '#ffffff',
+                            correctLevel: QRCode.CorrectLevel.M
+                        });
+                    }
+                });
+            });
+        <\/script>
     </body></html>`);
     printWindow.document.close();
+}
+
+function printTicketCyberpunk(orderId) {
+    const order = appState.pesanan.find(o => o.id === orderId);
+    if (!order) return;
+
+    const holders = order.ticket_holders || [];
+    const validHolders = holders.filter(h => h.qr_code);
+    if (validHolders.length === 0) {
+        showToast("QR tiket belum tersedia. Set order ke LUNAS terlebih dahulu.", "warning");
+        return;
+    }
+
+    const tierObj = (appState.pricing || []).find(t => t.tier_key === order.tier_key);
+    const tierLabel = tierObj ? tierObj.nama_tampil : String(order.tier_key);
+
+    openCyberpunkPrintWindow({
+        invoice_code: order.invoice_code,
+        nama_pemesan: order.nama_pemesan,
+        tier_label: tierLabel,
+        total_harga: order.total_harga,
+        holders: validHolders
+    });
 }
 
 // ==========================================================================
 // SEARCH ENGINES
 // ==========================================================================
+function triggerOrderFilter() {
+    const so = document.getElementById('searchOrder');
+    const fs = document.getElementById('filterOrderStatus');
+    const fv = document.getElementById('filterOrderVol');
+    const q = so ? so.value : "";
+    const status = fs ? fs.value : "ALL";
+    const vol = fv ? fv.value : "vol5";
+    renderOrdersTable(q, status, vol);
+}
+
 function initSearchEngines() {
     const sf = document.getElementById('searchFighter');
     const sm = document.getElementById('searchMatch');
     const so = document.getElementById('searchOrder');
     const fs = document.getElementById('filterOrderStatus');
+    const fv = document.getElementById('filterOrderVol');
 
     if (sf) sf.addEventListener('input', (e) => renderFightersTable(e.target.value));
     if (sm) sm.addEventListener('input', (e) => renderMatchesTable(e.target.value));
-
-    function triggerOrderFilter() {
-        const q      = so ? so.value : "";
-        const status = fs ? fs.value : "ALL";
-        renderOrdersTable(q, status);
-    }
     if (so) so.addEventListener('input', triggerOrderFilter);
     if (fs) fs.addEventListener('change', triggerOrderFilter);
+    if (fv) fv.addEventListener('change', triggerOrderFilter);
 }
 
 // ==========================================================================
@@ -938,13 +1172,11 @@ function initModalSystem() {
     const btnExecuteDelete = document.getElementById('btnExecuteDelete');
     if (btnExecuteDelete) btnExecuteDelete.addEventListener('click', () => executeDeleteItem());
 
-    // Notif "Lihat Semua" → navigasi ke tab tiket + auto-filter WAITING
     const notifGoToTickets = document.getElementById('notifGoToTickets');
     if (notifGoToTickets) {
         notifGoToTickets.addEventListener('click', (e) => {
             e.preventDefault();
             document.getElementById('notifDropdown').classList.remove('show');
-            // Navigasi dulu, baru set filter setelah section aktif (hindari race condition)
             const menuItem = document.querySelector('.menu-item[data-section="tickets"]');
             if (menuItem) menuItem.click();
             requestAnimationFrame(() => {
@@ -958,32 +1190,34 @@ function initModalSystem() {
     }
 }
 
-function openModal(id)  { const el = document.getElementById(id); if (el) el.classList.add('show');    }
+function openModal(id) { const el = document.getElementById(id); if (el) el.classList.add('show'); }
 function closeModal(id) { const el = document.getElementById(id); if (el) el.classList.remove('show'); }
 
 function updateMatchFormSelectOptions() {
     const blueSelect = document.getElementById('matchBlue');
-    const redSelect  = document.getElementById('matchRed');
+    const redSelect = document.getElementById('matchRed');
     if (!blueSelect || !redSelect) return;
     let optionsHtml = `<option value="" disabled selected>Pilih nama petarung...</option>`;
-    appState.fighters.forEach(f => { optionsHtml += `<option value="${f.id}">${f.nama}</option>`; });
+    appState.fighters.forEach(f => {
+        optionsHtml += `<option value="${escapeHtml(f.id)}">${escapeHtml(f.nama)}</option>`;
+    });
     blueSelect.innerHTML = optionsHtml;
-    redSelect.innerHTML  = optionsHtml;
+    redSelect.innerHTML = optionsHtml;
 }
 
 // ==========================================================================
-// OPEN EDIT FUNCTIONS (global scope untuk onclick inline)
+// OPEN EDIT FUNCTIONS
 // ==========================================================================
 window.openEditFighter = function(fighterId) {
     const f = appState.fighters.find(item => item.id === fighterId);
     if (!f) return;
     globalTargetId = fighterId;
-    document.getElementById('fighterId').value      = "EDIT_MODE";
-    document.getElementById('fighterName').value    = f.nama;
+    document.getElementById('fighterId').value = "EDIT_MODE";
+    document.getElementById('fighterName').value = f.nama;
     document.getElementById('fighterNickname').value = f.nickname || "";
-   document.getElementById('fighterSchool').value = f.gym || "";
-document.getElementById('fighterHeight').value = f.height || 170; // Mengisi tinggi badan
-document.getElementById('fighterWeight').value = f.weight || 0;   // Mengisi berat badan baru
+    document.getElementById('fighterSchool').value = f.gym || "";
+    document.getElementById('fighterHeight').value = f.height || 170;
+    document.getElementById('fighterWeight').value = f.weight || 0;
     document.getElementById('fighterModalTitle').innerText = "Edit Data Profile Fighter";
     openModal('fighterModal');
 };
@@ -993,11 +1227,11 @@ window.openEditMatch = function(matchId) {
     if (!m) return;
     globalTargetId = matchId;
     updateMatchFormSelectOptions();
-    document.getElementById('matchId').value     = "EDIT_MODE";
-    document.getElementById('matchPart').value   = m.title || "";
-    document.getElementById('matchBlue').value   = m.fighter_blue || "";
-    document.getElementById('matchRed').value    = m.fighter_red  || "";
-    document.getElementById('matchTime').value   = m.weight_class || "";
+    document.getElementById('matchId').value = "EDIT_MODE";
+    document.getElementById('matchPart').value = m.title || "";
+    document.getElementById('matchBlue').value = m.fighter_blue || "";
+    document.getElementById('matchRed').value = m.fighter_red || "";
+    document.getElementById('matchTime').value = m.weight_class || "";
     document.getElementById('matchStatus').value = m.status || "PENDING";
     document.getElementById('matchModalTitle').innerText = "Edit Susunan Match Card";
     openModal('matchModal');
@@ -1005,16 +1239,16 @@ window.openEditMatch = function(matchId) {
 
 window.openEditOrder = function(orderId, nama, kontak) {
     globalTargetId = orderId;
-    document.getElementById('orderId').value           = orderId;
-    document.getElementById('orderNamaInput').value    = nama;
-    document.getElementById('orderWaInput').value      = kontak;
+    document.getElementById('orderId').value = orderId;
+    document.getElementById('orderNamaInput').value = nama;
+    document.getElementById('orderWaInput').value = kontak;
     document.getElementById('orderStatusSelect').value = "KEEP";
     openModal('orderModal');
 };
 
 window.triggerDeleteConfirm = function(type, id) {
     globalTargetType = type;
-    globalTargetId   = id;
+    globalTargetId = id;
     openModal('deleteConfirmModal');
 };
 
@@ -1024,6 +1258,7 @@ window.printTicketCyberpunk = printTicketCyberpunk;
 // DELETE
 // ==========================================================================
 async function executeDeleteItem() {
+    if (!isOwnerRole()) return;
     toggleSkeleton(true);
     try {
         if (globalTargetType === 'match' && globalTargetId) {
@@ -1064,12 +1299,11 @@ async function uploadFighterPhoto(file) {
 // FORM HANDLERS
 // ==========================================================================
 function initFormHandlers() {
-    // Fighter form
     const fighterForm = document.getElementById('fighterForm');
     if (fighterForm) {
         fighterForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const isEdit    = document.getElementById('fighterId').value === "EDIT_MODE";
+            const isEdit = document.getElementById('fighterId').value === "EDIT_MODE";
             const fileInput = document.getElementById('fighterAvatarFile');
             const submitBtn = fighterForm.querySelector('button[type="submit"]');
 
@@ -1084,14 +1318,14 @@ function initFormHandlers() {
                     photoUrl = await uploadFighterPhoto(fileInput.files[0]);
                 }
                 const payload = {
-    nama:      document.getElementById('fighterName').value,
-    nickname:  document.getElementById('fighterNickname').value,
-    height:    parseInt(document.getElementById('fighterHeight').value) || 170,
-    weight:    parseInt(document.getElementById('fighterWeight').value) || 0, // Ambil nilai berat badan
-    stance:    "Orthodox",
-    gym:       document.getElementById('fighterSchool').value,
-    photo_url: photoUrl
-};
+                    nama: document.getElementById('fighterName').value,
+                    nickname: document.getElementById('fighterNickname').value,
+                    height: parseInt(document.getElementById('fighterHeight').value) || 170,
+                    weight: parseInt(document.getElementById('fighterWeight').value) || 0,
+                    stance: "Orthodox",
+                    gym: document.getElementById('fighterSchool').value,
+                    photo_url: photoUrl
+                };
                 if (isEdit) {
                     const { error } = await sb.from('fighters').update(payload).eq('id', globalTargetId);
                     if (error) throw error;
@@ -1115,23 +1349,18 @@ function initFormHandlers() {
         });
     }
 
-    // Match form
     const matchForm = document.getElementById('matchForm');
     if (matchForm) {
         matchForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const isEdit = document.getElementById('matchId').value === "EDIT_MODE";
             const payload = {
-                fighter_red:  document.getElementById('matchRed').value,
+                fighter_red: document.getElementById('matchRed').value,
                 fighter_blue: document.getElementById('matchBlue').value,
                 weight_class: document.getElementById('matchTime').value,
-                title:        document.getElementById('matchPart').value,
-                status:       document.getElementById('matchStatus').value
+                title: document.getElementById('matchPart').value,
+                status: document.getElementById('matchStatus').value
             };
-            // [FIX BUG] Match baru sebelumnya gak pernah kirim match_order sama
-            // sekali, jadi urutan fight card gak bisa diatur/gak konsisten pas
-            // ditampilin di matches.html & preview admin (keduanya sort by
-            // match_order ascending). Auto-assign ke urutan paling akhir.
             if (!isEdit) {
                 const maxOrder = appState.matches.reduce((max, m) => Math.max(max, m.match_order || 0), 0);
                 payload.match_order = maxOrder + 1;
@@ -1160,13 +1389,12 @@ function initFormHandlers() {
         });
     }
 
-    // Order form
     const orderForm = document.getElementById('orderForm');
     if (orderForm) {
         orderForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const namaBaru    = document.getElementById('orderNamaInput').value;
-            const waBaru      = document.getElementById('orderWaInput').value;
+            const namaBaru = document.getElementById('orderNamaInput').value.trim();
+            const waBaru = document.getElementById('orderWaInput').value.trim();
             const statusAction = document.getElementById('orderStatusSelect').value;
             toggleSkeleton(true);
             try {
@@ -1176,12 +1404,11 @@ function initFormHandlers() {
                 if (updateErr) throw updateErr;
 
                 if (statusAction === "PAID") {
-                    const { error: payErr } = await sb.from('orders')
-                        .update({ payment_status: 'PAID' })
-                        .eq('id', globalTargetId);
+                    const { error: payErr } = await sb.rpc('approve_order_paid', {
+                        p_order_id: globalTargetId
+                    });
                     if (payErr) throw payErr;
-                    await logActivity(`Invoice di-set LUNAS (order ${globalTargetId})`);
-                    showToast("Invoice berhasil diset LUNAS!", "success");
+                    showToast("Invoice LUNAS & QR HMAC berhasil digenerate!", "success");
                 } else {
                     showToast("Data penonton berhasil diperbarui.", "success");
                 }
@@ -1198,14 +1425,14 @@ function initFormHandlers() {
 }
 
 // ==========================================================================
-// SCANNER — AUDIO, VERIFIKASI, KAMERA, FILE
+// SCANNER — AUDIO, VERIFIKASI ATOMIK, KAMERA, FILE
 // ==========================================================================
 function playAudioFeedback(isSuccess) {
     try {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         if (!AudioContext) return;
-        const ctx      = new AudioContext();
-        const osc      = ctx.createOscillator();
+        const ctx = new AudioContext();
+        const osc = ctx.createOscillator();
         const gainNode = ctx.createGain();
         osc.connect(gainNode);
         gainNode.connect(ctx.destination);
@@ -1213,91 +1440,75 @@ function playAudioFeedback(isSuccess) {
             osc.type = "sine";
             osc.frequency.setValueAtTime(880, ctx.currentTime);
             gainNode.gain.setValueAtTime(0.1, ctx.currentTime);
-            osc.start(); osc.stop(ctx.currentTime + 0.12);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.12);
         } else {
             osc.type = "sawtooth";
             osc.frequency.setValueAtTime(130, ctx.currentTime);
             gainNode.gain.setValueAtTime(0.15, ctx.currentTime);
-            osc.start(); osc.stop(ctx.currentTime + 0.28);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.28);
         }
-    } catch (e) { console.error("Audio feedback error:", e); }
+    } catch (e) {
+        console.error("Audio feedback error:", e);
+    }
 }
 
 async function eksekusiVerifikasiDatabase(decodedText) {
-    const cameraBox    = document.getElementById('camera-box-interface');
-    const uploadBox    = document.getElementById('upload-box-interface');
+    const cameraBox = document.getElementById('camera-box-interface');
+    const uploadBox = document.getElementById('upload-box-interface');
     const monitorResult = document.getElementById('monitor-result');
-    const resTitle     = document.getElementById('res-title');
-    const resName      = document.getElementById('res-name');
-    const resDetail    = document.getElementById('res-detail');
-    const countEl      = document.getElementById('session-counter');
+    const resTitle = document.getElementById('res-title');
+    const resName = document.getElementById('res-name');
+    const resDetail = document.getElementById('res-detail');
+    const countEl = document.getElementById('session-counter');
 
-    if (cameraBox)     cameraBox.style.display     = 'none';
-    if (uploadBox)     uploadBox.style.display     = 'none';
+    if (cameraBox) cameraBox.style.display = 'none';
+    if (uploadBox) uploadBox.style.display = 'none';
     if (monitorResult) {
         monitorResult.style.display = 'block';
-        monitorResult.className     = "result-panel";
+        monitorResult.className = "result-panel";
         resTitle.innerText = "PROCESSING...";
-        resName.innerText  = "VERIFYING MATRIX DATA...";
+        resName.innerText = "VERIFYING MATRIX DATA...";
         resDetail.innerText = `ID: ${decodedText}`;
     }
 
     try {
-        const { data, error } = await sb.rpc('checkin_ticket', { p_qr_code: decodedText });
+        const { data, error } = await sb.rpc('verify_and_checkin_ticket', {
+            p_qr_code: decodedText
+        });
         if (error) throw error;
-        const res = data[0];
+
+        const res = Array.isArray(data) ? data[0] : data;
         if (monitorResult) monitorResult.className = "result-panel";
 
-        if (res.result === "success") {
+        if (res && res.valid === true) {
             if (monitorResult) {
                 monitorResult.classList.add("state-success");
-                resTitle.innerText  = "ACCESS GRANTED";
-                resName.innerText   = `NAME: ${res.nama_pengunjung}`;
-                resDetail.innerText = `STATUS: CHECK-IN BERHASIL (Invoice ${res.invoice_code})`;
+                resTitle.innerText = "ACCESS GRANTED";
+                resName.innerText = `NAME: ${res.nama_pengunjung}`;
+                resDetail.innerText = `${res.message} (${String(res.tier_key || '').toUpperCase()} • ${res.invoice_code})`;
             }
             playAudioFeedback(true);
             verifiedSessionCount++;
             if (countEl) countEl.innerText = `SESSION VERIFIED: ${verifiedSessionCount} TIKET`;
             showToast("Check-In Berhasil!", "success");
-
-        } else if (res.result === "already_checked_in") {
-            const jam = res.checked_in_at ? new Date(res.checked_in_at).toLocaleTimeString('id-ID') : '-';
-            if (monitorResult) {
-                monitorResult.classList.add("state-bocor");
-                resTitle.innerText  = "ACCESS DENIED";
-                resName.innerText   = `NAME: ${res.nama_pengunjung}`;
-                resDetail.innerText = `⚠️ WARNING: TIKET SUDAH PERNAH MASUK JAM ${jam}`;
-            }
-            playAudioFeedback(false);
-            showToast("Warning! Tiket sudah terpakai.", "warning");
-
-        } else if (res.result === "not_paid") {
-            if (monitorResult) {
-                monitorResult.classList.add("state-bocor");
-                resTitle.innerText  = "PAYMENT NOT CONFIRMED";
-                resName.innerText   = `NAME: ${res.nama_pengunjung || '-'}`;
-                resDetail.innerText = `LOG: Invoice ${res.invoice_code} belum LUNAS.`;
-            }
-            playAudioFeedback(false);
-            showToast("Akses Ditolak! Pembayaran belum lunas.", "danger");
-
         } else {
             if (monitorResult) {
                 monitorResult.classList.add("state-bocor");
-                resTitle.innerText  = "INVALID PASS";
-                resName.innerText   = "ERROR: TIKET TIDAK TERDAFTAR";
-                resDetail.innerText = `LOG: QR Code tidak ditemukan.`;
+                resTitle.innerText = "ACCESS DENIED";
+                resName.innerText = `NAME: ${res?.nama_pengunjung || '-'}`;
+                resDetail.innerText = `⚠️ ${res?.message || 'TIKET TIDAK VALID'} (${res?.invoice_code || '-'})`;
             }
             playAudioFeedback(false);
-            showToast("Akses Ditolak!", "danger");
+            showToast(res?.message || "Akses Ditolak!", "danger");
         }
-        silentFetchStats();
     } catch (err) {
         console.error(err);
         if (monitorResult) {
             monitorResult.className = "result-panel state-bocor";
-            resTitle.innerText  = "NETWORK ERROR";
-            resName.innerText   = "GAGAL MENYAMBUNG KE DATABASE";
+            resTitle.innerText = "SYSTEM ERROR";
+            resName.innerText = "GAGAL VERIFIKASI DATABASE";
             resDetail.innerText = `LOG: ${err.message || err.toString()}`;
         }
         playAudioFeedback(false);
@@ -1309,17 +1520,17 @@ async function eksekusiVerifikasiDatabase(decodedText) {
 }
 
 function jalankanKameraScanner() {
-    const cameraBox     = document.getElementById('camera-box-interface');
-    const uploadBox     = document.getElementById('upload-box-interface');
+    const cameraBox = document.getElementById('camera-box-interface');
+    const uploadBox = document.getElementById('upload-box-interface');
     const monitorResult = document.getElementById('monitor-result');
-    const fileInput     = document.getElementById('qr-input-file');
-    const manualInput   = document.getElementById('ticketScannerInput');
+    const fileInput = document.getElementById('qr-input-file');
+    const manualInput = document.getElementById('ticketScannerInput');
 
-    if (cameraBox)     cameraBox.style.display     = 'block';
-    if (uploadBox)     uploadBox.style.display     = 'block';
+    if (cameraBox) cameraBox.style.display = 'block';
+    if (uploadBox) uploadBox.style.display = 'block';
     if (monitorResult) monitorResult.style.display = 'none';
-    if (fileInput)     fileInput.value             = "";
-    if (manualInput)   manualInput.value           = "";
+    if (fileInput) fileInput.value = "";
+    if (manualInput) manualInput.value = "";
     isScanningActive = true;
 
     if (!html5QrcodeScanner) html5QrcodeScanner = new Html5Qrcode("reader");
@@ -1332,11 +1543,11 @@ function jalankanKameraScanner() {
                 if (!isScanningActive) return;
                 isScanningActive = false;
                 html5QrcodeScanner.stop()
-                    .then(()  => eksekusiVerifikasiDatabase(decodedText))
+                    .then(() => eksekusiVerifikasiDatabase(decodedText))
                     .catch(() => eksekusiVerifikasiDatabase(decodedText));
             }
-        ).catch(err => {
-            console.warn("Kamera tidak tersedia, masuk mode upload gambar.");
+        ).catch(() => {
+            console.warn("Kamera tidak tersedia, masuk mode upload/manual.");
         });
     }
 }
@@ -1349,18 +1560,18 @@ function stopKameraScanner() {
 }
 
 function prosesScanFileGambar(file) {
-    const cameraBox     = document.getElementById('camera-box-interface');
-    const uploadBox     = document.getElementById('upload-box-interface');
+    const cameraBox = document.getElementById('camera-box-interface');
+    const uploadBox = document.getElementById('upload-box-interface');
     const monitorResult = document.getElementById('monitor-result');
-    const resTitle      = document.getElementById('res-title');
-    const resName       = document.getElementById('res-name');
+    const resTitle = document.getElementById('res-title');
+    const resName = document.getElementById('res-name');
 
-    if (cameraBox)     cameraBox.style.display     = 'none';
-    if (uploadBox)     uploadBox.style.display     = 'none';
+    if (cameraBox) cameraBox.style.display = 'none';
+    if (uploadBox) uploadBox.style.display = 'none';
     if (monitorResult) {
         monitorResult.style.display = 'block';
         resTitle.innerText = "READING FILE...";
-        resName.innerText  = "DECODING IMAGE MATRIX...";
+        resName.innerText = "DECODING IMAGE MATRIX...";
     }
 
     if (!html5QrcodeScanner) html5QrcodeScanner = new Html5Qrcode("reader");
@@ -1371,7 +1582,7 @@ function prosesScanFileGambar(file) {
             if (monitorResult) {
                 monitorResult.className = "result-panel state-bocor";
                 document.getElementById('res-title').innerText = "SCAN FAILED";
-                document.getElementById('res-name').innerText  = "QR CODE TIDAK TERDETEKSI";
+                document.getElementById('res-name').innerText = "QR CODE TIDAK TERDETEKSI";
                 document.getElementById('res-detail').innerText = "LOG: Pastikan gambar memiliki pencahayaan yang jelas.";
             }
             playAudioFeedback(false);
@@ -1384,12 +1595,15 @@ function initScannerUIHandlers() {
     if (btnVerifyTicket) {
         btnVerifyTicket.addEventListener('click', () => {
             const manualInput = document.getElementById('ticketScannerInput');
-            const qrTarget    = manualInput ? manualInput.value.trim() : "";
-            if (!qrTarget) { showToast("Masukkan ID QR unik penonton!", "warning"); return; }
+            const qrTarget = manualInput ? manualInput.value.trim() : "";
+            if (!qrTarget) {
+                showToast("Masukkan ID QR unik penonton!", "warning");
+                return;
+            }
             if (isScanningActive && html5QrcodeScanner && html5QrcodeScanner.isScanning) {
                 isScanningActive = false;
                 html5QrcodeScanner.stop()
-                    .then(()  => eksekusiVerifikasiDatabase(qrTarget))
+                    .then(() => eksekusiVerifikasiDatabase(qrTarget))
                     .catch(() => eksekusiVerifikasiDatabase(qrTarget));
             } else {
                 eksekusiVerifikasiDatabase(qrTarget);
@@ -1408,7 +1622,7 @@ function initScannerUIHandlers() {
             if (isScanningActive && html5QrcodeScanner && html5QrcodeScanner.isScanning) {
                 isScanningActive = false;
                 html5QrcodeScanner.stop()
-                    .then(()  => prosesScanFileGambar(fileGambar))
+                    .then(() => prosesScanFileGambar(fileGambar))
                     .catch(() => prosesScanFileGambar(fileGambar));
             } else {
                 prosesScanFileGambar(fileGambar);
@@ -1422,14 +1636,20 @@ function initScannerUIHandlers() {
 // ==========================================================================
 function initNavigation() {
     const menuItems = document.querySelectorAll('.menu-item, .menu-shortcut');
-    const sections  = document.querySelectorAll('.content-section');
+    const sections = document.querySelectorAll('.content-section');
     const pageTitle = document.getElementById('pageTitle');
-    const sidebar   = document.getElementById('sidebar');
+    const sidebar = document.getElementById('sidebar');
 
     menuItems.forEach(item => {
         item.addEventListener('click', (e) => {
             e.preventDefault();
             const targetSection = item.getAttribute('data-section');
+
+            // Role ticketing hanya boleh buka 'verify' dan 'ots'
+            if (!isOwnerRole() && !['verify', 'ots'].includes(targetSection)) {
+                return;
+            }
+
             document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
             const activeMenu = document.querySelector(`.menu-item[data-section="${targetSection}"]`);
             if (activeMenu) activeMenu.classList.add('active');
@@ -1438,14 +1658,22 @@ function initNavigation() {
             if (currentSection) currentSection.classList.add('active');
             pageTitle.innerText = activeMenu ? activeMenu.querySelector('span').innerText : "Overview";
             sidebar.classList.remove('mobile-open');
-            if (targetSection === "verify") jalankanKameraScanner();
-            else stopKameraScanner();
+
+            if (targetSection === "verify") {
+                jalankanKameraScanner();
+            } else {
+                stopKameraScanner();
+            }
+
+            if (targetSection === "ots") {
+                fetchOtsAvailabilityOnly();
+            }
         });
     });
 
-    const hamburgerBtn   = document.getElementById('hamburgerBtn');
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
     const closeSidebarBtn = document.getElementById('closeSidebarBtn');
-    if (hamburgerBtn)    hamburgerBtn.addEventListener('click',    () => sidebar.classList.add('mobile-open'));
+    if (hamburgerBtn) hamburgerBtn.addEventListener('click', () => sidebar.classList.add('mobile-open'));
     if (closeSidebarBtn) closeSidebarBtn.addEventListener('click', () => sidebar.classList.remove('mobile-open'));
 }
 

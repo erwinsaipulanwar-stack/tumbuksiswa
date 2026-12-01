@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>Dashboard Admin - Tumbuk Siswa</title>
+    <title>Dashboard Admin - Tumbuk Siswa Vol. 5</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -34,7 +34,7 @@
                         <label for="loginEmail">SYSTEM EMAIL</label>
                         <div class="input-wrapper">
                             <i class="fa-solid fa-envelope"></i>
-                            <input type="email" id="loginEmail" placeholder="admin@tumbuksiswa.id" required>
+                            <input type="email" id="loginEmail" placeholder="admin@tumbuksiswa.xyz" required>
                         </div>
                     </div>
                     <div class="input-group-modern">
@@ -66,19 +66,19 @@
                 <button class="btn-close-sidebar" id="closeSidebarBtn"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <nav class="sidebar-menu">
-                <a href="#" class="menu-item active" data-section="dashboard">
+                <a href="#" class="menu-item active" data-section="dashboard" data-owner-only="true">
                     <i class="fa-solid fa-chart-pie"></i> <span>Dashboard</span>
                 </a>
-                <a href="#" class="menu-item" data-section="fighters">
+                <a href="#" class="menu-item" data-section="fighters" data-owner-only="true">
                     <i class="fa-solid fa-user-ninja"></i> <span>CRUD Fighter</span>
                 </a>
-                <a href="#" class="menu-item" data-section="matches">
+                <a href="#" class="menu-item" data-section="matches" data-owner-only="true">
                     <i class="fa-solid fa-gavel"></i> <span>CRUD Match</span>
                 </a>
-                <a href="#" class="menu-item" data-section="tickets">
+                <a href="#" class="menu-item" data-section="tickets" data-owner-only="true">
                     <i class="fa-solid fa-ticket"></i> <span>Data Pesanan & Tiket</span>
                 </a>
-                <a href="#" class="menu-item" data-section="pricing">
+                <a href="#" class="menu-item" data-section="pricing" data-owner-only="true">
                     <i class="fa-solid fa-tags"></i> <span>Ticket Pricing</span>
                 </a>
                 <a href="#" class="menu-item" data-section="verify">
@@ -101,8 +101,8 @@
                     <h1 class="page-title" id="pageTitle">Dashboard Overview</h1>
                 </div>
                 <div class="topbar-right">
-                    <!-- Notifications: diisi dari pesanan WAITING -->
-                    <div class="notification-wrapper">
+                    <!-- Notifications: khusus owner -->
+                    <div class="notification-wrapper" id="topbarNotifWrapper">
                         <button class="topbar-btn" id="notifDropdownBtn">
                             <i class="fa-solid fa-bell"></i>
                             <span class="notif-badge" id="notifBadgeCount" style="display:none;"></span>
@@ -123,8 +123,8 @@
                         <button class="profile-trigger" id="profileDropdownBtn">
                             <img src="assets/images/ceo.jpg" alt="Admin Avatar" class="user-avatar">
                             <div class="user-info-meta">
-                                <span class="user-name">CEO-TUMSIS</span>
-                                <span class="user-role">MR. SANDY SOUTAR</span>
+                                <span class="user-name" id="topbarUserName">CEO-TUMSIS</span>
+                                <span class="user-role" id="topbarUserRole">OWNER ACCESS</span>
                             </div>
                             <i class="fa-solid fa-chevron-down arrow-icon"></i>
                         </button>
@@ -157,14 +157,14 @@
                             <div class="metric-card">
                                 <div class="metric-icon"><i class="fa-solid fa-wallet"></i></div>
                                 <div class="metric-data">
-                                    <span class="metric-label">Total Pendapatan</span>
+                                    <span class="metric-label">Total Pendapatan (Vol. 5)</span>
                                     <h2 class="metric-value" id="statRevenue">Rp 0</h2>
                                 </div>
                             </div>
                             <div class="metric-card">
                                 <div class="metric-icon"><i class="fa-solid fa-ticket"></i></div>
                                 <div class="metric-data">
-                                    <span class="metric-label">Tiket Terjual</span>
+                                    <span class="metric-label">Tiket Terjual (Vol. 5)</span>
                                     <h2 class="metric-value" id="statTickets">0 Terjual</h2>
                                 </div>
                             </div>
@@ -262,18 +262,24 @@
                                 <i class="fa-solid fa-magnifying-glass"></i>
                                 <input type="text" id="searchOrder" placeholder="Cari Invoice atau Nama...">
                             </div>
-                            <!-- FILTER STATUS BARU -->
-                            <select id="filterOrderStatus" class="modern-select" style="min-width:160px;">
-                                <option value="ALL">Semua Status</option>
-                                <option value="WAITING">Menunggu (WAITING)</option>
-                                <option value="PAID">Lunas (PAID)</option>
-                            </select>
+                            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                                <select id="filterOrderVol" class="modern-select" style="min-width:130px;">
+                                    <option value="vol5" selected>Vol. 5 (Aktif)</option>
+                                    <option value="ALL">Semua Vol.</option>
+                                    <option value="vol4">Arsip Vol. 4</option>
+                                </select>
+                                <select id="filterOrderStatus" class="modern-select" style="min-width:160px;">
+                                    <option value="ALL">Semua Status</option>
+                                    <option value="WAITING">Menunggu (WAITING)</option>
+                                    <option value="PAID">Lunas (PAID)</option>
+                                </select>
+                            </div>
                         </div>
                         <div class="table-responsive">
                             <table class="data-table" id="orderTable">
                                 <thead>
                                     <tr>
-                                        <th></th><!-- kolom expand -->
+                                        <th></th>
                                         <th>No Invoice</th>
                                         <th>Pembeli</th>
                                         <th>WhatsApp</th>
@@ -340,17 +346,18 @@
                         </div>
                     </section>
 
-                                        <!-- SECTION: TIKET OTS -->
+                    <!-- SECTION: TIKET OTS (AKSES OWNER & GATE TICKETING) -->
                     <section id="section-ots" class="content-section">
                         <div class="card-panel" style="max-width: 480px; padding: 24px;">
                             <h2 class="hud-title" style="margin-bottom: 20px;">JUAL TIKET <span>OTS</span></h2>
 
-                            <form id="otsForm" class="modern-form">
+                            <div id="otsStatusAlert" style="display:none; padding:12px; border-radius:8px; margin-bottom:16px; background:rgba(205,1,0,0.15); border:1px solid #CD0100; color:#ff6b6b; font-size:13px;"></div>
 
+                            <form id="otsForm" class="modern-form">
                                 <div class="form-group">
-                                    <label for="otsTierSelect">Kategori Tiket</label>
+                                    <label for="otsTierSelect">Kategori Tiket OTS</label>
                                     <select id="otsTierSelect" class="modern-input" required>
-                                        <option value="">-- Pilih Tier --</option>
+                                        <option value="">Memuat kategori OTS...</option>
                                     </select>
                                 </div>
 
@@ -371,9 +378,14 @@
                                     </div>
                                 </div>
 
-                                                                <div id="otsQrisBox" style="display:none; margin-top:16px; text-align:center;">
+                                <div style="padding:12px; border-radius:8px; background:rgba(255,255,255,0.03); border:1px solid var(--border-color); margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
+                                    <span style="font-size:12px; color:#888;">TOTAL TAGIHAN OTS</span>
+                                    <strong id="otsTotalText" style="font-size:18px; color:#fff;">Rp 0</strong>
+                                </div>
+
+                                <div id="otsQrisBox" style="display:none; margin-top:12px; margin-bottom:14px; text-align:center;">
                                     <p style="font-size:13px; color:var(--text-gray); margin-bottom:10px;">
-                                        Total: <strong id="otsQrisNominal" style="color:#fff;"></strong>
+                                        Scan QRIS: <strong id="otsQrisNominal" style="color:#fff;"></strong>
                                     </p>
                                     <div style="background:#fff; border-radius:12px; padding:12px; display:inline-block; min-height:180px; min-width:180px;">
                                         <img id="otsQrisImage" src="" alt="QRIS" style="width:180px; height:180px; display:none;">
@@ -381,15 +393,15 @@
                                     </div>
                                 </div>
 
-                                <button type="submit" class="btn btn-primary" id="btnSubmitOts" style="width:100%; margin-top:12px;">
-                                    <i class="fa-solid fa-check"></i> Catat & Simpan Tiket
+                                <button type="submit" class="btn btn-primary" id="btnSubmitOts" style="width:100%; margin-top:8px;">
+                                    <i class="fa-solid fa-check"></i> Catat & Simpan Tiket OTS
                                 </button>
                             </form>
 
                             <div id="otsResultBox" style="display:none; margin-top:20px; padding:16px; border:1px solid var(--border-color); border-radius:var(--radius-md); background:rgba(0,255,0,0.05);">
                                 <p style="margin:0 0 8px;">✅ Tersimpan! Invoice: <code id="otsResultInvoice" style="color:#ff003c;"></code></p>
                                 <button type="button" class="btn btn-primary" id="btnPrintOts" style="width:100%;">
-                                    <i class="fa-solid fa-print"></i> Print Tiket
+                                    <i class="fa-solid fa-print"></i> Print Tiket OTS
                                 </button>
                             </div>
                         </div>
@@ -517,7 +529,7 @@
                         <label>Aksi Validasi Pembayaran</label>
                         <select id="orderStatusSelect" class="modern-select">
                             <option value="KEEP">Biarkan Status Saat Ini</option>
-                            <option value="PAID">Set LUNAS & Pecah Baris QR Masuk Gate (Aksi Sekali)</option>
+                            <option value="PAID">Set LUNAS & Generate QR Masuk Gate (HMAC)</option>
                         </select>
                     </div>
                     <div class="modal-actions">
@@ -549,7 +561,7 @@
     <!-- TOAST CONTAINER -->
     <div class="toast-container" id="toastContainer"></div>
 
-    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/core/supabase-client.js"></script>
     <script src="js/pages/admin.js"></script>
