@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         try {
             const { data, error } = await sb.functions.invoke('generate-qris', {
-                body: { amount: totalHarga }
+                                body: { token, amount: totalHarga }
             });
 
             if (error || !data || data.status !== 'success' || !data.qris_base64) {
