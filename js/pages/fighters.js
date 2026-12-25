@@ -1,204 +1,420 @@
 /**
  * ==========================================================================
  * TUMBUK SISWA — HALAMAN ROSTER FIGHTER PUBLIK (fighters.js)
- * Versi Supabase.
- * Revisi: alert() diganti modal cyberpunk dengan foto, nama, nickname,
- *         gym, tinggi badan, dan berat (placeholder dari kolom wins).
+ * Versi Supabase dengan live search dan modal profil.
  * ==========================================================================
  */
-document.addEventListener('DOMContentLoaded', async () => {
-    const rosterGrid = document.querySelector('.roster-grid');
+document.addEventListener("DOMContentLoaded", async () => {
+    const rosterGrid = document.querySelector(".roster-grid");
+    const searchInput = document.getElementById("fighterSearchInput");
+    const searchBox = searchInput ? searchInput.closest(".fighters-search-box") : null;
+    const searchClear = document.getElementById("fighterSearchClear");
+    const showingLabel = document.getElementById("fightersShowingCount");
+    const heroFighterCount = document.getElementById("heroFighterCount");
+    const heroGymCount = document.getElementById("heroGymCount");
+    const noteNum = document.getElementById("fightersNoteNum");
+
     if (!rosterGrid) return;
 
-    const defaultPic = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="%23161616"/></svg>';
+    // SVG placeholder valid (URL-encoded) bila foto fighter belum ada / gagal dimuat
+    // ⚠️ PERTAHANKAN nilai data URI SVG asli dari file lokal kamu di sini
+    const defaultPic =
+        "[image]";
 
-    rosterGrid.innerHTML = `<p style="text-align:center; padding: 40px; color: var(--text-gray); grid-column: 1 / -1;">Memuat roster fighter...</p>`;
+    const escapeHtml = (val) =>
+        String(val ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+
+    const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+    // Highlight kata kunci pencarian secara aman tanpa merusak entitas HTML
+    const highlightMatch = (rawText, terms) => {
+        const text = String(rawText ?? "");
+        if (!terms || terms.length === 0 || !text) return escapeHtml(text);
+
+        const uniqueTerms = [...new Set(terms.filter(Boolean))].sort((a, b) => b.length - a.length);
+        if (uniqueTerms.length === 0) return escapeHtml(text);
+
+        const pattern = new RegExp(`(${uniqueTerms.map(escapeRegex).join("|")})`, "gi");
+        let result = "";
+        let lastIndex = 0;
+
+        text.replace(pattern, (match, _g1, offset) => {
+            result += escapeHtml(text.slice(lastIndex, offset));
+            result += `<mark class="search-hl">${escapeHtml(match)}</mark>`;
+            lastIndex = offset + match.length;
+            return match;
+        });
+
+        result += escapeHtml(text.slice(lastIndex));
+        return result;
+    };
+
+    const formatSpec = (height, weight) => {
+        const parts = [];
+        if (height) parts.push(`${height} CM`);
+        if (weight) parts.push(`${weight} KG`);
+        return parts.join(" · ");
+    };
+
+    const getSearchTerms = (query) =>
+        query
+            .trim()
+            .toLowerCase()
+            .split(/\s+/)
+            .filter(Boolean);
+
+    let allFighters = [];
+    let searchQuery = "";
+    let lastFocusedCard = null;
+    let modalCloseTimer = null;
 
     // -----------------------------------------------------------------------
-    // INJECT MODAL ke body (sekali saja)
+    // MODAL PROFIL FIGHTER (seluruh styling ada di fighters-style.css)
     // -----------------------------------------------------------------------
     function injectFighterModal() {
-        if (document.getElementById('fighterProfileModal')) return;
-        const modal = document.createElement('div');
-        modal.id = 'fighterProfileModal';
-        modal.style.cssText = `
-            display:none; position:fixed; inset:0; z-index:9999;
-            background:rgba(0,0,0,0.82); backdrop-filter:blur(6px);
-            align-items:center; justify-content:center;
-        `;
-        modal.innerHTML = `
-            <div id="fighterModalCard" style="
-                position:relative; width:100%; max-width:420px; margin:16px;
-                background:#0d0d0d; border:1px solid #1f1f1f;
-                box-shadow:0 0 40px rgba(205,1,0,0.18); overflow:hidden;
-            ">
-                <!-- HUD corners -->
-                <div style="position:absolute;top:10px;left:10px;width:14px;height:14px;border-top:2px solid #CD0100;border-left:2px solid #CD0100;"></div>
-                <div style="position:absolute;top:10px;right:10px;width:14px;height:14px;border-top:2px solid #CD0100;border-right:2px solid #CD0100;"></div>
-                <div style="position:absolute;bottom:10px;left:10px;width:14px;height:14px;border-bottom:2px solid #CD0100;border-left:2px solid #CD0100;"></div>
-                <div style="position:absolute;bottom:10px;right:10px;width:14px;height:14px;border-bottom:2px solid #CD0100;border-right:2px solid #CD0100;"></div>
+        if (document.getElementById("fighterProfileModal")) return;
 
-                <!-- Foto banner -->
-                <div style="position:relative; height:220px; overflow:hidden; background:#080808;">
-                    <img id="fmPhoto" src="" alt="" style="width:100%;height:100%;object-fit:cover;object-position:top;filter:grayscale(20%);opacity:0.9;">
-                    <div style="position:absolute;inset:0;background:linear-gradient(to bottom,transparent 40%,#0d0d0d 100%);"></div>
-                    <div style="position:absolute;top:12px;left:0;background:#CD0100;padding:4px 14px 4px 12px;clip-path:polygon(0 0,100% 0,92% 100%,0 100%);">
-                        <span id="fmTierTag" style="font-family:'Bebas Neue',sans-serif;font-size:11px;font-weight:400;color:#fff;letter-spacing:2px;text-transform:uppercase;"></span>
-                    </div>
-                    <button id="fmCloseBtn" style="
-                        position:absolute;top:10px;right:10px;
-                        background:rgba(0,0,0,0.6);border:1px solid #333;
-                        color:#888;width:30px;height:30px;cursor:pointer;
-                        font-size:14px;display:flex;align-items:center;justify-content:center;
-                        border-radius:2px;transition:color 0.2s;
-                    ">✕</button>
+        const modal = document.createElement("div");
+        modal.id = "fighterProfileModal";
+        modal.setAttribute("role", "dialog");
+        modal.setAttribute("aria-modal", "true");
+        modal.setAttribute("aria-labelledby", "fmNama");
+        modal.innerHTML = `
+            <div id="fighterModalCard">
+                <div class="fm-photo-wrap">
+                    <img id="fmPhoto" src="" alt="">
                 </div>
 
-                <!-- Info -->
-                <div style="padding:20px 24px 28px;">
-                    <div style="font-family:'Inter',sans-serif;font-size:9px;color:#CD0100;letter-spacing:3px;text-transform:uppercase;margin-bottom:4px;">// FIGHTER_PROFILE</div>
-                    <h2 id="fmNama" style="font-family:'Bebas Neue',sans-serif;font-size:28px;font-weight:400;color:#fff;margin:0;line-height:1.1;"></h2>
-                    <p id="fmNickname" style="font-family:'Inter',sans-serif;font-size:12px;color:#CD0100;margin:4px 0 20px;letter-spacing:1px;"></p>
+                <button type="button" id="fmCloseBtn" class="fm-close-btn" aria-label="Tutup profil fighter">✕</button>
 
-                    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
-    <div style="background:#111;border:1px solid #1f1f1f;padding:12px 14px;position:relative;">
-        <div style="position:absolute;top:0;left:0;width:2px;height:100%;background:#CD0100;"></div>
-        <div style="font-family:'Inter',sans-serif;font-size:9px;color:#555;letter-spacing:2px;text-transform:uppercase;">// GYM / SEKOLAH</div>
-        <div id="fmGym" style="font-size:13px;font-weight:700;color:#fff;margin-top:4px;"></div>
-    </div>
-    <div style="background:#111;border:1px solid #1f1f1f;padding:12px 14px;position:relative;">
-        <div style="position:absolute;top:0;left:0;width:2px;height:100%;background:#CD0100;"></div>
-        <div style="font-family:'Inter',sans-serif;font-size:9px;color:#555;letter-spacing:2px;text-transform:uppercase;">// TINGGI BADAN</div>
-        <div id="fmHeight" style="font-size:13px;font-weight:700;color:#fff;margin-top:4px;"></div>
-    </div>
-    <div style="background:#111;border:1px solid #1f1f1f;padding:12px 14px;position:relative;">
-        <div style="position:absolute;top:0;left:0;width:2px;height:100%;background:#CD0100;"></div>
-        <div style="font-family:'Inter',sans-serif;font-size:9px;color:#555;letter-spacing:2px;text-transform:uppercase;">// BERAT BADAN</div>
-        <div id="fmWeight" style="font-size:13px;font-weight:700;color:#fff;margin-top:4px;"></div>
-    </div>
-</div>
+                <div class="fm-body">
+                    <div class="fm-eyebrow">// FIGHTER PROFILE</div>
+                    <h2 id="fmNama" class="fm-nama"></h2>
+                    <p id="fmNickname" class="fm-nickname" hidden></p>
+
+                    <div class="fm-stats-grid">
+                        <div class="fm-stat-item is-full">
+                            <div class="fm-stat-lbl">// GYM / SEKOLAH</div>
+                            <div id="fmGym" class="fm-stat-val"></div>
+                        </div>
+                        <div class="fm-stat-item">
+                            <div class="fm-stat-lbl">// TINGGI BADAN</div>
+                            <div id="fmHeight" class="fm-stat-val"></div>
+                        </div>
+                        <div class="fm-stat-item">
+                            <div class="fm-stat-lbl">// BERAT BADAN</div>
+                            <div id="fmWeight" class="fm-stat-val"></div>
+                        </div>
+                    </div>
                 </div>
             </div>
         `;
         document.body.appendChild(modal);
 
-        // Tutup modal
-        document.getElementById('fmCloseBtn').addEventListener('click', closeFighterModal);
-        modal.addEventListener('click', (e) => { if (e.target === modal) closeFighterModal(); });
-        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeFighterModal(); });
+        const fmPhoto = document.getElementById("fmPhoto");
+        fmPhoto.addEventListener("error", () => {
+            if (fmPhoto.src !== defaultPic) fmPhoto.src = defaultPic;
+        });
+
+        document.getElementById("fmCloseBtn").addEventListener("click", closeFighterModal);
+        modal.addEventListener("click", (e) => {
+            if (e.target === modal) closeFighterModal();
+        });
     }
 
-    function openFighterModal(fighter) {
-        const modal = document.getElementById('fighterProfileModal');
-        if (!modal) return;
+    function openFighterModal(fighter, triggerEl = null) {
+        const modal = document.getElementById("fighterProfileModal");
+        if (!modal || !fighter) return;
 
-        const tierTagFromHeight = (height) => {
-            const h = parseInt(height) || 0;
-            if (h >= 175) return 'KELAS AKSELERASI';
-            if (h >= 165) return 'KELAS KKM';
-            return 'KELAS REMEDIAL';
-        };
+        clearTimeout(modalCloseTimer);
+        lastFocusedCard = triggerEl;
 
-        document.getElementById('fmPhoto').src         = fighter.photo_url || defaultPic;
-        document.getElementById('fmPhoto').alt         = fighter.nama;
-        document.getElementById('fmTierTag').innerText = tierTagFromHeight(fighter.height);
-        document.getElementById('fmNama').innerText    = fighter.nama || '-';
-        document.getElementById('fmNickname').innerText = fighter.nickname ? `"${fighter.nickname}"` : '';
-        document.getElementById('fmGym').innerText     = fighter.gym || '-';
-document.getElementById('fmHeight').innerText  = fighter.height ? `${fighter.height} cm` : '-';
-document.getElementById('fmWeight').innerText  = fighter.weight ? `${fighter.weight} kg` : '-'; // Tambahkan ini
-        // fmRecord dihapus: kolom wins/losses/draws tidak ada di database
+        const fmPhoto = document.getElementById("fmPhoto");
+        const fmNick = document.getElementById("fmNickname");
 
-        modal.style.display = 'flex';
-        // Animasi masuk
-        const card = document.getElementById('fighterModalCard');
-        card.style.opacity   = '0';
-        card.style.transform = 'translateY(20px)';
-        card.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+        fmPhoto.src = fighter.photo_url || defaultPic;
+        fmPhoto.alt = fighter.nama || "Fighter";
+
+        document.getElementById("fmNama").textContent = fighter.nama || "-";
+
+        const nick = (fighter.nickname || "").trim();
+        if (nick) {
+            fmNick.textContent = `"${nick}"`;
+            fmNick.hidden = false;
+        } else {
+            fmNick.textContent = "";
+            fmNick.hidden = true;
+        }
+
+        document.getElementById("fmGym").textContent = fighter.gym || "-";
+        document.getElementById("fmHeight").textContent = fighter.height ? `${fighter.height} cm` : "-";
+        document.getElementById("fmWeight").textContent = fighter.weight ? `${fighter.weight} kg` : "-";
+
+        document.body.style.overflow = "hidden";
+        modal.classList.add("is-open");
         requestAnimationFrame(() => {
-            card.style.opacity   = '1';
-            card.style.transform = 'translateY(0)';
+            modal.classList.add("is-visible");
+            document.getElementById("fmCloseBtn").focus();
         });
     }
 
     function closeFighterModal() {
-        const modal = document.getElementById('fighterProfileModal');
-        if (!modal) return;
-        const card = document.getElementById('fighterModalCard');
-        card.style.opacity   = '0';
-        card.style.transform = 'translateY(20px)';
-        setTimeout(() => { modal.style.display = 'none'; }, 220);
+        const modal = document.getElementById("fighterProfileModal");
+        if (!modal || !modal.classList.contains("is-open")) return;
+
+        modal.classList.remove("is-visible");
+        document.body.style.overflow = "";
+
+        clearTimeout(modalCloseTimer);
+        modalCloseTimer = setTimeout(() => {
+            modal.classList.remove("is-open");
+            if (lastFocusedCard && document.body.contains(lastFocusedCard)) {
+                lastFocusedCard.focus();
+            }
+            lastFocusedCard = null;
+        }, 230);
     }
 
     // -----------------------------------------------------------------------
-    // TIER TAG (untuk card roster)
+    // STATE & STATS
     // -----------------------------------------------------------------------
-    function tierTagFromHeight(height) {
-        const h = parseInt(height) || 0;
-        if (h >= 175) return { cls: 'acceleration', label: 'Kelas Akselerasi' };
-        if (h >= 165) return { cls: 'kkm', label: 'Kelas KKM' };
-        return { cls: 'remedial', label: 'Kelas Remedial' };
+    function renderState(title, desc, options = {}) {
+        const { isError = false, showReset = false } = options;
+        rosterGrid.innerHTML = `
+            <div class="fighters-state-box ${isError ? "is-error" : ""}">
+                <h3 class="fighters-state-title">${escapeHtml(title)}</h3>
+                <p class="fighters-state-desc">${escapeHtml(desc)}</p>
+                ${showReset ? `<button type="button" class="fighters-reset-btn" id="fightersResetBtn">RESET PENCARIAN</button>` : ""}
+            </div>
+        `;
+
+        const resetBtn = document.getElementById("fightersResetBtn");
+        if (resetBtn) {
+            resetBtn.addEventListener("click", resetFilters);
+        }
+    }
+
+    function updateHeroStats(fighters) {
+        const total = fighters.length;
+        const uniqueGyms = new Set(
+            fighters
+                .map((f) => (f.gym || "").trim().toLowerCase())
+                .filter(Boolean)
+        ).size;
+
+        if (heroFighterCount) heroFighterCount.textContent = String(total);
+        if (heroGymCount) heroGymCount.textContent = String(uniqueGyms);
+        if (noteNum) noteNum.textContent = String(total);
+    }
+
+    function updateSearchUi() {
+        const hasVal = searchQuery.length > 0;
+        if (searchBox) searchBox.classList.toggle("has-value", hasVal);
+        if (searchClear) searchClear.hidden = !hasVal;
+    }
+
+    function resetFilters() {
+        searchQuery = "";
+        if (searchInput) searchInput.value = "";
+        updateSearchUi();
+        applyFilters(true);
+        if (searchInput) searchInput.focus();
     }
 
     // -----------------------------------------------------------------------
     // RENDER ROSTER
     // -----------------------------------------------------------------------
-    // Simpan data fighters di closure agar bisa diakses saat klik
-    let fightersData = [];
+    function applyFilters(instant = false) {
+        const terms = getSearchTerms(searchQuery);
+        const filtered = allFighters.filter((f) => {
+            if (terms.length === 0) return true;
+            return terms.every((term) => f._searchText.includes(term));
+        });
 
-    function renderRoster(fighters) {
-        fightersData = fighters;
-        if (fighters.length === 0) {
-            rosterGrid.innerHTML = `<p style="text-align:center; padding: 40px; color: var(--text-gray); grid-column: 1 / -1;">Belum ada fighter yang terdaftar.</p>`;
+        rosterGrid.classList.toggle("is-instant", instant);
+
+        if (showingLabel) {
+            if (allFighters.length === 0) {
+                showingLabel.textContent = "0 FIGHTER";
+            } else if (terms.length > 0) {
+                showingLabel.textContent = `${filtered.length} HASIL UNTUK "${searchQuery.trim().toUpperCase()}"`;
+            } else {
+                showingLabel.textContent = `${filtered.length} FIGHTER TERDAFTAR`;
+            }
+        }
+
+        if (allFighters.length === 0) {
+            renderState(
+                "Belum Ada Fighter",
+                "Daftar atlet Tumbuk Siswa akan segera ditampilkan di sini."
+            );
             return;
         }
 
-        let html = "";
-        fighters.forEach((f, idx) => {
-            const tier = tierTagFromHeight(f.height);
-            html += `
-            <div class="fighter-card" data-fighter-idx="${idx}" style="cursor:pointer;">
-                <div class="fighter-photo">
-                    <img src="${f.photo_url || defaultPic}" alt="${f.nama}">
-                    <div class="record-badge">${tierTagFromHeight(f.height).label}</div>
-                </div>
-                <div class="fighter-details">
-                    <span class="tier-tag ${tier.cls}">${tier.label}</span>
-                    <h2>${f.nama}</h2>
-                    <p class="school">${f.gym || '-'}</p>
-                </div>
-            </div>
-            `;
-        });
-        rosterGrid.innerHTML = html;
-        attachCardClickHandlers();
-    }
+        if (filtered.length === 0) {
+            const desc = `Tidak ada fighter yang cocok dengan pencarian "${searchQuery.trim()}". Coba kata kunci nama, nickname, atau gym lain.`;
+            renderState("Fighter Tidak Ditemukan", desc, { showReset: true });
+            return;
+        }
 
-    function attachCardClickHandlers() {
-        document.querySelectorAll('.fighter-card[data-fighter-idx]').forEach(card => {
-            card.addEventListener('click', () => {
-                const idx = parseInt(card.getAttribute('data-fighter-idx'));
-                const fighter = fightersData[idx];
-                if (fighter) openFighterModal(fighter);
+        rosterGrid.innerHTML = filtered
+            .map((f, idx) => {
+                const spec = formatSpec(f.height, f.weight);
+                const nick = (f.nickname || "").trim();
+                const delay = Math.min(idx * 35, 350);
+
+                return `
+                    <article
+                        class="fighter-card"
+                        data-fighter-idx="${f._idx}"
+                        style="--card-delay: ${delay}ms;"
+                        role="button"
+                        tabindex="0"
+                        aria-label="Lihat profil ${escapeHtml(f.nama || "Fighter")}"
+                    >
+                        <div class="fighter-photo">
+                            <img src="${escapeHtml(f.photo_url || defaultPic)}" alt="${escapeHtml(f.nama || "Fighter")}" loading="lazy">
+                            ${spec ? `<span class="fighter-spec-badge">${escapeHtml(spec)}</span>` : ""}
+                        </div>
+
+                        <div class="fighter-details">
+                            ${nick ? `<span class="fighter-nick">&ldquo;${highlightMatch(nick, terms)}&rdquo;</span>` : ""}
+                            <h2>${highlightMatch(f.nama || "-", terms)}</h2>
+                            <p class="school">${highlightMatch(f.gym || "-", terms)}</p>
+                            <div class="fighter-cta-row" aria-hidden="true">
+                                <span>LIHAT PROFIL</span>
+                                <span class="fighter-cta-arrow">→</span>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            })
+            .join("");
+
+        // Pasang fallback gambar & handler klik / keyboard
+        rosterGrid.querySelectorAll(".fighter-photo img").forEach((img) => {
+            img.addEventListener(
+                "error",
+                () => {
+                    if (img.src !== defaultPic) img.src = defaultPic;
+                },
+                { once: true }
+            );
+        });
+
+        rosterGrid.querySelectorAll(".fighter-card[data-fighter-idx]").forEach((card) => {
+            const open = () => {
+                const idx = parseInt(card.getAttribute("data-fighter-idx"), 10);
+                const fighter = allFighters[idx];
+                if (fighter) openFighterModal(fighter, card);
+            };
+
+            card.addEventListener("click", open);
+            card.addEventListener("keydown", (e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    open();
+                }
             });
         });
     }
 
     // -----------------------------------------------------------------------
-    // INIT
+    // EVENT LISTENER SEARCH & KEYBOARD SHORTCUT
+    // -----------------------------------------------------------------------
+    if (searchInput) {
+        searchInput.addEventListener("input", () => {
+            searchQuery = searchInput.value;
+            updateSearchUi();
+            applyFilters(true);
+        });
+    }
+
+    if (searchClear) {
+        searchClear.addEventListener("click", () => {
+            searchQuery = "";
+            if (searchInput) {
+                searchInput.value = "";
+                searchInput.focus();
+            }
+            updateSearchUi();
+            applyFilters(true);
+        });
+    }
+
+    document.addEventListener("keydown", (e) => {
+        const modal = document.getElementById("fighterProfileModal");
+        const isModalOpen = modal && modal.classList.contains("is-open");
+
+        if (e.key === "Escape") {
+            if (isModalOpen) {
+                closeFighterModal();
+            } else if (searchInput && document.activeElement === searchInput && searchQuery.length > 0) {
+                searchQuery = "";
+                searchInput.value = "";
+                updateSearchUi();
+                applyFilters(true);
+            }
+            return;
+        }
+
+        // Shortcut "/" untuk langsung fokus ke kolom search (saat tidak mengetik di input)
+        if (
+            e.key === "/" &&
+            !isModalOpen &&
+            searchInput &&
+            document.activeElement !== searchInput &&
+            !["INPUT", "TEXTAREA", "SELECT"].includes((document.activeElement?.tagName || "").toUpperCase())
+        ) {
+            e.preventDefault();
+            searchInput.focus();
+        }
+    });
+
+    // -----------------------------------------------------------------------
+    // INIT & FETCH SUPABASE
     // -----------------------------------------------------------------------
     injectFighterModal();
+    updateSearchUi();
 
-    const { data, error } = await sb
-        .from('fighters')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-    if (error) {
-        console.error("Gagal memuat roster:", error);
-        rosterGrid.innerHTML = `<p style="text-align:center; padding: 40px; color: var(--accent); grid-column: 1 / -1;">Gagal memuat roster dari arena.</p>`;
+    if (typeof sb === "undefined") {
+        if (showingLabel) showingLabel.textContent = "KONEKSI GAGAL";
+        renderState("Gagal Memuat Roster", "Koneksi ke server arena belum tersedia. Silakan muat ulang halaman.", { isError: true });
         return;
     }
 
-    renderRoster(data);
+    try {
+        const { data, error } = await sb
+            .from("fighters")
+            .select("*")
+            .order("created_at", { ascending: false });
+
+        if (error) {
+            console.error("Gagal memuat roster:", error);
+            if (showingLabel) showingLabel.textContent = "GAGAL MEMUAT";
+            renderState("Gagal Memuat Roster", "Terjadi kendala saat mengambil daftar atlet dari arena.", { isError: true });
+            return;
+        }
+
+        allFighters = (data || []).map((f, idx) => ({
+            ...f,
+            _idx: idx,
+            _searchText: [f.nama, f.nickname, f.gym]
+                .filter(Boolean)
+                .join(" ")
+                .toLowerCase()
+        }));
+
+        updateHeroStats(allFighters);
+        applyFilters(false);
+    } catch (err) {
+        console.error("Kesalahan memuat roster:", err);
+        if (showingLabel) showingLabel.textContent = "GAGAL MEMUAT";
+        renderState("Gagal Memuat Roster", "Terjadi kendala jaringan saat mengambil daftar atlet.", { isError: true });
+    }
 });

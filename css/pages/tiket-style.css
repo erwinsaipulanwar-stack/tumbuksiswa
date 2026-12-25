@@ -1,15 +1,442 @@
 /* ==========================================================================
    TICKET BOOKING PAGE STYLING
    Mengandalkan css/base/style.css dan css/components/navbar.css.
+   Selaras dengan gaya editorial hitam-merah halaman About, Matches, Fighters & Gallery.
    ========================================================================== */
 
-/* MAIN CONTAINER GRID */
-.booking-container {
+/* 01. CONTAINER & UTILITY */
+.tiket-wrap {
+    position: relative;
+    z-index: 2;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 clamp(20px, 4vw, 56px);
+}
+
+.tiket-eyebrow {
+    display: block;
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2.6px;
+    color: var(--red);
+    text-transform: uppercase;
+}
+
+/* 02. HERO HEADER */
+html body > header.tiket-hero {
+    position: relative;
+    background: var(--bg);
+    padding: clamp(118px, 11.5vw, 152px) 0 clamp(92px, 10vw, 138px) !important;
+    overflow: hidden;
+    border-bottom: none;
+}
+
+/* Foto latar arena samar */
+.tiket-hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image: url('../../assets/images/hero-fighter.jpg');
+    background-size: cover;
+    background-position: center 28%;
+    filter: grayscale(100%) contrast(1.2) brightness(0.32);
+    opacity: 0.42;
+}
+
+/* Pola grid kotak tipis */
+.tiket-hero-grid-lines {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.25) 100%);
+    -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.25) 100%);
+}
+
+/* Glow merah hitam khas Tumbuk Siswa */
+.tiket-hero-glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+        radial-gradient(ellipse 56% 72% at 14% 58%, rgba(205, 1, 0, 0.34) 0%, transparent 72%),
+        radial-gradient(ellipse 50% 64% at 88% 24%, rgba(205, 1, 0, 0.22) 0%, transparent 72%),
+        linear-gradient(180deg, rgba(8, 8, 8, 0.48) 0%, rgba(8, 8, 8, 0.72) 100%);
+}
+
+/* Fade bawah menyatu mulus ke .tiket-board (#050505) */
+.tiket-hero-fade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: clamp(110px, 14vw, 190px);
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(
+        to bottom,
+        rgba(5, 5, 5, 0) 0%,
+        rgba(5, 5, 5, 0.52) 48%,
+        rgba(5, 5, 5, 0.9) 82%,
+        #050505 100%
+    );
+}
+
+.tiket-hero-grid {
     display: grid;
-    grid-template-columns: repeat(12, 1fr);
-    gap: 48px;
-    padding-top: 64px;
-    padding-bottom: 128px;
+    grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
+    gap: clamp(32px, 5vw, 72px);
+    align-items: center;
+}
+
+/* KIRI: Judul raksasa + deskripsi */
+.tiket-hero-main {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    opacity: 0;
+    transform: translateY(18px);
+    animation: fade-up 0.65s 0.08s ease forwards;
+}
+
+.tiket-headline {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(86px, 12.5vw, 168px);
+    font-weight: 400;
+    line-height: 0.82;
+    letter-spacing: 1.5px;
+    color: #ffffff;
+    text-transform: uppercase;
+    text-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+}
+
+.tiket-lead {
+    margin: 18px 0 0;
+    padding-left: 0;
+    max-width: 440px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.78);
+}
+
+.tiket-lead strong {
+    color: #ffffff;
+    font-weight: 600;
+}
+
+/* KANAN: Info event langsung di atas background gelap (tanpa card) */
+.tiket-hero-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    opacity: 0;
+    transform: translateY(18px);
+    animation: fade-up 0.65s 0.2s ease forwards;
+}
+
+.tiket-brand-eyebrow {
+    display: block;
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3.6px;
+    color: rgba(255, 255, 255, 0.72);
+    text-transform: uppercase;
+}
+
+.tiket-event-meta {
+    display: flex;
+    align-items: center;
+    gap: clamp(20px, 2.8vw, 34px);
+    flex-wrap: wrap;
+}
+
+.tiket-event-date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-right: clamp(20px, 2.8vw, 34px);
+    border-right: 1px solid rgba(205, 1, 0, 0.6);
+    text-align: center;
+}
+
+.tiket-date-day {
+    font-family: var(--font-display);
+    font-size: clamp(58px, 5.4vw, 80px);
+    font-weight: 400;
+    line-height: 0.82;
+    color: var(--red);
+    font-variant-numeric: tabular-nums;
+}
+
+.tiket-date-month {
+    margin-top: 6px;
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2.2px;
+    color: #ffffff;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.tiket-event-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.tiket-meta-eyebrow {
+    font-family: var(--font-body);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2.2px;
+    color: rgba(255, 255, 255, 0.5);
+    text-transform: uppercase;
+}
+
+.tiket-event-stats-row {
+    display: flex;
+    align-items: flex-end;
+    gap: clamp(18px, 2.6vw, 32px);
+}
+
+.tiket-event-stat {
+    display: flex;
+    flex-direction: column;
+}
+
+.tiket-stat-num {
+    font-family: var(--font-display);
+    font-size: clamp(40px, 3.8vw, 54px);
+    font-weight: 400;
+    line-height: 0.86;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+}
+
+.tiket-stat-lbl {
+    margin-top: 4px;
+    font-family: var(--font-body);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    color: rgba(255, 255, 255, 0.62);
+    text-transform: uppercase;
+}
+
+.tiket-event-loc {
+    width: 100%;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.88);
+}
+
+.tiket-loc-icon {
+    flex-shrink: 0;
+    color: var(--red);
+}
+
+.tiket-event-note {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.4px;
+    color: rgba(255, 255, 255, 0.48);
+    text-transform: uppercase;
+}
+
+/* 03. MAIN BOARD, WATERMARK & LEDGER BAR */
+.tiket-board {
+    position: relative;
+    background: #050505;
+    padding: clamp(32px, 5vw, 60px) 0 clamp(84px, 10vw, 128px);
+    overflow-x: clip;
+}
+
+.tiket-watermark {
+    position: absolute;
+    top: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 0;
+    pointer-events: none;
+    user-select: none;
+    white-space: nowrap;
+}
+
+.tiket-watermark span {
+    font-family: var(--font-display);
+    font-size: clamp(130px, 23vw, 340px);
+    line-height: 0.82;
+    letter-spacing: 14px;
+    color: rgba(255, 255, 255, 0.022);
+    text-transform: uppercase;
+}
+
+.booking-ledger-bar {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 0 0 18px;
+    margin-bottom: clamp(24px, 3vw, 36px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.ledger-tag {
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2.2px;
+    color: rgba(255, 255, 255, 0.72);
+    text-transform: uppercase;
+}
+
+.ledger-steps {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    margin: 0;
+    padding: 0;
+}
+
+.ledger-steps li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.54);
+}
+
+.ledger-steps li span {
+    font-family: var(--font-display);
+    font-size: 16px;
+    letter-spacing: 0.6px;
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.45);
+}
+
+.ledger-steps li.is-active {
+    color: #ffffff;
+}
+
+.ledger-steps li.is-active span {
+    color: #ff4d4d;
+}
+
+/* 04. COMING SOON BOX (aktif selama penjualan belum dibuka) */
+.tiket-coming-soon {
+    display: none;
+    position: relative;
+    z-index: 2;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-left: 3px solid var(--red);
+    background: #0a0a0a;
+    padding: clamp(32px, 5vw, 56px);
+}
+
+.tiket-cs-inner {
+    max-width: 640px;
+}
+
+.tiket-cs-title {
+    font-family: var(--font-display);
+    font-size: clamp(36px, 4.8vw, 60px);
+    font-weight: 400;
+    line-height: 0.92;
+    letter-spacing: 0.8px;
+    color: #ffffff;
+    text-transform: uppercase;
+    margin: 10px 0 14px;
+}
+
+.tiket-cs-desc {
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.74);
+    margin: 0 0 28px;
+}
+
+.tiket-cs-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.tiket-cs-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 28px;
+    background: var(--red);
+    color: #ffffff;
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: 1px solid var(--red);
+    border-radius: 0;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.tiket-cs-btn:hover {
+    background: #e31c1b;
+    border-color: #e31c1b;
+    transform: translateY(-1px);
+}
+
+.tiket-cs-btn.is-ghost {
+    background: transparent;
+    border-color: rgba(255, 255, 255, 0.24);
+}
+
+.tiket-cs-btn.is-ghost:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: #ffffff;
+}
+
+/* 05. BOOKING GRID, STEPS, TICKET STUBS & SIDEBAR */
+.booking-container {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: clamp(28px, 3.6vw, 44px);
+    align-items: start;
 }
 
 .booking-form-section {
@@ -20,22 +447,66 @@
     grid-column: span 4;
 }
 
-/* TYPOGRAPHY */
-
-.page-title {
-    margin-bottom: 16px;
-}
-
-.page-subtitle {
-    line-height: 1.6;
-    margin-bottom: 48px;
-}
-
-/* FORM STYLING */
 .main-form {
-    display: none;
+    display: flex; /* Ganti ke flex saat penjualan Vol. 5 dibuka */
     flex-direction: column;
-    gap: 32px;
+    gap: 20px;
+}
+
+.booking-step {
+    background: #090909;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: clamp(22px, 3vw, 32px);
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.booking-step-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.booking-step-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.step-num {
+    font-family: var(--font-display);
+    font-size: 34px;
+    line-height: 0.85;
+    color: var(--red);
+    letter-spacing: 0.5px;
+    padding-right: 14px;
+    border-right: 1px solid rgba(255, 255, 255, 0.14);
+    font-variant-numeric: tabular-nums;
+}
+
+.form-section-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(24px, 2.4vw, 30px);
+    font-weight: 400;
+    line-height: 0.92;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #ffffff;
+}
+
+.step-hint {
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.56);
 }
 
 .form-group {
@@ -44,274 +515,804 @@
     gap: 8px;
 }
 
+.step-split-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: clamp(20px, 3vw, 32px);
+    align-items: start;
+}
+
 .form-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 24px;
+    gap: 20px;
 }
 
-label {
-    font-size: 13px;
+.tiket-board label,
+.field-label {
+    font-family: var(--font-body);
+    font-size: 11px;
     font-weight: 700;
-    text-transform: none;
-    letter-spacing: 0.02em;
-    color: var(--text-main);
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.84);
 }
 
-input[type="text"],
-input[type="email"],
-input[type="tel"],
-input[type="number"],
-select {
-    background-color: var(--bg-dark);
-    border: 1px solid var(--bg-light);
-    border-radius: 12px;
-    padding: 14px 16px;
-    color: var(--text-main);
-    font-family: var(--font-sans);
+.label-optional {
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.52);
+}
+
+.tiket-board input[type="text"],
+.tiket-board input[type="email"],
+.tiket-board input[type="tel"],
+.tiket-board input[type="number"],
+.tiket-board select {
+    width: 100%;
+    min-height: 50px;
+    background-color: #0e0e0e;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 0;
+    padding: 13px 16px;
+    color: #ffffff;
+    font-family: var(--font-body);
     font-size: 14px;
     outline: none;
-    transition: border-color 0.3s;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
-input:focus, select:focus {
-    border-color: var(--accent);
+.tiket-board input::placeholder {
+    color: rgba(255, 255, 255, 0.42);
 }
 
-input[type="number"] {
-    max-width: 120px;
+.tiket-board select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 44px;
+    cursor: pointer;
+    background-image: url("[image] xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+}
+
+.tiket-board select option {
+    background-color: #0e0e0e;
+    color: #ffffff;
+}
+
+.tiket-board select option:disabled {
+    color: rgba(255, 255, 255, 0.45);
+}
+
+.tiket-board input:focus,
+.tiket-board select:focus {
+    border-color: var(--red);
+    background-color: #131313;
 }
 
 .input-note {
-    color: rgba(255, 255, 255, 0.72);
+    color: rgba(255, 255, 255, 0.62);
     font-size: 12px;
     line-height: 1.5;
 }
 
-.form-section-divider {
-    border-top: 1px solid var(--bg-light);
-    padding-top: 32px;
-    margin-top: 16px;
-}
-
-.form-section-divider h2 {
-    font-family: var(--font-display);
-    font-size: 24px;
-    text-transform: uppercase;
-}
-
-.form-section-title {
-    font-family: var(--font-display);
-    font-size: 22px;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    margin-bottom: 4px;
-}
-
-/* TICKET OPTIONS (RADIO BUTTONS CUSTOM) */
+/* TICKET STUB OPTIONS */
 .ticket-options-grid {
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    margin-top: 8px;
+    gap: 12px;
+    transition: opacity 0.25s ease;
 }
 
 .ticket-card-option {
     position: relative;
+    display: block;
     cursor: pointer;
+    text-transform: none;
+    letter-spacing: 0;
 }
 
 .ticket-card-option input[type="radio"] {
     position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
     opacity: 0;
+    pointer-events: none;
 }
 
 .ticket-card-content {
-    background-color: var(--bg-dark);
-    border: 1px solid var(--bg-light);
-    border-radius: 20px;
-    padding: 24px;
-    transition: border-color 0.3s, box-shadow 0.3s;
+    position: relative;
+    display: grid;
+    grid-template-columns: 78px minmax(0, 1fr) auto;
+    align-items: stretch;
+    background-color: #0d0d0d;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+    transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
 }
 
-.ticket-info-top {
+.ticket-card-content::before,
+.ticket-card-content::after {
+    content: '';
+    position: absolute;
+    left: 78px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #090909;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    transform: translateX(-50%);
+    z-index: 3;
+    pointer-events: none;
+    transition: border-color 0.2s ease;
+}
+
+.ticket-card-content::before {
+    top: -8px;
+}
+
+.ticket-card-content::after {
+    bottom: -8px;
+}
+
+.ticket-stub {
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
     align-items: center;
-    margin-bottom: 8px;
+    justify-content: center;
+    gap: 10px;
+    padding: 18px 8px;
+    background: #121212;
+    border-right: 1px dashed rgba(255, 255, 255, 0.18);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.stub-code {
+    font-family: var(--font-display);
+    font-size: 19px;
+    letter-spacing: 1px;
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.72);
+    transition: color 0.2s ease;
+}
+
+.stub-check {
+    position: relative;
+    width: 16px;
+    height: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.36);
+    background: transparent;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.stub-check::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    background: var(--red);
+    opacity: 0;
+    transform: scale(0.5);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.ticket-card-option.VIP .ticket-stub {
+    background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(205, 1, 0, 0.16),
+        rgba(205, 1, 0, 0.16) 4px,
+        #121212 4px,
+        #121212 9px
+    );
+}
+
+.ticket-card-option.VIP .stub-code {
+    color: #ff6b6b;
+}
+
+.ticket-main {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 20px 22px;
+    min-width: 0;
 }
 
 .ticket-info-top h3 {
+    margin: 0 0 6px;
     font-family: var(--font-display);
-    font-size: 20px;
+    font-size: 27px;
+    font-weight: 400;
+    line-height: 0.95;
+    letter-spacing: 0.7px;
     text-transform: uppercase;
+    color: #ffffff;
 }
 
-.ticket-info-top .price {
-    font-family: var(--font-display);
-    font-size: 22px;
-    color: var(--accent);
-    font-weight: 700;
-}
-
-.ticket-card-content p {
+.ticket-main p {
+    margin: 0;
+    font-family: var(--font-body);
     font-size: 13px;
-    color: rgba(255, 255, 255, 0.78);
-    line-height: 1.6;
-    max-width: 60ch;
-    text-transform: none;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.68);
 }
 
-/* Hover & Checked Status */
+.ticket-price-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 8px;
+    padding: 20px 24px 20px 12px;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.ticket-price-col .price {
+    font-family: var(--font-display);
+    font-size: 30px;
+    line-height: 0.9;
+    letter-spacing: 0.6px;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+}
+
+.ticket-status-row {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.ticket-status {
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    background: rgba(255, 255, 255, 0.07);
+    color: rgba(255, 255, 255, 0.78);
+}
+
 .ticket-card-option:hover .ticket-card-content {
-    border-color: rgba(205, 1, 0, 0.5);
+    border-color: rgba(255, 255, 255, 0.34);
+    transform: translateX(2px);
+}
+
+.ticket-card-option:has(input[type="radio"]:focus-visible) .ticket-card-content {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
 }
 
 .ticket-card-option input[type="radio"]:checked + .ticket-card-content {
-    border-color: var(--accent);
-    box-shadow: 0 0 15px rgba(205, 1, 0, 0.15);
-    background: linear-gradient(135deg, #110407 0%, var(--bg-dark) 100%);
+    border-color: var(--red);
+    background-color: #140808;
 }
 
-/* SUBMIT BUTTON */
-.submit-btn {
-    background-color: var(--accent);
-    color: var(--text-main);
+.ticket-card-option input[type="radio"]:checked + .ticket-card-content::before,
+.ticket-card-option input[type="radio"]:checked + .ticket-card-content::after {
+    border-color: var(--red);
+}
+
+.ticket-card-option input[type="radio"]:checked + .ticket-card-content .ticket-stub {
+    background: var(--red);
+    border-right-color: rgba(255, 255, 255, 0.45);
+}
+
+.ticket-card-option input[type="radio"]:checked + .ticket-card-content .stub-code {
+    color: #ffffff;
+}
+
+.ticket-card-option input[type="radio"]:checked + .ticket-card-content .stub-check {
+    background: #ffffff;
+    border-color: #ffffff;
+}
+
+.ticket-card-option input[type="radio"]:checked + .ticket-card-content .stub-check::after {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.ticket-card-option input[type="radio"]:checked + .ticket-card-content .price {
+    color: #ff4d4d;
+}
+
+.ticket-card-option input[type="radio"]:checked + .ticket-card-content .ticket-status {
+    background: rgba(205, 1, 0, 0.22);
+    color: #ff8a8a;
+}
+
+.ticket-card-option.sold-out,
+.ticket-card-option.locked {
+    opacity: 0.52;
+    pointer-events: none;
+    cursor: not-allowed;
+}
+
+.ticket-card-option.sold-out .ticket-info-top h3 {
+    text-decoration: line-through;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+/* COUNTER */
+.counter-wrapper {
+    display: inline-flex;
+    align-items: stretch;
+    background-color: #0e0e0e;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    width: fit-content;
+}
+
+.counter-btn {
+    background: transparent;
     border: none;
-    font-family: var(--font-sans);
+    color: #ffffff;
+    font-size: 22px;
+    width: 50px;
+    height: 50px;
+    cursor: pointer;
+    line-height: 1;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.counter-btn:hover:not(:disabled) {
+    background: var(--red);
+    color: #ffffff;
+}
+
+.counter-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+#jumlah-display {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 30px;
+    min-width: 60px;
+    line-height: 1;
+    color: #ffffff;
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+    font-variant-numeric: tabular-nums;
+}
+
+/* VOUCHER BOX */
+.voucher-box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+}
+
+.voucher-label {
+    font-family: var(--font-body);
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.84);
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 1px;
-    padding: 16px;
-    border-radius: 14px;
-    font-size: 16px;
+    letter-spacing: 1.4px;
+}
+
+.voucher-input-row {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+}
+
+#voucher {
+    flex: 1;
+    min-width: 0;
+    min-height: 50px;
+    padding: 13px 16px;
+    background-color: #0e0e0e;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 0;
+    color: #ffffff;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+}
+
+#voucher:read-only {
+    border-color: #4ade80;
+    color: #86efac;
+    background-color: rgba(74, 222, 128, 0.06);
+}
+
+.btn-voucher-apply,
+.btn-voucher-remove {
+    min-height: 50px;
+    padding: 0 22px;
+    border-radius: 0;
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
     cursor: pointer;
-    transition: background-color 0.3s, transform 0.2s;
-    margin-top: 16px;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-voucher-apply {
+    background-color: #ffffff;
+    border: 1px solid #ffffff;
+    color: #050505;
+}
+
+.btn-voucher-apply:hover:not(:disabled) {
+    background-color: var(--red);
+    border-color: var(--red);
+    color: #ffffff;
+}
+
+.btn-voucher-apply:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.btn-voucher-remove {
+    background-color: transparent;
+    color: #ff8a8a;
+    border: 1px solid rgba(255, 107, 107, 0.45);
+}
+
+.btn-voucher-remove:hover {
+    background-color: rgba(205, 1, 0, 0.18);
+    border-color: #ff6b6b;
+}
+
+.voucher-feedback {
+    font-size: 12px;
+    line-height: 1.5;
+    padding: 10px 14px;
+    border-radius: 0;
+    border-left: 2px solid transparent;
+}
+
+.voucher-feedback.success {
+    background: rgba(74, 222, 128, 0.08);
+    color: #86efac;
+    border-left-color: #4ade80;
+}
+
+.voucher-feedback.warning {
+    background: rgba(250, 204, 21, 0.08);
+    color: #fde047;
+    border-left-color: #facc15;
+}
+
+.voucher-feedback.error {
+    background: rgba(205, 1, 0, 0.12);
+    color: #ff8a8a;
+    border-left-color: var(--red);
+}
+
+.voucher-summary {
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    background: #0d0d0d;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-left: 2px solid #4ade80;
+    border-radius: 0;
+    font-size: 13px;
+}
+
+.voucher-summary-row {
+    display: flex;
+    justify-content: space-between;
+    color: rgba(255, 255, 255, 0.74);
+    font-variant-numeric: tabular-nums;
+}
+
+.voucher-summary-row.discount {
+    color: #86efac;
+    font-weight: 700;
+}
+
+/* CHECKOUT BAR */
+.checkout-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 24px clamp(22px, 3vw, 32px);
+    background: #0c0c0c;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-top: 2px solid var(--red);
+}
+
+.total-display {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+.total-display span {
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.62);
+    letter-spacing: 1.6px;
+}
+
+#total {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(34px, 4vw, 46px);
+    font-weight: 400;
+    line-height: 0.9;
+    letter-spacing: 0.8px;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+}
+
+.submit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 54px;
+    padding: 0 36px;
+    background-color: var(--red);
+    color: #ffffff;
+    border: 1px solid var(--red);
+    border-radius: 0;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.8px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.submit-btn svg {
+    transition: transform 0.2s ease;
 }
 
 .submit-btn:hover {
-    background-color: rgba(205, 1, 0, 0.9);
+    background-color: #e31c1b;
+    border-color: #e31c1b;
+}
+
+.submit-btn:hover svg {
+    transform: translateX(3px);
 }
 
 .submit-btn:active {
-    transform: scale(0.98);
+    transform: scale(0.99);
 }
 
-/* SIDEBAR STICKY CARD */
+/* SIDEBAR: ARENA PASS CARD */
 .sidebar-sticky-card {
-    display: none;
+    display: block; /* Ganti ke block saat penjualan Vol. 5 dibuka */
     position: sticky;
-    top: 112px;
-    background-color: var(--bg-dark);
-    border: 1px solid var(--bg-light);
-    border-radius: 32px;
+    top: 108px;
+    background-color: #090909;
+    border: 1px solid rgba(255, 255, 255, 0.12);
     overflow: hidden;
 }
 
 .sidebar-graphic {
-    height: 180px;
     position: relative;
+    height: 196px;
 }
 
 .sidebar-graphic img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    filter: grayscale(100%) contrast(130%);
+    object-position: center 25%;
+    filter: grayscale(100%) contrast(1.22) brightness(0.62);
 }
 
 .sidebar-gradient {
     position: absolute;
     inset: 0;
-    background: linear-gradient(to top, var(--bg-dark), transparent);
+    background:
+        linear-gradient(135deg, rgba(205, 1, 0, 0.26) 0%, transparent 55%),
+        linear-gradient(to top, #090909 0%, rgba(9, 9, 9, 0.15) 65%);
+}
+
+.sidebar-graphic-stamp {
+    position: absolute;
+    left: 22px;
+    right: 22px;
+    bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.stamp-kicker {
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2.4px;
+    color: rgba(255, 255, 255, 0.72);
+    text-transform: uppercase;
+}
+
+.stamp-title {
+    font-family: var(--font-display);
+    font-size: 36px;
+    line-height: 0.88;
+    letter-spacing: 1px;
+    color: #ffffff;
+}
+
+.pass-meta-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.pass-meta-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 22px;
+}
+
+.pass-meta-cell + .pass-meta-cell {
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.pass-meta-lbl {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.54);
+}
+
+.pass-meta-val {
+    font-family: var(--font-display);
+    font-size: 20px;
+    letter-spacing: 0.6px;
+    line-height: 1;
+    color: #ffffff;
+}
+
+.pass-perforation {
+    position: relative;
+    height: 1px;
+    margin: 0 22px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.2);
+}
+
+.pass-perforation::before,
+.pass-perforation::after {
+    content: '';
+    position: absolute;
+    top: -8px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #050505;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.pass-perforation::before {
+    left: -30px;
+}
+
+.pass-perforation::after {
+    right: -30px;
 }
 
 .sidebar-info-box {
-    padding: 32px;
+    padding: 24px 22px;
 }
 
-.sidebar-info-box h3 {
+.sidebar-rules-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     font-family: var(--font-display);
-    font-size: 18px;
+    font-size: 22px;
+    font-weight: 400;
+    letter-spacing: 0.8px;
     text-transform: uppercase;
-    margin-bottom: 16px;
-    color: #ff5a4f;
+    margin: 0 0 16px;
+    color: #ff5550;
 }
 
 .sidebar-info-box ul {
     list-style: none;
+    counter-reset: rules-counter;
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    margin-bottom: 24px;
+    margin: 0 0 20px;
+    padding: 0;
 }
 
 .sidebar-info-box li {
-    font-size: 12px;
-    color: var(--text-gray);
-    line-height: 1.5;
+    counter-increment: rules-counter;
     position: relative;
-    padding-left: 16px;
+    padding: 10px 0 10px 30px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.74);
+    line-height: 1.5;
+}
+
+.sidebar-info-box li:last-child {
+    border-bottom: none;
 }
 
 .sidebar-info-box li::before {
-    content: '•';
+    content: '0' counter(rules-counter);
     position: absolute;
     left: 0;
-    color: var(--accent);
+    top: 9px;
+    font-family: var(--font-display);
+    font-size: 16px;
+    letter-spacing: 0.5px;
+    color: var(--red);
+    font-variant-numeric: tabular-nums;
 }
 
 .sidebar-info-box .notice {
+    margin: 0;
+    padding: 12px 14px;
+    background: rgba(205, 1, 0, 0.08);
+    border-left: 2px solid var(--red);
     font-size: 12px;
-    color: rgba(255, 255, 255, 0.82);
-    line-height: 1.6;
-    max-width: 34ch;
-    border-top: 1px dashed var(--bg-light);
-    padding-top: 16px;
+    color: rgba(255, 255, 255, 0.86);
+    line-height: 1.55;
 }
 
-
-/* RESPONSIVE DESIGN */
-@media (max-width: 1024px) {
-    .booking-container { grid-template-columns: 1fr; gap: 48px; }
-    .booking-form-section, .booking-sidebar { grid-column: span 12; }
-    .sidebar-sticky-card { position: static; }
-}
-
-/* ==========================================================================
-   PAYMENT MODAL & DISPLAY TOTAL STYLES (QRIS POPUP)
-   ========================================================================== */
-.total-display {
+.pass-barcode {
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
     align-items: center;
-    background-color: var(--bg-dark);
-    border: 1px solid var(--bg-light);
-    padding: 20px 24px;
-    border-radius: 16px;
-    margin-top: 8px;
+    gap: 8px;
+    padding: 18px 22px 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background: #070707;
 }
 
-.total-display span {
-    font-size: 12px;
-    font-weight: 700;
+.pass-barcode-bars {
+    width: 100%;
+    height: 30px;
+    background: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.24) 0 2px,
+        transparent 2px 5px,
+        rgba(255, 255, 255, 0.24) 5px 8px,
+        transparent 8px 10px,
+        rgba(255, 255, 255, 0.24) 10px 11px,
+        transparent 11px 15px,
+        rgba(255, 255, 255, 0.24) 15px 19px,
+        transparent 19px 22px
+    );
+}
+
+.pass-barcode span {
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: rgba(255, 255, 255, 0.52);
     text-transform: uppercase;
-    color: var(--text-gray);
-    letter-spacing: 1px;
 }
 
-#total {
-    font-family: var(--font-display);
-    font-size: 28px;
-    color: var(--text-main);
-}
-
+/* 06. MODALS (QRIS & SYARAT KETENTUAN) */
 .payment-modal {
-    display: none; /* Dikontrol flex/none oleh JS */
+    display: none;
     position: fixed;
     inset: 0;
-    background-color: rgba(6, 6, 6, 0.9);
+    background-color: rgba(4, 4, 4, 0.92);
     backdrop-filter: blur(8px);
     z-index: 200;
     align-items: center;
@@ -320,53 +1321,56 @@ input[type="number"] {
 }
 
 .payment-modal-content {
-    background-color: var(--bg-dark);
-    border: 1px solid var(--bg-light);
-    border-radius: 32px;
+    background-color: #0b0b0b;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-top: 2px solid var(--red);
+    border-radius: 0;
     width: 100%;
     max-width: 440px;
-    padding: 40px;
+    padding: 36px;
     position: relative;
     text-align: center;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
 }
 
 .payment-close {
     position: absolute;
-    top: 24px;
-    right: 24px;
-    font-size: 28px;
-    color: var(--text-gray);
+    top: 20px;
+    right: 20px;
+    font-size: 26px;
+    color: rgba(255, 255, 255, 0.56);
     cursor: pointer;
-    transition: color 0.3s;
+    transition: color 0.2s ease;
     line-height: 1;
 }
 
 .payment-close:hover {
-    color: var(--accent);
+    color: var(--red);
 }
 
 .modal-title {
     font-family: var(--font-display);
-    font-size: 24px;
+    font-size: 26px;
+    font-weight: 400;
     text-transform: uppercase;
-    margin-bottom: 16px;
+    margin-bottom: 12px;
     letter-spacing: 1px;
+    color: #ffffff;
 }
 
 .payment-content p {
-    font-size: 14px;
-    color: var(--text-gray);
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.68);
     line-height: 1.5;
 }
 
 .qr-container {
     background-color: #ffffff;
-    padding: 16px;
-    border-radius: 20px;
-    width: 240px;
-    height: 240px;
-    margin: 24px auto;
+    padding: 14px;
+    border-radius: 0;
+    width: 236px;
+    height: 236px;
+    margin: 22px auto;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -377,44 +1381,38 @@ input[type="number"] {
     width: 100%;
     height: 100%;
     object-fit: contain;
-    filter: none !important; /* Mencegah QRIS kena filter grayscale */
+    filter: none !important;
 }
 
 .modal-instructions {
     text-align: left;
-    margin-bottom: 28px;
+    margin-bottom: 24px;
 }
 
 .modal-instructions p {
     font-size: 12px;
-    color: var(--text-gray);
+    color: rgba(255, 255, 255, 0.68);
     line-height: 1.6;
     margin-bottom: 8px;
 }
 
 .wa-confirm-btn {
     display: block;
-    background-color: #25d366; /* Warna Hijau WhatsApp */
+    background-color: #25d366;
     color: #ffffff;
     text-decoration: none;
     font-weight: 700;
-    font-size: 14px;
-    text-transform: none;
-    letter-spacing: 0.01em;
-    padding: 16px;
-    border-radius: 12px;
-    transition: background-color 0.3s, transform 0.2s;
+    font-size: 13px;
+    padding: 15px;
+    border-radius: 2px;
+    transition: background-color 0.25s ease;
 }
 
 .wa-confirm-btn:hover {
     background-color: #20ba5a;
 }
 
-.wa-confirm-btn:active {
-    transform: scale(0.98);
-}
-
-/* [FIX ATURAN] Modal syarat & ketentuan sebelum lanjut bayar */
+/* Rules Modal */
 .rules-modal-content {
     text-align: left;
     max-width: 460px;
@@ -430,11 +1428,11 @@ input[type="number"] {
 
 .rules-header-icon {
     flex-shrink: 0;
-    width: 48px;
-    height: 48px;
-    border-radius: 14px;
-    background-color: rgba(205, 1, 0, 0.1);
-    border: 1px solid rgba(205, 1, 0, 0.25);
+    width: 46px;
+    height: 46px;
+    border-radius: 2px;
+    background-color: rgba(205, 1, 0, 0.12);
+    border: 1px solid rgba(205, 1, 0, 0.35);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -447,7 +1445,7 @@ input[type="number"] {
 
 .rules-subtitle {
     font-size: 12px;
-    color: var(--text-gray);
+    color: rgba(255, 255, 255, 0.56);
 }
 
 .rules-body {
@@ -457,7 +1455,7 @@ input[type="number"] {
     padding-right: 10px;
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 16px;
 }
 
 .rules-body::-webkit-scrollbar {
@@ -465,26 +1463,25 @@ input[type="number"] {
 }
 
 .rules-body::-webkit-scrollbar-thumb {
-    background-color: var(--accent);
-    border-radius: 4px;
+    background-color: var(--red);
 }
 
 .rules-body::-webkit-scrollbar-track {
-    background-color: var(--bg-light);
+    background-color: rgba(255, 255, 255, 0.06);
 }
 
 .rules-section h4 {
     font-family: var(--font-display);
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 400;
-    letter-spacing: 0.4px;
+    letter-spacing: 0.6px;
     color: #ffffff;
-    margin-bottom: 6px;
+    margin-bottom: 4px;
 }
 
 .rules-section p {
     font-size: 13px;
-    color: var(--text-gray);
+    color: rgba(255, 255, 255, 0.68);
     line-height: 1.6;
 }
 
@@ -492,17 +1489,20 @@ input[type="number"] {
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    padding-top: 18px;
+    padding-top: 16px;
     margin-bottom: 20px;
-    border-top: 1px dashed var(--bg-light);
+    border-top: 1px dashed rgba(255, 255, 255, 0.16);
     cursor: pointer;
     font-size: 13px;
     color: rgba(255, 255, 255, 0.82);
     line-height: 1.5;
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 400;
 }
 
 .rules-agree-check strong {
-    color: var(--text-main);
+    color: #ffffff;
 }
 
 .rules-agree-check input[type="checkbox"] {
@@ -510,7 +1510,7 @@ input[type="number"] {
     width: 18px;
     height: 18px;
     flex-shrink: 0;
-    accent-color: var(--accent);
+    accent-color: var(--red);
     cursor: pointer;
 }
 
@@ -521,33 +1521,36 @@ input[type="number"] {
 
 .rules-btn {
     flex: 1;
-    padding: 15px;
-    border-radius: 12px;
-    font-size: 14px;
+    padding: 14px;
+    border-radius: 2px;
+    font-size: 13px;
     font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
     cursor: pointer;
-    transition: background-color 0.3s, border-color 0.3s, opacity 0.3s;
+    transition: background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
 }
 
 .rules-btn-decline {
     background-color: transparent;
-    border: 1px solid var(--bg-light);
-    color: var(--text-gray);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: rgba(255, 255, 255, 0.72);
 }
 
 .rules-btn-decline:hover {
-    border-color: var(--text-gray);
-    color: var(--text-main);
+    border-color: #ffffff;
+    color: #ffffff;
 }
 
 .rules-btn-accept {
-    background-color: var(--accent);
-    border: 1px solid var(--accent);
+    background-color: var(--red);
+    border: 1px solid var(--red);
     color: #ffffff;
 }
 
 .rules-btn-accept:hover:not(:disabled) {
-    background-color: #a80000;
+    background-color: #ff2121;
+    border-color: #ff2121;
 }
 
 .rules-btn-accept:disabled {
@@ -555,82 +1558,145 @@ input[type="number"] {
     cursor: not-allowed;
 }
 
-/* FOOTER CONTRAST TUNE-UPS */
+/* 07. FOOTER TUNE-UPS */
+.footer-modern .footer-col-nav h4 {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-main);
+    margin-bottom: 16px;
+}
+
 .footer-modern .copyright,
 .footer-modern .credits {
-    color: rgba(255, 255, 255, 0.78);
+    color: rgba(255, 255, 255, 0.74);
 }
 
-/* KONDISI TIKET JIKA HABIS DI GOOGLE SHEETS */
-.ticket-card-option.sold-out {
-    opacity: 0.3;
-    pointer-events: none;
-    cursor: not-allowed;
+/* 08. RESPONSIVE BREAKPOINTS */
+@media (max-width: 1024px) {
+    .booking-container {
+        grid-template-columns: 1fr;
+        gap: 32px;
+    }
+
+    .booking-form-section,
+    .booking-sidebar {
+        grid-column: span 12;
+    }
+
+    .sidebar-sticky-card {
+        position: static;
+    }
 }
 
-/* [FIX URUTAN] Tier yang belum kebuka karena tier sebelumnya belum habis */
-.ticket-card-option.locked {
-    opacity: 0.45;
-    pointer-events: none;
-    cursor: not-allowed;
-    filter: grayscale(0.5);
+@media (max-width: 960px) {
+    .tiket-hero-grid {
+        grid-template-columns: 1fr;
+        gap: 32px;
+    }
+
+    .tiket-hero-side {
+        padding-top: 24px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
 }
 
-.ticket-card-option.locked .ticket-status {
-    background-color: rgba(255, 255, 255, 0.05);
-    color: var(--text-gray);
+@media (max-width: 768px) {
+    html body > header.tiket-hero {
+        padding: 100px 0 84px !important;
+    }
+
+    .tiket-headline {
+        font-size: clamp(68px, 20vw, 108px);
+    }
+
+    .tiket-event-date {
+        padding-right: 18px;
+    }
+
+    .tiket-date-day {
+        font-size: 48px;
+    }
+
+    .tiket-stat-num {
+        font-size: 36px;
+    }
+
+    .tiket-watermark {
+        top: 16px;
+    }
+
+    .tiket-watermark span {
+        font-size: clamp(86px, 24vw, 148px);
+        letter-spacing: 6px;
+    }
+
+    .tiket-cs-actions {
+        width: 100%;
+    }
+
+    .tiket-cs-btn {
+        flex: 1 1 140px;
+    }
+
+    .step-split-row,
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .checkout-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .submit-btn {
+        width: 100%;
+    }
 }
 
-.ticket-status {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    background-color: rgba(255, 255, 255, 0.05);
-    padding: 4px 10px;
-    border-radius: 6px;
-    color: var(--text-gray);
+@media (max-width: 640px) {
+    .ticket-card-content {
+        grid-template-columns: 56px minmax(0, 1fr);
+    }
+
+    .ticket-stub {
+        grid-row: 1 / -1;
+    }
+
+    .ticket-card-content::before,
+    .ticket-card-content::after {
+        left: 56px;
+    }
+
+    .ticket-main {
+        padding: 16px 16px 8px;
+    }
+
+    .ticket-price-col {
+        grid-column: 2;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 16px 16px;
+        text-align: left;
+    }
+
+    .ticket-price-col .price {
+        font-size: 26px;
+    }
+
+    .btn-voucher-apply,
+    .btn-voucher-remove {
+        padding: 0 16px;
+    }
 }
 
-.ticket-card-option input[type="radio"]:checked + .ticket-card-content .ticket-status {
-    background-color: rgba(205, 1, 0, 0.15);
-    color: var(--accent);
-}
-.ticket-options-grid {
-    transition: opacity 0.3s ease;
-}
-
-.counter-wrapper {
-    display: flex;
-    align-items: center;
-    gap: 0;
-    background-color: var(--bg-dark);
-    border: 1px solid var(--bg-light);
-    border-radius: 12px;
-    overflow: hidden;
-    width: fit-content;
-}
-
-.counter-btn {
-    background: transparent;
-    border: none;
-    color: var(--text-main);
-    font-size: 22px;
-    width: 52px;
-    height: 52px;
-    cursor: pointer;
-    transition: background 0.2s;
-    line-height: 1;
-}
-
-.counter-btn:hover {
-    background: rgba(205, 1, 0, 0.15);
-    color: var(--accent);
-}
-
-#jumlah-display {
-    font-family: var(--font-display);
-    font-size: 24px;
-    min-width: 48px;
-    text-align: center;
-    color: var(--text-main);
+@media (prefers-reduced-motion: reduce) {
+    .tiket-hero-main,
+    .tiket-hero-side {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
 }

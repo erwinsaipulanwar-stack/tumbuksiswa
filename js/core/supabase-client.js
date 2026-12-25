@@ -13,4 +13,3 @@ const SUPABASE_ANON_KEY = "sb_publishable_Gl-90SkoiuGXzNp0QFVNoA_qWDxEu9z";
 
 // Inisialisasi client (variabel global `supabase` dari library CDN)
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-

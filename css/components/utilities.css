@@ -1,0 +1,285 @@
+/* Dipindah dari style inline. :is(#_) memberi spesifisitas setara inline tanpa !important. */
+.is-hidden { display: none !important; }
+:is(.x-font-size-12px-color-555, #_) {
+    font-size:12px;
+    color:#555;
+    padding:12px;
+}
+:is(.x-font-size-12px-color-555-2, #_) {
+    font-size:12px;
+    color:#555;
+    margin:0;
+}
+:is(.x-text-transform-uppercase, #_) {
+    text-transform:uppercase;
+}
+:is(.x-display-flex-flex-direction-row, #_) {
+    display:flex;
+    flex-direction:row;
+    align-items:center;
+    justify-content:space-between;
+    background:rgba(255,255,255,0.03);
+    padding:10px 12px;
+    border:1px solid var(--border-color);
+}
+:is(.x-margin-0-cursor-pointer, #_) {
+    margin:0;
+    cursor:pointer;
+}
+:is(.x-width-18px-height-18px, #_) {
+    width:18px;
+    height:18px;
+    accent-color:#CD0100;
+    cursor:pointer;
+}
+:is(.x-color-var-red, #_) {
+    color:var(--red);
+}
+:is(.x-text-align-center-padding-60px, #_) {
+    text-align:center;
+    padding:60px;
+    color:#999;
+}
+:is(.x-color-cd0100, #_) {
+    color:#CD0100;
+}
+:is(.x-font-family-inter-sans-serif-color-8, #_) {
+    font-family:'Inter', sans-serif;
+    color:#888888;
+    font-size:14px;
+}
+:is(.x-display-inline-block-color-00ff66, #_) {
+    display:inline-block;
+    color:#00ff66;
+    font-weight:700;
+    font-size:12px;
+    letter-spacing:1px;
+    margin-bottom:10px;
+}
+:is(.x-font-size-15px-font-weight-700, #_) {
+    font-size:15px;
+    font-weight:700;
+    color:#ffffff;
+}
+:is(.x-font-size-11px-color-999999, #_) {
+    font-size:11px;
+    color:#999999;
+    font-weight:400;
+    margin-top:3px;
+    padding-left:4px;
+}
+:is(.x-color-cd0100-letter-spacing-1px, #_) {
+    color:#CD0100;
+    letter-spacing:1px;
+}
+:is(.x-background-1a1a1a-border-1px-solid-3, #_) {
+    background:#1a1a1a;
+    border:1px solid #333;
+    color:#999;
+    padding:10px 20px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:13px;
+}
+:is(.x-margin-top-12px-display-flex, #_) {
+    margin-top:12px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+:is(.x-display-flex-flex-direction-column, #_) {
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+}
+:is(.x-font-size-11px-color-999, #_) {
+    font-size:11px;
+    color:#999;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+}
+:is(.x-padding-14px-background-color-161616, #_) {
+    padding:14px;
+    background-color:#161616;
+    border:1px solid #262626;
+    border-radius:8px;
+    color:#fff;
+    font-size:14px;
+}
+:is(.x-display-flex-align-items-center, #_) {
+    display:flex;
+    align-items:center;
+    gap:6px;
+}
+:is(.x-font-size-12px-color-ff003c, #_) {
+    font-size:12px;
+    color:#ff003c;
+}
+:is(.x-font-size-11px-color-888, #_) {
+    font-size:11px;
+    color:#888;
+    margin-top:3px;
+}
+:is(.x-color-fff, #_) {
+    color:#fff;
+}
+:is(.x-font-size-12px-color-ff6b6b, #_) {
+    font-size:12px;
+    color:#ff6b6b;
+    margin:0;
+}
+:is(.x-font-size-12px-color-555-3, #_) {
+    font-size:12px;
+    color:#555;
+    padding:12px 16px;
+}
+:is(.x-font-size-13px-font-weight-600, #_) {
+    font-size:13px;
+    font-weight:600;
+    color:#fff;
+}
+:is(.x-font-size-11px-color-666, #_) {
+    font-size:11px;
+    color:#666;
+    margin-top:2px;
+}
+:is(.x-color-ff003c, #_) {
+    color:#ff003c;
+}
+:is(.x-margin-top-6px, #_) {
+    margin-top:6px;
+}
+:is(.x-text-align-center-padding-24px, #_) {
+    text-align:center;
+    padding:24px;
+    color:#555;
+}
+:is(.x-color-25d366, #_) {
+    color:#25D366;
+}
+:is(.x-text-decoration-none, #_) {
+    text-decoration:none;
+}
+:is(.x-color-666, #_) {
+    color:#666;
+}
+:is(.x-font-size-10px-color-var-warning, #_) {
+    font-size:10px;
+    color:var(--warning);
+    margin-top:3px;
+}
+:is(.x-background-none-border-none, #_) {
+    background:none;
+    border:none;
+    cursor:pointer;
+    color:#666;
+    font-size:14px;
+    padding:4px 8px;
+    border-radius:4px;
+    transition:color 0.2s;
+}
+:is(.x-color-var-success, #_) {
+    color:var(--success);
+}
+:is(.x-padding-12px-24px-color-555, #_) {
+    padding:12px 24px;
+    color:#555;
+    font-size:12px;
+    font-style:italic;
+}
+:is(.x-color-00ff66-font-size-11px, #_) {
+    color:#00ff66;
+    font-size:11px;
+    font-weight:700;
+}
+:is(.x-color-666-font-size-11px, #_) {
+    color:#666;
+    font-size:11px;
+}
+:is(.x-display-flex-align-items-center-2, #_) {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:8px 0;
+    border-bottom:1px solid rgba(255,255,255,0.04);
+}
+:is(.x-font-size-11px-color-444, #_) {
+    font-size:11px;
+    color:#444;
+    width:20px;
+    text-align:center;
+}
+:is(.x-font-size-11px-color-888-2, #_) {
+    font-size:11px;
+    color:#888;
+    flex:1;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+:is(.x-font-size-13px-color-ccc, #_) {
+    font-size:13px;
+    color:#ccc;
+    flex:1.5;
+}
+:is(.x-padding-12px-24px-16px-background-rg, #_) {
+    padding:12px 24px 16px;
+    background:rgba(0,0,0,0.2);
+}
+:is(.x-font-size-10px-color-555, #_) {
+    font-size:10px;
+    color:#555;
+    font-weight:700;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    margin-bottom:8px;
+}
+:is(.x-margin-bottom-8px-display-inline-blo, #_) {
+    margin-bottom:8px;
+    display:inline-block;
+}
+:is(.x-margin-bottom-8px-margin-left-6px, #_) {
+    margin-bottom:8px;
+    margin-left:6px;
+    display:inline-block;
+}
+:is(.x-display-flex-align-items-center-3, #_) {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:rgba(255,255,255,0.03);
+    padding:10px 12px;
+    border-radius:8px;
+    border:1px solid var(--border-color);
+}
+:is(.x-page-break-after-always, #_) {
+    page-break-after: always;
+}
+:is(.x-font-family-share-tech-mono-monospac, #_) {
+    font-family:'Share Tech Mono',monospace;
+    color:#888;
+    font-size:14px;
+}
+:is(.x-display-flex-justify-content-space-b, #_) {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:10px 12px;
+    border-radius:8px;
+    background:rgba(0,0,0,0.25);
+    border:1px solid rgba(255,255,255,0.05);
+    gap:8px;
+}
+:is(.x-padding-10px-16px-border-bottom-1px, #_) {
+    padding:10px 16px;
+    border-bottom:1px solid rgba(255,255,255,0.05);
+    cursor:pointer;
+    transition:background 0.2s;
+}
+:is(.x-padding-10px-16px-font-size-11px, #_) {
+    padding:10px 16px;
+    font-size:11px;
+    color:#666;
+    text-align:center;
+}

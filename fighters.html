@@ -6,13 +6,14 @@
     <title>Daftar Petarung - Tumbuk Siswa</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/base/style.css">
     <link rel="stylesheet" href="css/components/navbar.css">
     <link rel="stylesheet" href="css/pages/fighters-style.css">
     <link rel="stylesheet" href="css/base/mobile.css">
     <link rel="icon" type="image/svg+xml" href="icon-light.svg" media="(prefers-color-scheme: light)">
     <link rel="icon" type="image/svg+xml" href="icon-dark.svg" media="(prefers-color-scheme: dark)">
+    <link rel="stylesheet" href="css/components/utilities.css">
 </head>
 <body>
 
@@ -36,77 +37,171 @@
         </div>
     </nav>
 
-    <header class="fighters-header max-width">
-        <h1 class="page-title">ARENA ATHLETE ROSTER</h1>
-        <p class="page-subtitle">Daftar profil atlet pelajar yang berdedikasi tinggi dari berbagai latar belakang sasana dan komunitas</p>
+    <!-- HERO HEADER -->
+    <header class="fighters-hero">
+        <div class="fighters-hero-glow" aria-hidden="true"></div>
+        <div class="fighters-wrap">
+            <div class="fighters-hero-grid">
+                <div class="fighters-hero-main">
+                    <div class="fighters-title-row">
+                  
+                        <h1 class="fighters-headline">
+                            ARENA ATHLETE<br>
+                            <span class="fighters-headline-accent">ROSTER.</span>
+                        </h1>
+                    </div>
+                    <p class="fighters-lead">
+                        Daftar profil atlet pelajar yang berdedikasi tinggi dari berbagai latar belakang sasana, sekolah, dan komunitas Tumbuk Siswa.
+                    </p>
+                </div>
+
+                <aside class="fighters-hero-side">
+                    <div class="fighters-note" aria-hidden="true">
+                        <span class="fighters-note-num" id="fightersNoteNum">—</span>
+                        <span class="fighters-note-text">atlet<br>dalam roster</span>
+                    </div>
+
+                    <div class="fighters-meta-strip">
+                        <div class="fighters-meta-item">
+                            <span class="fighters-meta-val" id="heroFighterCount">—</span>
+                            <span class="fighters-meta-lbl">FIGHTERS</span>
+                        </div>
+                        <div class="fighters-meta-item">
+                            <span class="fighters-meta-val" id="heroGymCount">—</span>
+                            <span class="fighters-meta-lbl">GYM / SEKOLAH</span>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
     </header>
 
-    <main class="fighters-container max-width">
-        <div class="roster-grid">
-            <p style="text-align: center; padding: 40px; color: var(--text-gray); grid-column: 1 / -1;">Memuat roster fighter...</p>
+    <!-- MAIN ROSTER BOARD -->
+    <main class="fighters-board">
+        <div class="fighters-watermark" aria-hidden="true">
+            <span>FIGHTERS</span>
+        </div>
+
+        <div class="fighters-wrap">
+            <!-- Toolbar: Counter & Search Bar -->
+            <section class="fighters-toolbar" aria-label="Pencarian roster fighter">
+                <div class="fighters-toolbar-top">
+                    <div class="fighters-toolbar-info">
+                        <span class="fighters-count-label" id="fightersShowingCount" aria-live="polite">MEMUAT ROSTER...</span>
+                    </div>
+
+                    <div class="fighters-search-box" role="search">
+                        <svg class="fighters-search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+                        </svg>
+                        <input
+                            type="search"
+                            id="fighterSearchInput"
+                            class="fighters-search-input"
+                            placeholder="Cari nama, nickname, atau gym/sekolah..."
+                            aria-label="Cari fighter berdasarkan nama, nickname, atau gym"
+                            autocomplete="off"
+                            spellcheck="false"
+                        >
+                        <kbd class="fighters-search-kbd" id="fighterSearchKbd" aria-hidden="true">/</kbd>
+                        <button
+                            type="button"
+                            id="fighterSearchClear"
+                            class="fighters-search-clear"
+                            aria-label="Hapus pencarian"
+                            hidden
+                        >✕</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Grid Kartu Fighter -->
+            <section class="fighters-grid-section" aria-label="Daftar Fighter">
+                <div class="roster-grid" id="rosterGrid">
+                    <div class="fighter-skeleton" aria-hidden="true"></div>
+                    <div class="fighter-skeleton" aria-hidden="true"></div>
+                    <div class="fighter-skeleton" aria-hidden="true"></div>
+                    <div class="fighter-skeleton" aria-hidden="true"></div>
+                    <div class="fighter-skeleton" aria-hidden="true"></div>
+                    <div class="fighter-skeleton" aria-hidden="true"></div>
+                    <div class="fighter-skeleton" aria-hidden="true"></div>
+                    <div class="fighter-skeleton" aria-hidden="true"></div>
+                </div>
+            </section>
         </div>
     </main>
 
-<footer class="footer-modern">
-    <div class="footer-max-w">
-        
-        <!-- Main Footer Content -->
-        <div class="footer-main-grid">
-            <!-- Brand Column -->
-            <div class="footer-brand-side">
-                <a href="index.html" class="footer-logo">TUMBUK SISWA</a>
-                <p class="footer-brand-desc">
-                    Platform manajemen olahraga tarung pelajar berprestasi, aman, legal, dan menjunjung tinggi kehormatan olahraga.
-                </p>
-                <!-- Tombol Download / Aksi (Opsional, Meniru Mac Download Button di Referensi) -->
-               
-            </div>
-
-            <!-- Links Columns -->
-            <div class="footer-links-side">
-                <div class="footer-col-nav">
-                    <h4>Company</h4>
-                    <ul>
-                        <li><a href="about.html">Tentang Kami</a></li>
-                        <li><a href="#">Aturan Medis</a></li>
-                        <li><a href="#">Kontak</a></li>
-                    </ul>
+    <!-- BOTTOM CTA BAND -->
+    <section class="fighters-cta-band">
+        <div class="fighters-cta-glow" aria-hidden="true"></div>
+        <div class="fighters-wrap">
+            <div class="fighters-cta-inner reveal">
+                <div class="fighters-cta-copy">
+                    <h2 class="fighters-cta-title">SAKSIKAN MEREKA DI RING</h2>
+                    <p class="fighters-cta-desc">Cek jadwal duel resmi atau amankan tiket Tumbuk Siswa Vol.5 lebih awal.</p>
                 </div>
-                <div class="footer-col-nav">
-                    <h4>Matches</h4>
-                    <ul>
-                        <li><a href="matches.html">Jadwal Vol.4</a></li>
-                        <li><a href="#">Arsip Match</a></li>
-                        <li><a href="tiket.html">Beli Tiket</a></li>
-                    </ul>
-                </div>
-                <div class="footer-col-nav">
-                    <h4>Socials</h4>
-                    <ul>
-                        <li><a href="#">Instagram</a></li>
-                        <li><a href="#">YouTube</a></li>
-                        <li><a href="#">TikTok</a></li>
-                    </ul>
+                <div class="fighters-cta-actions">
+                    <a href="matches.html" class="fighters-cta-btn">LIHAT MATCH</a>
+                    <a href="tiket.html" class="fighters-cta-btn is-ghost">BELI TIKET</a>
                 </div>
             </div>
         </div>
+    </section>
 
-   
-        <div class="footer-meta-row">
-            <p class="copyright">© 2026 Tumbuk Siswa. All rights reserved.</p>
-            <p class="credits">Built with ❤️ by GNZX Studio</p>
+    <footer class="footer-modern">
+        <div class="footer-max-w">
+            <div class="footer-main-grid">
+                <div class="footer-brand-side">
+                    <a href="index.html" class="footer-logo">TUMBUK SISWA</a>
+                    <p class="footer-brand-desc">
+                        Platform manajemen olahraga tarung pelajar berprestasi, aman, legal, dan menjunjung tinggi kehormatan olahraga.
+                    </p>
+                </div>
+
+                <div class="footer-links-side">
+                    <div class="footer-col-nav">
+                        <h4>Company</h4>
+                        <ul>
+                            <li><a href="about.html">Tentang Kami</a></li>
+                            <li><a href="#">Aturan Medis</a></li>
+                            <li><a href="#">Kontak</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-col-nav">
+                        <h4>Matches</h4>
+                        <ul>
+                            <li><a href="matches.html">Jadwal Vol.5</a></li>
+                            <li><a href="#">Arsip Match</a></li>
+                            <li><a href="tiket.html">Beli Tiket</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-col-nav">
+                        <h4>Socials</h4>
+                        <ul>
+                            <li><a href="#">Instagram</a></li>
+                            <li><a href="#">YouTube</a></li>
+                            <li><a href="#">TikTok</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-meta-row">
+                <p class="copyright">© 2026 Tumbuk Siswa. All rights reserved.</p>
+                <p class="credits">Built with ❤️ by GNZX Studio</p>
+            </div>
         </div>
 
-    </div>
+        <div class="footer-giant-bg-text">
+            <span>Tumbuksiswa</span>
+        </div>
+    </footer>
 
-    <!-- Giant Background Text (Efek Teks Besar di Belakang) -->
-    <div class="footer-giant-bg-text">
-        <span>Tumbuksiswa</span>
-    </div>
-</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/core/supabase-client.js"></script>
-<script src="js/core/global.js"></script>
-<script src="js/pages/fighters.js"></script>
+    <script src="js/core/config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/core/supabase-client.js"></script>
+    <script src="js/core/global.js"></script>
+    <script src="js/pages/fighters.js"></script>
 </body>
 </html>

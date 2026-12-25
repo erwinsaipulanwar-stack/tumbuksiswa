@@ -1,76 +1,253 @@
 /**
  * ==========================================================================
  * TUMBUK SISWA — HALAMAN FIGHT CARD PUBLIK (matches-public.js)
- * Versi Supabase. Pakai join langsung ke tabel fighters lewat foreign key.
+ * Versi Supabase. Join langsung ke tabel fighters lewat foreign key.
  * ==========================================================================
  */
 document.addEventListener("DOMContentLoaded", async () => {
     const wrapper = document.getElementById("fight-cards-wrapper");
+    const tabsWrap = document.getElementById("matchesFilterTabs");
+    const showingLabel = document.getElementById("matchesShowingCount");
+    const heroBoutCount = document.getElementById("heroBoutCount");
+    const heroClassCount = document.getElementById("heroClassCount");
+
     if (!wrapper) return;
 
-    const defaultPic = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500"><rect width="400" height="500" fill="%23161616"/></svg>';
+    // SVG placeholder valid (URL-encoded) bila foto fighter belum ada / gagal dimuat
+    const defaultPic =
+        "[image]";
 
-    function renderFightCards(matches) {
+    const escapeHtml = (val) =>
+        String(val ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+
+    const normalizeFighter = (fighter) => {
+        const obj = Array.isArray(fighter) ? fighter[0] : fighter;
+        return obj || { nama: "-", gym: "Unknown Gym", photo_url: "" };
+    };
+
+    const getStatusClass = (statusText, titleText) => {
+        const combined = `${statusText} ${titleText}`.toUpperCase();
+        if (combined.includes("LIVE")) return "is-live";
+        if (combined.includes("SELESAI") || combined.includes("DONE") || combined.includes("FINISH") || combined.includes("COMPLETE")) {
+            return "is-done";
+        }
+        if (combined.includes("MAIN")) return "is-main";
+        return "";
+    };
+
+    const isMainEvent = (statusText, titleText) => {
+        const combined = `${statusText} ${titleText}`.toUpperCase();
+        return combined.includes("MAIN EVENT") || combined === "MAIN";
+    };
+
+    const renderState = (title, desc, isError = false) => {
+        wrapper.innerHTML = `
+            <div class="matches-state-box ${isError ? "is-error" : ""}">
+                <h3 class="matches-state-title">${escapeHtml(title)}</h3>
+                <p class="matches-state-desc">${escapeHtml(desc)}</p>
+            </div>
+        `;
+    };
+
+    const bindImageFallbacks = () => {
+        wrapper.querySelectorAll("img").forEach((img) => {
+            img.addEventListener("error", () => {
+                if (img.src !== defaultPic) {
+                    img.src = defaultPic;
+                }
+            }, { once: true });
+        });
+    };
+
+    let allMatches = [];
+    let activeFilter = "ALL";
+
+    const renderFightCards = (matches) => {
         if (!matches || matches.length === 0) {
-            wrapper.innerHTML = `<p style="text-align:center; color: var(--text-gray);">Belum ada Fight Card yang diumumkan.</p>`;
+            if (showingLabel) showingLabel.textContent = "0 MATCH";
+            renderState(
+                "Belum Ada Fight Card",
+                activeFilter === "ALL"
+                    ? "Daftar pertandingan Vol.5 akan diumumkan segera. Pantau terus halaman ini dan media sosial Tumbuk Siswa."
+                    : `Belum ada pertandingan di kelas ${activeFilter}.`
+            );
             return;
         }
 
-        let html = "";
-        matches.forEach(match => {
-            const redFighter = match.red || { nama: '-', gym: 'Unknown Gym', photo_url: '' };
-            const blueFighter = match.blue || { nama: '-', gym: 'Unknown Gym', photo_url: '' };
+        if (showingLabel) {
+            showingLabel.textContent =
+                activeFilter === "ALL"
+                    ? `${matches.length} MATCH TERJADWAL`
+                    : `${matches.length} MATCH · ${activeFilter.toUpperCase()}`;
+        }
 
-            html += `
-            <div class="fight-card-poster">
-                <div class="poster-side red-side">
-                    <div class="poster-img-wrap">
-                        <img src="${redFighter.photo_url || defaultPic}" alt="${redFighter.nama}">
-                        <div class="poster-fade"></div>
-                    </div>
-                </div>
+        const html = matches
+            .map((match, idx) => {
+                const redFighter = normalizeFighter(match.red);
+                const blueFighter = normalizeFighter(match.blue);
 
-                <div class="poster-center">
-                    <span class="poster-status">${(match.status || '').toUpperCase()}</span>
-                    <div class="poster-names">
-                        <h3 class="name-red">${redFighter.nama}</h3>
-                        <div class="vs-mark">VS</div>
-                        <h3 class="name-blue">${blueFighter.nama}</h3>
-                    </div>
-                    <span class="poster-weight">${match.weight_class || ''}</span>
-                    <div class="poster-gyms">
-                        <span class="gym-red">${redFighter.gym || '-'}</span>
-                        <span class="gym-blue">${blueFighter.gym || '-'}</span>
-                    </div>
-                </div>
+                const boutNum = String(match._boutNum).padStart(2, "0");
+                const rawTitle = (match.title || "").trim();
+                const rawStatus = (match.status || "").trim();
+                const rawWeight = (match.weight_class || "").trim();
 
-                <div class="poster-side blue-side">
-                    <div class="poster-img-wrap">
-                        <img src="${blueFighter.photo_url || defaultPic}" alt="${blueFighter.nama}">
-                        <div class="poster-fade"></div>
-                    </div>
-                </div>
-            </div>
-            `;
-        });
+                const statusClass = getStatusClass(rawStatus, rawTitle);
+                const mainClass = isMainEvent(rawStatus, rawTitle) ? "is-main" : "";
+                const delay = Math.min(idx * 70, 420);
+
+                return `
+                    <article class="fight-card-poster ${mainClass}" style="--card-delay: ${delay}ms;">
+                        <div class="poster-media-grid">
+                            <div class="poster-side red-side">
+                                <div class="poster-img-wrap">
+                                    <img src="${escapeHtml(redFighter.photo_url || defaultPic)}" alt="${escapeHtml(redFighter.nama)}" loading="lazy">
+                                    <div class="poster-fade"></div>
+                                </div>
+                                <span class="corner-tag">RED CORNER</span>
+                            </div>
+
+                            <div class="poster-side blue-side">
+                                <div class="poster-img-wrap">
+                                    <img src="${escapeHtml(blueFighter.photo_url || defaultPic)}" alt="${escapeHtml(blueFighter.nama)}" loading="lazy">
+                                    <div class="poster-fade"></div>
+                                </div>
+                                <span class="corner-tag">BLUE CORNER</span>
+                            </div>
+                        </div>
+
+                        <div class="poster-topbar">
+                            <div class="poster-bout-group">
+                                <span class="poster-bout-num">BOUT ${boutNum}</span>
+                                ${rawTitle ? `<span class="poster-title-label">${escapeHtml(rawTitle)}</span>` : ""}
+                            </div>
+                            ${rawStatus ? `<span class="poster-status ${statusClass}">${escapeHtml(rawStatus)}</span>` : ""}
+                        </div>
+
+                        <div class="poster-center">
+                            ${rawWeight ? `<span class="poster-weight">${escapeHtml(rawWeight)}</span>` : ""}
+
+                            <div class="poster-matchup">
+                                <div class="fighter-block is-red">
+                                    <h3 class="fighter-name">${escapeHtml(redFighter.nama || "-")}</h3>
+                                    <span class="fighter-gym">${escapeHtml(redFighter.gym || "-")}</span>
+                                </div>
+
+                                <div class="vs-mark" aria-hidden="true">VS</div>
+
+                                <div class="fighter-block is-blue">
+                                    <h3 class="fighter-name">${escapeHtml(blueFighter.nama || "-")}</h3>
+                                    <span class="fighter-gym">${escapeHtml(blueFighter.gym || "-")}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            })
+            .join("");
+
         wrapper.innerHTML = html;
-    }
+        bindImageFallbacks();
+    };
 
-    // Join langsung ke fighters lewat foreign key fighter_red & fighter_blue
-    const { data, error } = await sb
-        .from('matches')
-        .select(`
-            id, title, weight_class, status, match_order,
-            red:fighter_red ( nama, gym, photo_url ),
-            blue:fighter_blue ( nama, gym, photo_url )
-        `)
-        .order('match_order', { ascending: true });
+    const buildFilterTabs = (matches) => {
+        if (!tabsWrap) return;
 
-    if (error) {
-        console.error("Gagal memuat fight card:", error);
-        wrapper.innerHTML = `<p style="text-align:center; color: var(--accent);">Gagal memuat jadwal dari arena.</p>`;
+        const classes = [...new Set(
+            matches
+                .map((m) => (m.weight_class || "").trim())
+                .filter(Boolean)
+        )];
+
+        if (heroClassCount) {
+            heroClassCount.textContent = classes.length > 0 ? String(classes.length) : "—";
+        }
+
+        // Tampilkan tab filter hanya jika ada lebih dari 1 kelas tanding
+        if (classes.length <= 1) {
+            tabsWrap.innerHTML = "";
+            return;
+        }
+
+        const options = ["ALL", ...classes];
+        tabsWrap.innerHTML = options
+            .map((opt) => {
+                const label = opt === "ALL" ? "SEMUA" : opt;
+                const active = opt === activeFilter;
+                return `
+                    <button
+                        type="button"
+                        class="matches-filter-btn ${active ? "is-active" : ""}"
+                        data-filter="${escapeHtml(opt)}"
+                        role="tab"
+                        aria-selected="${active ? "true" : "false"}"
+                    >
+                        ${escapeHtml(label)}
+                    </button>
+                `;
+            })
+            .join("");
+
+        tabsWrap.querySelectorAll(".matches-filter-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                activeFilter = btn.dataset.filter || "ALL";
+                tabsWrap.querySelectorAll(".matches-filter-btn").forEach((b) => {
+                    const isActive = b === btn;
+                    b.classList.toggle("is-active", isActive);
+                    b.setAttribute("aria-selected", isActive ? "true" : "false");
+                });
+
+                const filtered =
+                    activeFilter === "ALL"
+                        ? allMatches
+                        : allMatches.filter((m) => (m.weight_class || "").trim() === activeFilter);
+                renderFightCards(filtered);
+            });
+        });
+    };
+
+    if (typeof sb === "undefined") {
+        if (showingLabel) showingLabel.textContent = "KONEKSI GAGAL";
+        renderState("Gagal Memuat Jadwal", "Koneksi ke server arena belum tersedia. Silakan muat ulang halaman.", true);
         return;
     }
 
-    renderFightCards(data);
+    try {
+        // Join langsung ke fighters lewat foreign key fighter_red & fighter_blue
+        const { data, error } = await sb
+            .from("matches")
+            .select(`
+                id, title, weight_class, status, match_order,
+                red:fighter_red ( nama, gym, photo_url ),
+                blue:fighter_blue ( nama, gym, photo_url )
+            `)
+            .order("match_order", { ascending: true });
+
+        if (error) {
+            console.error("Gagal memuat fight card:", error);
+            if (showingLabel) showingLabel.textContent = "GAGAL MEMUAT";
+            renderState("Gagal Memuat Jadwal", "Terjadi kendala saat mengambil data fight card dari arena.", true);
+            return;
+        }
+
+        allMatches = (data || []).map((match, idx) => ({
+            ...match,
+            _boutNum: idx + 1
+        }));
+
+        if (heroBoutCount) {
+            heroBoutCount.textContent = String(allMatches.length);
+        }
+
+        buildFilterTabs(allMatches);
+        renderFightCards(allMatches);
+    } catch (err) {
+        console.error("Kesalahan memuat fight card:", err);
+        if (showingLabel) showingLabel.textContent = "GAGAL MEMUAT";
+        renderState("Gagal Memuat Jadwal", "Terjadi kendala jaringan saat mengambil data fight card.", true);
+    }
 });

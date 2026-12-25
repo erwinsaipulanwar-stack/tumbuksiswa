@@ -1,0 +1,39 @@
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#030303; color:#fff; font-family:'Share Tech Mono',monospace; padding:24px; }
+.print-header { text-align:center; margin-bottom:28px; }
+.print-header h2 { font-family:'Orbitron',sans-serif; font-size:20px; color:#00ff66; letter-spacing:1px; }
+.print-header p  { font-size:12px; color:#666; margin-top:6px; }
+.print-btn { display:block; margin: 0 auto 28px; background:#CD0100; color:#fff; border:none; font-family:'Orbitron',sans-serif; font-size:11px; font-weight:900; padding:12px 28px; cursor:pointer; letter-spacing:2px; border-radius:6px; }
+.h-ticket-card {
+    width:100%; max-width:700px; height:310px; margin:0 auto 28px;
+    background:#0a0a0a; border:2px solid #1c1c1c; position:relative;
+    display:flex; overflow:hidden; box-shadow:0 10px 30px rgba(0,0,0,0.5);
+}
+.h-hud-corner { position:absolute; width:12px; height:12px; border-color:#CD0100; border-style:solid; z-index:5; }
+.h-tl { top:12px; left:12px;   border-width:3px 0 0 3px; }
+.h-tr { top:12px; right:12px;  border-width:3px 3px 0 0; }
+.h-bl { bottom:12px; left:12px;  border-width:0 0 3px 3px; }
+.h-br { bottom:12px; right:12px; border-width:0 3px 3px 0; }
+.h-left-panel  { flex:1; padding:25px 30px; display:flex; flex-direction:column; justify-content:space-between; border-right:2px dashed #1f1f1f; }
+.h-brand-row   { display:flex; justify-content:space-between; align-items:center; }
+.h-logo-txt    { font-family:'Orbitron',sans-serif; font-size:22px; font-weight:900; letter-spacing:-1.5px; }
+.h-event-tag   { font-family:'Share Tech Mono',monospace; font-size:11px; color:#ff002a; letter-spacing:2px; font-weight:bold; }
+.h-flex-row    { display:flex; gap:15px; }
+.h-info-box    { background:#111; border:1px solid #1f1f1f; padding:10px 14px; flex:1; position:relative; margin-top:10px; }
+.h-info-box::after { content:''; position:absolute; top:0; left:0; width:3px; height:100%; background:#CD0100; }
+.h-mini-lbl    { font-family:'Share Tech Mono',monospace; font-size:9px; color:#555; text-transform:uppercase; letter-spacing:2px; }
+.h-main-val    { font-size:14px; font-weight:700; text-transform:uppercase; margin-top:2px; color:#fff; }
+.h-name-txt    { font-family:'Orbitron',sans-serif; font-size:20px; font-weight:900; }
+.h-tier-txt    { font-family:'Orbitron',sans-serif; font-size:20px; font-weight:900; color:#CD0100; }
+.h-footer-lbl  { font-family:'Share Tech Mono',monospace; font-size:8px; color:#333; line-height:1.3; border-top:1px dashed #262626; padding-top:8px; text-transform:uppercase; }
+.h-right-panel { width:190px; background:#0d0d0d; padding:25px 15px; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; }
+.h-qr-border   { padding:10px; border:2px solid #CD0100; background:#050505; box-shadow:0 0 15px rgba(205,1,0,0.2); margin-bottom:8px; }
+.h-qr-box      { width:125px; height:125px; display:flex; align-items:center; justify-content:center; border:4px solid #fff; background:#fff; }
+.h-qr-code-str { font-family:'Share Tech Mono',monospace; font-size:10px; font-weight:bold; letter-spacing:1px; color:#fff; text-align:center; word-break:break-all; }
+.h-vertical-tag { font-family:'Orbitron',sans-serif; font-size:8px; color:#222; letter-spacing:4px; transform:rotate(90deg); position:absolute; right:-28px; top:45%; text-transform:uppercase; }
+@media print {
+    body { padding:0; }
+    .print-header, .print-btn { display:none; }
+    .h-ticket-card { margin:30px auto; page-break-after:always; box-shadow:none; border:2px solid #1c1c1c; }
+    @page { size:landscape; margin:0; }
+}

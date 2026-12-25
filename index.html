@@ -13,15 +13,15 @@
     <link rel="stylesheet" href="css/components/navbar.css">
     <link rel="stylesheet" href="css/base/mobile.css">
     
-    <!-- CSS Khusus Index / Homepage (FIXED VERSION) -->
+    <!-- CSS Khusus Index / Homepage -->
     <link rel="stylesheet" href="css/pages/index-style.css">
     <link rel="icon" type="image/svg+xml" href="icon-light.svg" media="(prefers-color-scheme: light)">
     <link rel="icon" type="image/svg+xml" href="icon-dark.svg" media="(prefers-color-scheme: dark)">
-    
+    <link rel="stylesheet" href="css/components/utilities.css">
 </head>
 <body>
 
-    <!-- NAVBAR PILL -->
+    <!-- NAVBAR SPLIT SYMMETRIC -->
     <nav class="navbar">
         <div class="nav-container">
             <a href="index.html" class="logo">
@@ -49,55 +49,74 @@
         </div>
 
         <div class="hero-inner">
-            <div class="hero-left">
-                <div class="hero-eyebrow">
-                    <div class="eyebrow-dot"></div>
-                    <span>Vol.5 &nbsp;·&nbsp; 2027</span>
+            <div class="hero-split">
+                <!-- Kiri Bawah: Tagline + Display Headline -->
+                <div class="hero-left">
+                    <h1 class="hero-title">
+                        FIGHT FOR
+                        <span class="accent">RESPECT</span>
+                    </h1>
+
+                    <p class="hero-tagline">Disiplin. Mental. Sportivitas.</p>
                 </div>
-                <h1 class="hero-title">
-                    FIGHT<br>
-                    <span class="line-2">
-                        FOR <span class="accent"> </span> <span class="soul">RESPECT</span>
-                    </span>
-                </h1>
-                <p class="hero-desc">
-                    Platform untuk mengembangkan bakat olahraga ketangkasan dengan simulasi yang realistis. Bangun disiplin, ketahanan mental, dan jiwa sportivitas sejati dalam lingkungan yang aman dan profesional.
-                </p>
-                <div class="hero-actions">
-                    <a href="tiket.html" class="btn-primary">AMANKAN TIKET &nbsp;→</a>
-                    <a href="gallery.html" class="btn-ghost">Lihat Keseruan Vol.3</a>
+
+                <!-- Kanan Bawah: Blok Next Event / Next Match + CTA -->
+                <div class="hero-right">
+                    <!-- Kalau udah ada Main Event, tinggal ubah ke: FIGHTER A / VS / FIGHTER B + tanggal | venue | jam -->
+                    <div class="hero-match-kicker">NEXT EVENT</div>
+                    <div class="hero-match-row">
+                        <span>TUMBUK SISWA</span>
+                        <span class="match-vs">·</span>
+                        <span class="match-vol">VOL.5</span>
+                    </div>
+                    <div class="hero-match-meta">
+                        <span>30 JAN 2027</span>
+                        <span class="meta-sep">|</span>
+                        <span>4 KELAS TANDING</span>
+                        <span class="meta-sep">|</span>
+                        <span>MAIN CARD</span>
+                    </div>
+
+                    <div class="hero-actions">
+                        <a href="tiket.html" class="btn-primary">AMANKAN TIKET &nbsp;↗</a>
+                        <a href="matches.html" class="btn-ghost">LIHAT JADWAL LENGKAP</a>
+                    </div>
                 </div>
             </div>
 
-            <div class="hero-right">
-                <div class="stat-pill">
-                    <div class="stat-num">3<span class="stat-accent"></span></div>
-                    <div class="stat-label">Volume Event</div>
-                </div>
-                <div class="hero-vol-badge">
-                    <div class="vol-num">VOL<span style="font-size:0.5em">.5</span></div>
-                    <div class="vol-label">2027</div>
-                </div>
-                <div class="stat-pill">
-                    <div class="stat-num">100<span class="stat-accent">%</span></div>
-                    <div class="stat-label">Safe & Legal</div>
+            <a href="#videoSection" class="hero-scroll-hint" aria-label="Scroll ke bawah">
+                <span class="scroll-mouse"></span>
+                <span>SCROLL DOWN</span>
+            </a>
+        </div>
+
+        <!-- BOTTOM RUNNING LOGO MARQUEE -->
+        <div class="hero-bottom-bar">
+            <div class="logo-marquee-viewport">
+                <div class="logo-marquee-track" id="sponsorMarqueeTrack">
+                    <div class="logo-marquee-group" id="sponsorMarqueeGroup">
+                        <img src="assets/sponsors/sponsor-1.png" alt="Sponsor 1">
+                        <img src="assets/sponsors/sponsor-2.png" alt="Sponsor 2">
+                        <img src="assets/sponsors/sponsor-3.png" alt="Sponsor 3">
+                        <img src="assets/sponsors/sponsor-4.png" alt="Sponsor 4">
+                        <img src="assets/sponsors/sponsor-5.png" alt="Sponsor 5">
+                        <img src="assets/sponsors/sponsor-6.png" alt="Sponsor 6">
+                    </div>
                 </div>
             </div>
         </div>
 
-        <div class="scroll-hint">
-            <span>Scroll</span>
-            <div class="scroll-line"></div>
-        </div>
+        <script src="js/core/config.js"></script>
+        <script src="js/pages/index-sponsor-marquee.js"></script>
     </section>
 
     <!-- VIDEO SECTION -->
-    <section class="video-section">
+    <section class="video-section" id="videoSection">
         <div class="max-w">
             <div class="video-layout">
                 <div class="video-copy reveal">
                     <span class="section-eyebrow">// Energi Arena</span>
-                    <h2 class="section-title">RASAKAN<br>ENERGI<br><span style="color:var(--red)">TUMBUK<br>SISWA.</span></h2>
+                    <h2 class="section-title">RASAKAN<br>ENERGI<br><span class="x-color-var-red">TUMBUK<br>SISWA.</span></h2>
                     <p>Bukan sekadar latihan fisik ini ruang untuk membentuk disiplin, mental yang kuat, dan saling menghormati di antara anak-anak muda.</p>
                 </div>
                 <div class="video-grid reveal reveal-delay-2">
@@ -115,25 +134,465 @@
         </div>
     </section>
 
-    <!-- APPROACH -->
-    <section class="approach-section">
-        <div class="max-w">
-            <div class="approach-grid reveal">
-                <div class="approach-img-wrap">
-                    <img src="assets/images/approach-train.jpg" alt="Training">
+  <!-- FIGHTER LINE UP -->
+   <!-- FIGHTER LINE UP -->
+    <section class="lineup-section" id="fighterLineup">
+        <div class="lineup-giant-bg" aria-hidden="true">
+            <span>OUR FIGHTERS</span>
+        </div>
+
+        <div class="lineup-wrap">
+            <div class="lineup-header reveal">
+                <p class="lineup-eyebrow">BUKAN SEKADAR PERTANDINGAN. KAMI ADALAH</p>
+            </div>
+
+            <div class="lineup-stage">
+                <!-- Teks besar di belakang kepala fighter -->
+                <div class="lineup-display-word" aria-hidden="true">TUMBUK SISWA</div>
+
+                <!-- Tombol Ganti Fighter: Kiri & Kanan -->
+                <button type="button" class="lineup-side-btn is-prev" id="lineupFighterPrev" aria-label="Fighter sebelumnya">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+
+                <button type="button" class="lineup-side-btn is-next" id="lineupFighterNext" aria-label="Fighter berikutnya">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                </button>
+
+                <!-- 15 Slot Fighter (3 Grup x 5 Fighter, tanpa nomor grup) -->
+                <div class="lineup-groups" id="lineupGroups">
+
+                    <!-- GRUP 1 -->
+                    <div class="lineup-group is-active">
+                        <a href="fighters.html" class="lineup-card pos-1">
+                            <div class="lineup-portrait">
+                                <img src="assets/fighters/lineup-1.png" alt="Fighter 01">
+                            </div>
+                            <div class="lineup-tag">
+                                <span class="lineup-num">01</span>
+                                <span class="lineup-name">FIGHTER 01</span>
+                            </div>
+                        </a>
+
+                        <a href="fighters.html" class="lineup-card pos-2">
+                            <div class="lineup-portrait">
+                                <img src="assets/fighters/lineup-2.png" alt="Fighter 02">
+                            </div>
+                            <div class="lineup-tag">
+                                <span class="lineup-num">02</span>
+                                <span class="lineup-name">FIGHTER 02</span>
+                            </div>
+                        </a>
+
+                        <a href="fighters.html" class="lineup-card pos-3">
+                            <div class="lineup-portrait">
+                                <img src="assets/fighters/lineup-3.png" alt="Fighter 03">
+                            </div>
+                            <div class="lineup-tag">
+                                <span class="lineup-num">03</span>
+                                <span class="lineup-name">FIGHTER 03</span>
+                            </div>
+                        </a>
+
+                        <a href="fighters.html" class="lineup-card pos-4">
+                            <div class="lineup-portrait">
+                                <img src="assets/fighters/lineup-4.png" alt="Fighter 04">
+                            </div>
+                            <div class="lineup-tag">
+                                <span class="lineup-num">04</span>
+                                <span class="lineup-name">FIGHTER 04</span>
+                            </div>
+                        </a>
+
+                        <a href="fighters.html" class="lineup-card pos-5">
+                            <div class="lineup-portrait">
+                                <img src="assets/fighters/lineup-5.png" alt="Fighter 05">
+                            </div>
+                            <div class="lineup-tag">
+                                <span class="lineup-num">05</span>
+                                <span class="lineup-name">FIGHTER 05</span>
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- GRUP 2 -->
+                    <div class="lineup-group" aria-hidden="true">
+                        <a href="fighters.html" class="lineup-card pos-1">
+                            <div class="lineup-portrait">
+                                <img src="assets/fighters/lineup-6.png" alt="Fighter 06">
+                            </div>
+                            <div class="lineup-tag">
+                                <span class="lineup-num">06</span>
+                                <span class="lineup-name">FIGHTER 06</span>
+                            </div>
+                        </a>
+
+                        <a href="fighters.html" class="lineup-card pos-2">
+                            <div class="lineup-portrait">
+                                <img src="assets/fighters/lineup-7.png" alt="Fighter 07">
+                            </div>
+                            <div class="lineup-tag">
+                                <span class="lineup-num">07</span>
+                                <span class="lineup-name">FIGHTER 07</span>
+                            </div>
+                        </a>
+
+                        <a href="fighters.html" class="lineup-card pos-3">
+                            <div class="lineup-portrait">
+                                <img src="assets/fighters/lineup-8.png" alt="Fighter 08">
+                            </div>
+                            <div class="lineup-tag">
+                                <span class="lineup-num">08</span>
+                                <span class="lineup-name">FIGHTER 08</span>
+                            </div>
+                        </a>
+
+                        <a href="fighters.html" class="lineup-card pos-4">
+                            <div class="lineup-portrait">
+                                <img src="assets/fighters/lineup-9.png" alt="Fighter 09">
+                            </div>
+                            <div class="lineup-tag">
+                                <span class="lineup-num">09</span>
+                                <span class="lineup-name">FIGHTER 09</span>
+                            </div>
+                        </a>
+
+                        <a href="fighters.html" class="lineup-card pos-5">
+                            <div class="lineup-portrait">
+                                <img src="assets/fighters/lineup-10.png" alt="Fighter 10">
+                            </div>
+                            <div class="lineup-tag">
+                                <span class="lineup-num">10</span>
+                                <span class="lineup-name">FIGHTER 10</span>
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- GRUP 3 -->
+                    <div class="lineup-group" aria-hidden="true">
+                        <a href="fighters.html" class="lineup-card pos-1">
+                            <div class="lineup-portrait">
+                                <img src="assets/fighters/lineup-11.png" alt="Fighter 11">
+                            </div>
+                            <div class="lineup-tag">
+                                <span class="lineup-num">11</span>
+                                <span class="lineup-name">FIGHTER 11</span>
+                            </div>
+                        </a>
+
+                        <a href="fighters.html" class="lineup-card pos-2">
+                            <div class="lineup-portrait">
+                                <img src="assets/fighters/lineup-12.png" alt="Fighter 12">
+                            </div>
+                            <div class="lineup-tag">
+                                <span class="lineup-num">12</span>
+                                <span class="lineup-name">FIGHTER 12</span>
+                            </div>
+                        </a>
+
+                        <a href="fighters.html" class="lineup-card pos-3">
+                            <div class="lineup-portrait">
+                                <img src="assets/fighters/lineup-13.png" alt="Fighter 13">
+                            </div>
+                            <div class="lineup-tag">
+                                <span class="lineup-num">13</span>
+                                <span class="lineup-name">FIGHTER 13</span>
+                            </div>
+                        </a>
+
+                        <a href="fighters.html" class="lineup-card pos-4">
+                            <div class="lineup-portrait">
+                                <img src="assets/fighters/lineup-14.png" alt="Fighter 14">
+                            </div>
+                            <div class="lineup-tag">
+                                <span class="lineup-num">14</span>
+                                <span class="lineup-name">FIGHTER 14</span>
+                            </div>
+                        </a>
+
+                        <a href="fighters.html" class="lineup-card pos-5">
+                            <div class="lineup-portrait">
+                                <img src="assets/fighters/lineup-15.png" alt="Fighter 15">
+                            </div>
+                            <div class="lineup-tag">
+                                <span class="lineup-num">15</span>
+                                <span class="lineup-name">FIGHTER 15</span>
+                            </div>
+                        </a>
+                    </div>
+
                 </div>
-                <div class="approach-copy">
-                    <span class="section-eyebrow">// Filosofi Kami</span>
-                    <h2 class="section-title">UNIQUE<br>APPROACH<br>FOR <span style="color:var(--red)">YOU</span></h2>
-                    <div class="approach-divider"></div>
-                    <p>Kami merancang pendekatan yang menggabungkan kedisiplinan beladiri tradisional dengan standar keselamatan modern. Setiap siswa dibekali pelatihan mental dan fisik yang seimbang.</p>
-                    <p>Jauh dari sekadar kontak fisik ini panggung aplikasi teknik, strategi, dan prestasi sportivitas tertinggi di level akademik.</p>
-                    <a href="about.html" class="btn-ghost" style="width:fit-content; margin-top:8px;">Selengkapnya →</a>
+            </div>
+
+            <!-- Kontrol Bawah: Khusus Ganti Grup (Timer 5 detik disembunyikan tapi tetap jalan) -->
+            <div class="lineup-controls" aria-label="Kontrol ganti grup fighter">
+                <div class="lineup-control-pair is-group" role="group" aria-label="Ganti grup fighter">
+                    <button type="button" class="lineup-pair-btn" id="lineupGroupPrev" aria-label="Grup sebelumnya">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square">
+                            <polyline points="11 17 6 12 11 7"></polyline>
+                            <polyline points="18 17 13 12 18 7"></polyline>
+                        </svg>
+                    </button>
+                 
+                    <button type="button" class="lineup-pair-btn" id="lineupGroupNext" aria-label="Grup berikutnya">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square">
+                            <polyline points="13 17 18 12 13 7"></polyline>
+                            <polyline points="6 17 11 12 6 7"></polyline>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <script src="js/pages/index-lineup.js"></script>
+    </section>
+
+    <!-- LATEST BATTLES (Menggantikan Section Approach) -->
+    <section class="battles-section" id="latestBattles">
+        <div class="battles-giant-bg" aria-hidden="true">
+            <span>TUMBUK SISWA</span>
+        </div>
+
+        <div class="max-w">
+            <div class="battles-layout">
+                <!-- Kolom Kiri: Poster Miring + Heading -->
+                <div class="battles-heading reveal">
+                    <div class="battles-poster-bg" aria-hidden="true">
+                        <img src="assets/logo.svg" alt="" class="battles-poster-logo">
+                    </div>
+
+                    <div class="battles-heading-content">
+                        <div class="battles-title-top">
+                            <span>LATEST</span>
+                        
+                        </div>
+                        <h2 class="battles-title-main">BATTLES</h2>
+                        <div class="battles-sub-strip">THE LATEST FACE-OFFS</div>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan: 4 Card Matchup -->
+                <div class="battles-list">
+
+                    <!-- Battle 1 (Kalau udah fix fighter/skor, ganti teks nama, tanggal/kelas, dan "VS" -> misal "29 — 28" atau "KO R2") -->
+                    <div class="battle-item reveal reveal-delay-1">
+                        <div class="battle-meta">30 JAN 2027 &nbsp;•&nbsp; TUMBUK SISWA VOL.5, KELAS AKSELERASI</div>
+                        <a href="matches.html" class="battle-card">
+                            <div class="battle-side battle-side-left">
+                                <!-- Untuk pakai logo/foto fighter, ganti isi div ini dengan <img src="assets/..." alt=""> -->
+                                <div class="battle-emblem emblem-red">SM</div>
+                                <span class="battle-fighter-name">SUDUT MERAH</span>
+                            </div>
+
+                            <div class="battle-center" aria-hidden="true">
+                                <svg class="battle-chevron" viewBox="0 0 24 76" preserveAspectRatio="none">
+                                    <path d="M 12 6 L 2 38 L 12 70" vector-effect="non-scaling-stroke" />
+                                    <path d="M 22 6 L 12 38 L 22 70" vector-effect="non-scaling-stroke" />
+                                </svg>
+                                <div class="battle-score">VS</div>
+                                <svg class="battle-chevron" viewBox="0 0 24 76" preserveAspectRatio="none">
+                                    <path d="M 2 6 L 12 38 L 2 70" vector-effect="non-scaling-stroke" />
+                                    <path d="M 12 6 L 22 38 L 12 70" vector-effect="non-scaling-stroke" />
+                                </svg>
+                            </div>
+
+                            <div class="battle-side battle-side-right">
+                                <div class="battle-emblem emblem-blue">SB</div>
+                                <span class="battle-fighter-name">SUDUT BIRU</span>
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- Battle 2 -->
+                    <div class="battle-item reveal reveal-delay-2">
+                        <div class="battle-meta">30 JAN 2027 &nbsp;•&nbsp; TUMBUK SISWA VOL.5, KELAS KKM</div>
+                        <a href="matches.html" class="battle-card">
+                            <div class="battle-side battle-side-left">
+                                <div class="battle-emblem emblem-red">SM</div>
+                                <span class="battle-fighter-name">SUDUT MERAH</span>
+                            </div>
+
+                            <div class="battle-center" aria-hidden="true">
+                                <svg class="battle-chevron" viewBox="0 0 24 76" preserveAspectRatio="none">
+                                    <path d="M 12 6 L 2 38 L 12 70" vector-effect="non-scaling-stroke" />
+                                    <path d="M 22 6 L 12 38 L 22 70" vector-effect="non-scaling-stroke" />
+                                </svg>
+                                <div class="battle-score">VS</div>
+                                <svg class="battle-chevron" viewBox="0 0 24 76" preserveAspectRatio="none">
+                                    <path d="M 2 6 L 12 38 L 2 70" vector-effect="non-scaling-stroke" />
+                                    <path d="M 12 6 L 22 38 L 12 70" vector-effect="non-scaling-stroke" />
+                                </svg>
+                            </div>
+
+                            <div class="battle-side battle-side-right">
+                                <div class="battle-emblem emblem-blue">SB</div>
+                                <span class="battle-fighter-name">SUDUT BIRU</span>
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- Battle 3 -->
+                    <div class="battle-item reveal reveal-delay-3">
+                        <div class="battle-meta">30 JAN 2027 &nbsp;•&nbsp; TUMBUK SISWA VOL.5, KELAS REMEDIAL</div>
+                        <a href="matches.html" class="battle-card">
+                            <div class="battle-side battle-side-left">
+                                <div class="battle-emblem emblem-red">SM</div>
+                                <span class="battle-fighter-name">SUDUT MERAH</span>
+                            </div>
+
+                            <div class="battle-center" aria-hidden="true">
+                                <svg class="battle-chevron" viewBox="0 0 24 76" preserveAspectRatio="none">
+                                    <path d="M 12 6 L 2 38 L 12 70" vector-effect="non-scaling-stroke" />
+                                    <path d="M 22 6 L 12 38 L 22 70" vector-effect="non-scaling-stroke" />
+                                </svg>
+                                <div class="battle-score">VS</div>
+                                <svg class="battle-chevron" viewBox="0 0 24 76" preserveAspectRatio="none">
+                                    <path d="M 2 6 L 12 38 L 2 70" vector-effect="non-scaling-stroke" />
+                                    <path d="M 12 6 L 22 38 L 12 70" vector-effect="non-scaling-stroke" />
+                                </svg>
+                            </div>
+
+                            <div class="battle-side battle-side-right">
+                                <div class="battle-emblem emblem-blue">SB</div>
+                                <span class="battle-fighter-name">SUDUT BIRU</span>
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- Battle 4 -->
+                    <div class="battle-item reveal reveal-delay-4">
+                        <div class="battle-meta">30 JAN 2027 &nbsp;•&nbsp; TUMBUK SISWA VOL.5, LAGA TAMBAHAN</div>
+                        <a href="matches.html" class="battle-card">
+                            <div class="battle-side battle-side-left">
+                                <div class="battle-emblem emblem-red">SM</div>
+                                <span class="battle-fighter-name">SUDUT MERAH</span>
+                            </div>
+
+                            <div class="battle-center" aria-hidden="true">
+                                <svg class="battle-chevron" viewBox="0 0 24 76" preserveAspectRatio="none">
+                                    <path d="M 12 6 L 2 38 L 12 70" vector-effect="non-scaling-stroke" />
+                                    <path d="M 22 6 L 12 38 L 22 70" vector-effect="non-scaling-stroke" />
+                                </svg>
+                                <div class="battle-score">VS</div>
+                                <svg class="battle-chevron" viewBox="0 0 24 76" preserveAspectRatio="none">
+                                    <path d="M 2 6 L 12 38 L 2 70" vector-effect="non-scaling-stroke" />
+                                    <path d="M 12 6 L 22 38 L 12 70" vector-effect="non-scaling-stroke" />
+                                </svg>
+                            </div>
+
+                            <div class="battle-side battle-side-right">
+                                <div class="battle-emblem emblem-blue">SB</div>
+                                <span class="battle-fighter-name">SUDUT BIRU</span>
+                            </div>
+                        </a>
+                    </div>
+
                 </div>
             </div>
         </div>
     </section>
 
+    <!-- COUNTDOWN TO GLORY -->
+    <section class="countdown-section" id="countdownSection">
+        <!-- Background foto gelap (sementara pakai approach-train.jpg yang udah ada; ganti kalau ada foto khusus) -->
+        <div class="countdown-bg" aria-hidden="true">
+            <img src="assets/images/approach-train.jpg" alt="">
+        </div>
+
+        <!-- Watermark "LIVE" samar di belakang countdown -->
+        <div class="countdown-watermark" aria-hidden="true">LIVE</div>
+
+        <div class="countdown-wrap">
+            <!-- Header: Badge miring + Headline + Subtitle -->
+            <div class="countdown-header reveal">
+                <div class="countdown-title-box">
+                    <h2 class="countdown-title">COUNTDOWN TO GLORY</h2>
+                </div>
+                <p class="countdown-subtitle">
+                    Pertarungan baru dimulai. Tumbuk Siswa Vol.5 kembali — disiplin, mental, sportivitas.
+                </p>
+            </div>
+
+            <!-- Baris Tengah: Sudut Merah | Countdown | Sudut Biru -->
+            <div class="countdown-stage reveal reveal-delay-1">
+                <!-- Kiri: Sudut Merah (ganti isi .countdown-emblem pakai <img> kalau logo/foto udah siap) -->
+                <div class="countdown-corner is-red">
+                    <div class="countdown-emblem">
+                        <svg viewBox="0 0 120 132" aria-hidden="true">
+                            <path class="shield-outer" d="M60 6 L108 24 L104 72 C100 98 82 116 60 126 C38 116 20 98 16 72 L12 24 Z" />
+                            <path class="shield-inner" d="M60 15 L99 30 L95 70 C92 92 77 108 60 117 C43 108 28 92 25 70 L21 30 Z" />
+                            <path class="shield-accent" d="M60 22 L71 30 L60 38 L49 30 Z" />
+                            <text class="shield-code" x="60" y="79" text-anchor="middle">SM</text>
+                            <path class="shield-accent" d="M34 88 L60 102 L86 88 L83 95 L60 108 L37 95 Z" />
+                        </svg>
+                    </div>
+                    <div class="countdown-corner-label">
+                        <span class="corner-kicker">SUDUT</span>
+                        <span class="corner-name">MERAH</span>
+                    </div>
+                </div>
+
+                <!-- Tengah: Live Timer + Meta + Tombol Tiket -->
+                <div class="countdown-center">
+                    <div class="countdown-timer" id="countdownTimer" aria-live="polite" aria-label="Hitung mundur menuju Tumbuk Siswa Vol.5">
+                        <div class="cd-unit">
+                            <span class="cd-num" id="cdDays">00</span>
+                            <span class="cd-label">HARI</span>
+                        </div>
+                        <span class="cd-sep" aria-hidden="true">:</span>
+                        <div class="cd-unit">
+                            <span class="cd-num" id="cdHours">00</span>
+                            <span class="cd-label">JAM</span>
+                        </div>
+                        <span class="cd-sep" aria-hidden="true">:</span>
+                        <div class="cd-unit">
+                            <span class="cd-num" id="cdMinutes">00</span>
+                            <span class="cd-label">MENIT</span>
+                        </div>
+                        <span class="cd-sep" aria-hidden="true">:</span>
+                        <div class="cd-unit">
+                            <span class="cd-num" id="cdSeconds">00</span>
+                            <span class="cd-label">DETIK</span>
+                        </div>
+                    </div>
+
+                    <!-- Ganti "MAIN CARD" kalau venue & jam resmi udah fix -->
+                    <div class="countdown-meta">
+                        <span>30 JAN 2027</span>
+                        <span class="cd-meta-sep">|</span>
+                        <span>4 KELAS TANDING</span>
+                        <span class="cd-meta-sep">|</span>
+                        <span>MAIN CARD</span>
+                    </div>
+
+                    <a href="tiket.html" class="countdown-cta">BELI TIKET</a>
+                </div>
+
+                <!-- Kanan: Sudut Biru -->
+                <div class="countdown-corner is-blue">
+                    <div class="countdown-emblem">
+                        <svg viewBox="0 0 120 132" aria-hidden="true">
+                            <path class="shield-outer" d="M60 6 L108 24 L104 72 C100 98 82 116 60 126 C38 116 20 98 16 72 L12 24 Z" />
+                            <path class="shield-inner" d="M60 15 L99 30 L95 70 C92 92 77 108 60 117 C43 108 28 92 25 70 L21 30 Z" />
+                            <path class="shield-accent" d="M60 22 L71 30 L60 38 L49 30 Z" />
+                            <text class="shield-code" x="60" y="79" text-anchor="middle">SB</text>
+                            <path class="shield-accent" d="M34 88 L60 102 L86 88 L83 95 L60 108 L37 95 Z" />
+                        </svg>
+                    </div>
+                    <div class="countdown-corner-label">
+                        <span class="corner-kicker">SUDUT</span>
+                        <span class="corner-name">BIRU</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script src="js/pages/index-countdown.js"></script>
+    </section>
     <!-- CATEGORIES -->
     <section class="categories-section">
         <div class="max-w">
@@ -144,7 +603,7 @@
             
             <div class="categories-deck">
                 <!-- Card 1: Remedial -->
-                <div class="cat-deck-card reveal reveal-delay-1" onclick="toggleCatModal('modal-remedial')">
+                <div class="cat-deck-card reveal reveal-delay-1" data-cat-toggle="modal-remedial">
                     <div class="cat-img-wrapper">
                         <img src="assets/images/tier-remedial.jpg" alt="Remedial">
                     </div>
@@ -159,7 +618,7 @@
                 </div>
 
                 <!-- Card 2: KKM -->
-                <div class="cat-deck-card reveal reveal-delay-2" onclick="toggleCatModal('modal-kkm')">
+                <div class="cat-deck-card reveal reveal-delay-2" data-cat-toggle="modal-kkm">
                     <div class="cat-img-wrapper">
                         <img src="assets/images/tier-kkm.jpg" alt="KKM">
                     </div>
@@ -174,7 +633,7 @@
                 </div>
 
                 <!-- Card 3: Akselerasi -->
-                <div class="cat-deck-card reveal reveal-delay-3" onclick="toggleCatModal('modal-akselerasi')">
+                <div class="cat-deck-card reveal reveal-delay-3" data-cat-toggle="modal-akselerasi">
                     <div class="cat-img-wrapper">
                         <img src="assets/images/tier-akselerasi.jpg" alt="Akselerasi">
                     </div>
@@ -189,7 +648,7 @@
                 </div>
 
                 <!-- Card 4: Tambahan -->
-                <div class="cat-deck-card reveal reveal-delay-4" onclick="toggleCatModal('modal-tambahan')">
+                <div class="cat-deck-card reveal reveal-delay-4" data-cat-toggle="modal-tambahan">
                     <div class="cat-img-wrapper">
                         <img src="assets/images/tier-tambahan.jpg" alt="Exhibition">
                     </div>
@@ -206,9 +665,9 @@
 
             <!-- Modal 1: Remedial -->
             <div id="modal-remedial" class="cat-mobile-modal">
-                <div class="modal-overlay" onclick="toggleCatModal('modal-remedial')"></div>
+                <div class="modal-overlay" data-cat-toggle="modal-remedial"></div>
                 <div class="modal-content">
-                    <button class="modal-close" onclick="toggleCatModal('modal-remedial')">×</button>
+                    <button class="modal-close" data-cat-toggle="modal-remedial">×</button>
                     <div class="modal-img-wrap">
                         <img src="assets/images/tier-remedial.jpg" alt="Remedial">
                         <span class="modal-badge">Under 55 KG</span>
@@ -222,9 +681,9 @@
 
             <!-- Modal 2: KKM -->
             <div id="modal-kkm" class="cat-mobile-modal">
-                <div class="modal-overlay" onclick="toggleCatModal('modal-kkm')"></div>
+                <div class="modal-overlay" data-cat-toggle="modal-kkm"></div>
                 <div class="modal-content">
-                    <button class="modal-close" onclick="toggleCatModal('modal-kkm')">×</button>
+                    <button class="modal-close" data-cat-toggle="modal-kkm">×</button>
                     <div class="modal-img-wrap">
                         <img src="assets/images/tier-kkm.jpg" alt="KKM">
                         <span class="modal-badge">56 – 65 KG</span>
@@ -238,9 +697,9 @@
 
             <!-- Modal 3: Akselerasi -->
             <div id="modal-akselerasi" class="cat-mobile-modal">
-                <div class="modal-overlay" onclick="toggleCatModal('modal-akselerasi')"></div>
+                <div class="modal-overlay" data-cat-toggle="modal-akselerasi"></div>
                 <div class="modal-content">
-                    <button class="modal-close" onclick="toggleCatModal('modal-akselerasi')">×</button>
+                    <button class="modal-close" data-cat-toggle="modal-akselerasi">×</button>
                     <div class="modal-img-wrap">
                         <img src="assets/images/tier-akselerasi.jpg" alt="Akselerasi">
                         <span class="modal-badge">Over 65 KG</span>
@@ -254,9 +713,9 @@
 
             <!-- Modal 4: Tambahan -->
             <div id="modal-tambahan" class="cat-mobile-modal">
-                <div class="modal-overlay" onclick="toggleCatModal('modal-tambahan')"></div>
+                <div class="modal-overlay" data-cat-toggle="modal-tambahan"></div>
                 <div class="modal-content">
-                    <button class="modal-close" onclick="toggleCatModal('modal-tambahan')">×</button>
+                    <button class="modal-close" data-cat-toggle="modal-tambahan">×</button>
                     <div class="modal-img-wrap">
                         <img src="assets/images/tier-tambahan.jpg" alt="Exhibition">
                         <span class="modal-badge">Free Pass</span>
@@ -269,21 +728,7 @@
             </div>
 
             <!-- Mini Controller Script -->
-            <script>
-                function toggleCatModal(id) {
-                    if (window.innerWidth <= 768) {
-                        const modal = document.getElementById(id);
-                        if (modal) {
-                            modal.classList.toggle('active');
-                            if (modal.classList.contains('active')) {
-                                document.body.style.overflow = 'hidden';
-                            } else {
-                                document.body.style.overflow = '';
-                            }
-                        }
-                    }
-                }
-            </script>
+            <script src="js/pages/index-category-modal.js"></script>
         </div>
     </section>
 
@@ -343,65 +788,60 @@
         </div>
     </section>
 
-    <!-- FOOTER -->
     <!-- FOOTER MODERN DARK VERSION -->
-<footer class="footer-modern">
-    <div class="footer-max-w">
-        
-        <!-- Main Footer Content -->
-        <div class="footer-main-grid">
-            <!-- Brand Column -->
-            <div class="footer-brand-side">
-                <a href="index.html" class="footer-logo">TUMBUK SISWA</a>
-                <p class="footer-brand-desc">
-                    Platform manajemen olahraga tarung pelajar berprestasi, aman, legal, dan menjunjung tinggi kehormatan olahraga.
-                </p>
-                <!-- Tombol Download / Aksi (Opsional, Meniru Mac Download Button di Referensi) -->
+    <footer class="footer-modern">
+        <div class="footer-max-w">
             
+            <!-- Main Footer Content -->
+            <div class="footer-main-grid">
+                <!-- Brand Column -->
+                <div class="footer-brand-side">
+                    <a href="index.html" class="footer-logo">TUMBUK SISWA</a>
+                    <p class="footer-brand-desc">
+                        Platform manajemen olahraga tarung pelajar berprestasi, aman, legal, dan menjunjung tinggi kehormatan olahraga.
+                    </p>
+                </div>
+
+                <!-- Links Columns -->
+                <div class="footer-links-side">
+                    <div class="footer-col-nav">
+                        <h4>Company</h4>
+                        <ul>
+                            <li><a href="about.html">Tentang Kami</a></li>
+                            <li><a href="#">Aturan Medis</a></li>
+                            <li><a href="#">Kontak</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-col-nav">
+                        <h4>Matches</h4>
+                        <ul>
+                            <li><a href="matches.html">Jadwal Vol.5</a></li>
+                            <li><a href="#">Arsip Match</a></li>
+                            <li><a href="tiket.html">Beli Tiket</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-col-nav">
+                        <h4>Socials</h4>
+                        <ul>
+                            <li><a href="#">Instagram</a></li>
+                            <li><a href="#">YouTube</a></li>
+                            <li><a href="#">TikTok</a></li>
+                        </ul>
+                    </div>
+                </div>
             </div>
 
-            <!-- Links Columns -->
-            <div class="footer-links-side">
-                <div class="footer-col-nav">
-                    <h4>Company</h4>
-                    <ul>
-                        <li><a href="about.html">Tentang Kami</a></li>
-                        <li><a href="#">Aturan Medis</a></li>
-                        <li><a href="#">Kontak</a></li>
-                    </ul>
-                </div>
-                <div class="footer-col-nav">
-                    <h4>Matches</h4>
-                    <ul>
-                        <li><a href="matches.html">Jadwal Vol.4</a></li>
-                        <li><a href="#">Arsip Match</a></li>
-                        <li><a href="tiket.html">Beli Tiket</a></li>
-                    </ul>
-                </div>
-                <div class="footer-col-nav">
-                    <h4>Socials</h4>
-                    <ul>
-                        <li><a href="#">Instagram</a></li>
-                        <li><a href="#">YouTube</a></li>
-                        <li><a href="#">TikTok</a></li>
-                    </ul>
-                </div>
+            <div class="footer-meta-row">
+                <p class="copyright">© 2026 Tumbuk Siswa. All rights reserved.</p>
+                <p class="credits">Built with ❤️ by GNZX Studio</p>
             </div>
+
         </div>
 
-     
-        <div class="footer-meta-row">
-            <p class="copyright">© 2026 Tumbuk Siswa. All rights reserved.</p>
-            <p class="credits">Built with ❤️ by GNZX Studio</p>
+        <div class="footer-giant-bg-text">
+            <span>Tumbuksiswa</span>
         </div>
-
-    </div>
-
-    
-    <div class="footer-giant-bg-text">
-        <span>Tumbuksiswa</span>
-    </div>
-</footer>
+    </footer>
    
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/core/supabase-client.js"></script>

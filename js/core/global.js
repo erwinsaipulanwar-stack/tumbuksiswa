@@ -45,7 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!lightboxImg || !lightbox) return;
         activeImageIndex = index;
         lightboxImg.src = galleryImages[activeImageIndex].src;
-        lightbox.style.display = 'flex';
+        setDisplay(lightbox, 'flex');
     }
 
     function geserFoto(arah) {
@@ -66,15 +66,15 @@ document.addEventListener('DOMContentLoaded', () => {
     if (nextBtn && prevBtn && closeBtn && lightbox) {
         nextBtn.addEventListener('click', () => geserFoto(1));
         prevBtn.addEventListener('click', () => geserFoto(-1));
-        closeBtn.addEventListener('click', () => { lightbox.style.display = 'none'; });
+        closeBtn.addEventListener('click', () => { setDisplay(lightbox, 'none'); });
         
         lightbox.addEventListener('click', (e) => {
-            if (e.target === lightbox) lightbox.style.display = 'none';
+            if (e.target === lightbox) setDisplay(lightbox, 'none');
         });
 
         document.addEventListener('keydown', (e) => {
             if (lightbox.style.display !== 'flex') return;
-            if (e.key === 'Escape') lightbox.style.display = 'none';
+            if (e.key === 'Escape') setDisplay(lightbox, 'none');
             if (e.key === 'ArrowRight') geserFoto(1);
             if (e.key === 'ArrowLeft') geserFoto(-1);
         });

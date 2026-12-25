@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const token = urlParams.get('token') || localStorage.getItem('inv_token');
 
     if (!token) {
-        document.body.innerHTML = '<p style="text-align:center;padding:60px;color:#999;">Invoice tidak ditemukan. Silakan pesan tiket terlebih dahulu.</p>';
+        document.body.innerHTML = '<p class="x-text-align-center-padding-60px">Invoice tidak ditemukan. Silakan pesan tiket terlebih dahulu.</p>';
         return;
     }
     localStorage.setItem('inv_token', token); // simpan lagi biar reload tanpa query tetap jalan
@@ -36,27 +36,27 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         try {
             const { data, error } = await sb.functions.invoke('generate-qris', {
-                                body: { token, amount: totalHarga }
+                                body: { token }
             });
 
-            if (error || !data || data.status !== 'success' || !data.qris_base64) {
+            if (error || !data || data.status !== 'success' || !data.qris_string) {
                 throw new Error('generate-qris gagal/kosong');
             }
 
             if (qrisImgEl) {
-                qrisImgEl.src           = `data:image/png;base64,${data.qris_base64}`;
-                qrisImgEl.style.display = "block";
+                qrisImgEl.src           = qrDataUrl(data.qris_string);
+                setDisplay(qrisImgEl, "block");
             }
         } catch (err) {
             console.error("QRIS dinamis gagal, fallback ke statis:", err);
             // [FALLBACK] QRIS statis — user tetap bisa scan, tapi nominal harus diisi manual
-            const QRIS_STATIC_PAYLOAD = "00020101021126570011ID.DANA.WWW011893600915302440156402090244015640303UMI51440014ID.CO.QRIS.WWW0215ID10265173474270303UMI5204581353033605802ID5917Erwin berkah jaya6011Kab. Bekasi6105177116304BE03";
+            const QRIS_STATIC_PAYLOAD = APP_CONFIG.staticQris;
             if (qrisImgEl) {
-                qrisImgEl.src           = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(QRIS_STATIC_PAYLOAD)}`;
-                qrisImgEl.style.display = "block";
+                qrisImgEl.src           = qrDataUrl(QRIS_STATIC_PAYLOAD);
+                setDisplay(qrisImgEl, "block");
             }
         } finally {
-            if (qrisLoaderEl) qrisLoaderEl.style.display = "none";
+            if (qrisLoaderEl) setDisplay(qrisLoaderEl, "none");
         }
     }
 
@@ -88,12 +88,12 @@ document.addEventListener('DOMContentLoaded', async () => {
             elNama.innerHTML = ''; // clear dulu
             const daftarNama = (order.qr_data || []).map(t => t.nama_pengunjung);
             const namaKepala = document.createElement('span');
-            namaKepala.style.cssText = 'font-size:15px;font-weight:700;color:#ffffff;';
+            namaKepala.classList.add('x-font-size-15px-font-weight-700');
             namaKepala.textContent = daftarNama[0] || order.nama_pemesan; // [XSS FIX] .textContent
             elNama.appendChild(namaKepala);
             daftarNama.slice(1).forEach(nama => {
                 const div = document.createElement('div');
-                div.style.cssText = 'font-size:11px;color:#999999;font-weight:400;margin-top:3px;padding-left:4px;';
+                div.classList.add('x-font-size-11px-color-999999');
                 div.textContent = `└ • ${nama}`; // [XSS FIX] .textContent
                 elNama.appendChild(div);
             });
@@ -109,7 +109,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (elDate) {
             elDate.textContent = 'ID Invoice: ';
             const kodeEl = document.createElement('strong');
-            kodeEl.style.cssText = 'color:#CD0100;letter-spacing:1px;';
+            kodeEl.classList.add('x-color-cd0100-letter-spacing-1px');
             kodeEl.textContent = order.invoice_code; // [XSS FIX] .textContent
             elDate.appendChild(kodeEl);
         }
@@ -133,7 +133,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         let tiketHtml = "";
         (order.qr_data || []).forEach((tiket) => {
-            const urlQr = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=5&data=${encodeURIComponent(tiket.qr_code)}`;
             // [XSS NOTE] Nama pengunjung dan data lain dari DB di-escape secara manual
             // karena dipakai di dalam template literal innerHTML tiket card
             const safeNama    = escapeHtml(tiket.nama_pengunjung.trim().toUpperCase());
@@ -149,8 +148,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 <div class="h-hud-corner h-br"></div>
                 <div class="h-left-panel">
                     <div class="h-brand-row">
-                        <div class="h-logo-txt">TUMBUK<span style="color:#CD0100;">SISWA</span></div>
-                        <div class="h-event-tag">VOL. 4 / 2026</div>
+                        <div class="h-logo-txt">TUMBUK<span class="x-color-cd0100">SISWA</span></div>
+                        <div class="h-event-tag">VOL. ${APP_CONFIG.volume} / ${APP_CONFIG.eventYear}</div>
                     </div>
                     <div class="h-info-box">
                         <div class="h-mini-lbl">// COMPETITOR_NAME</div>
@@ -163,7 +162,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         </div>
                         <div class="h-info-box">
                             <div class="h-mini-lbl">// INVOICE_REF</div>
-                            <div class="h-main-val" style="font-family:'Inter', sans-serif; color:#888888; font-size:14px;">${safeInvoice}</div>
+                            <div class="h-main-val x-font-family-inter-sans-serif-color-8">${safeInvoice}</div>
                         </div>
                     </div>
                     <div class="h-footer-lbl">
@@ -173,7 +172,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 <div class="h-right-panel">
                     <div class="h-vertical-tag">GATE PASS</div>
                     <div class="h-qr-border">
-                        <img class="h-qr-img" src="${urlQr}" alt="Secure QR">
+                        <div class="h-qr-img" data-qr="${safeQrCode}" role="img" aria-label="Secure QR"></div>
                     </div>
                     <div class="h-qr-code-str">${safeQrCode}</div>
                 </div>
@@ -181,95 +180,20 @@ document.addEventListener('DOMContentLoaded', async () => {
             `;
         });
 
-        invoiceGridWrapper.parentNode.innerHTML = `
-            <style>
-                .success-title-zone { text-align: center; margin-bottom: 30px; animation: fadeIn 0.5s ease-out; }
-                .success-title-zone h2 { font-family: 'Bebas Neue', sans-serif; font-size: 32px; color: #00ff66; text-transform: uppercase; margin: 0; letter-spacing: 1px; }
-                .success-title-zone p  { font-size: 13px; color: #999999; margin: 6px 0 0 0; }
-                .action-download-area  { text-align: center; margin-bottom: 40px; }
-                .btn-save-ticket-pdf {
-                    background-color: #CD0100; color: #ffffff; border: none;
-                    font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 700;
-                    padding: 14px 32px; cursor: pointer; letter-spacing: 2px;
-                    box-shadow: 0 0 20px rgba(205, 1, 0, 0.5); border-radius: 6px;
-                    text-transform: uppercase; transition: all 0.2s;
-                }
-                .btn-save-ticket-pdf:hover { background-color: #ff002a; transform: translateY(-1px); }
-                .h-ticket-card {
-                    width: 100%; max-width: 700px; height: 310px; margin: 0 auto 30px auto;
-                    background-color: #0a0a0a; border: 2px solid #1c1c1c; position: relative;
-                    display: flex; overflow: hidden; box-shadow: 0px 10px 30px rgba(0,0,0,0.5);
-                    animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-                }
-                .h-ticket-card::before {
-                    content: ''; position: absolute; top: -15px; left: -15px;
-                    width: 30px; height: 30px; background-color: #060606;
-                    transform: rotate(45deg); border-right: 2px solid #1c1c1c; z-index: 2;
-                }
-                .h-hud-corner { position: absolute; width: 12px; height: 12px; border-color: #CD0100; border-style: solid; z-index: 5; }
-                .h-tl { top: 12px; left: 12px;   border-width: 3px 0 0 3px; }
-                .h-tr { top: 12px; right: 12px;  border-width: 3px 3px 0 0; }
-                .h-bl { bottom: 12px; left: 12px;  border-width: 0 0 3px 3px; }
-                .h-br { bottom: 12px; right: 12px; border-width: 0 3px 3px 0; }
-                .h-left-panel  { flex: 1; padding: 25px 30px; display: flex; flex-direction: column; justify-content: space-between; border-right: 2px dashed #1f1f1f; position: relative; }
-                .h-brand-row   { display: flex; justify-content: space-between; align-items: center; }
-                .h-logo-txt    { font-family: 'Bebas Neue', sans-serif; font-size: 26px; font-weight: 400; letter-spacing: 0.5px; color: #fff; }
-                .h-event-tag   { font-family: 'Inter', sans-serif; font-size: 11px; color: #ff002a; letter-spacing: 2px; font-weight: bold; }
-                .h-flex-row    { display: flex; gap: 15px; }
-                .h-info-box    { background: #111111; border: 1px solid #1f1f1f; padding: 10px 14px; flex: 1; position: relative; margin-top: 10px; }
-                .h-info-box::after { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: #CD0100; }
-                .h-mini-lbl    { font-family: 'Inter', sans-serif; font-size: 9px; color: #555555; text-transform: uppercase; letter-spacing: 2px; font-weight: bold; }
-                .h-main-val    { font-size: 14px; font-weight: 700; text-transform: uppercase; margin-top: 2px; color: #ffffff; }
-                .h-name-txt    { font-family: 'Bebas Neue', sans-serif; font-size: 24px; font-weight: 400; letter-spacing: 0.5px; }
-                .h-tier-txt    { font-family: 'Bebas Neue', sans-serif; font-size: 24px; font-weight: 400; color: #CD0100; text-shadow: 0 0 8px rgba(205, 1, 0, 0.4); }
-                .h-footer-lbl  { font-family: 'Inter', sans-serif; font-size: 8px; color: #333333; line-height: 1.3; border-top: 1px dashed #262626; padding-top: 8px; text-transform: uppercase; }
-                .h-right-panel { width: 190px; background-color: #0d0d0d; padding: 25px 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
-                .h-qr-border   { padding: 10px; border: 2px solid #CD0100; background-color: #050505; box-shadow: 0 0 15px rgba(205, 1, 0, 0.2); margin-bottom: 8px; }
-                .h-qr-img      { width: 125px; height: 125px; display: block; border: 3px solid #ffffff; background: #ffffff; }
-                .h-qr-code-str { font-family: 'Inter', sans-serif; font-size: 11px; font-weight: bold; letter-spacing: 2px; color: #ffffff; text-align: center; }
-                .h-vertical-tag { font-family: 'Inter', sans-serif; font-size: 8px; font-weight: 700; color: #222; letter-spacing: 4px; transform: rotate(90deg); position: absolute; right: -28px; top: 45%; text-transform: uppercase; }
-                @keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
-                @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-                @media print {
-                    body { background-color: #030303 !important; padding: 0 !important; }
-                    .navbar, .secure-tag, .success-title-zone, .action-download-area, .footer-mini { display: none !important; }
-                    .payment-container { padding-top: 0 !important; padding-bottom: 0 !important; }
-                    .h-ticket-card { margin: 40px auto !important; page-break-after: always !important; box-shadow: none !important; border: 2px solid #1c1c1c !important; }
-                    @page { size: landscape; margin: 0; }
-                }
-                    @media (max-width: 640px) {
-    .h-ticket-card {
-        flex-direction: column;
-        height: auto;
-        max-width: 100%;
-    }
-    .h-left-panel {
-        border-right: none;
-        border-bottom: 2px dashed #1f1f1f;
-        padding: 20px;
-    }
-    .h-flex-row {
-        flex-wrap: wrap;
-    }
-    .h-right-panel {
-        width: 100%;
-        padding: 20px 15px 25px;
-    }
-    .h-vertical-tag {
-        display: none;
-    }
-}
-            </style>
+        const main = invoiceGridWrapper.parentNode;
+        main.innerHTML = `
             <div class="success-title-zone">
-                <span style="display:inline-block;color:#00ff66;font-weight:700;font-size:12px;letter-spacing:1px;margin-bottom:10px;">LUNAS ✓</span>
+                <span class="x-display-inline-block-color-00ff66">LUNAS ✓</span>
                 <h2>✓ PEMBAYARAN VALID</h2>
                 <p>Tiket resmi kamu sudah aktif. Screenshot atau cetak kartu akses di bawah ini sebelum hari H.</p>
             </div>
             <div class="action-download-area">
-                <button class="btn-save-ticket-pdf" onclick="window.print()">// CETAK_ATAU_SAVE_PDF</button>
+                <button class="btn-save-ticket-pdf" data-print>// CETAK_ATAU_SAVE_PDF</button>
             </div>
             ${tiketHtml}
         `;
+        main.querySelector('[data-print]').addEventListener('click', () => window.print());
+        main.querySelectorAll('[data-qr]').forEach((el) => drawQr(el, el.dataset.qr, 125));
     }
 
     // -----------------------------------------------------------------------
@@ -299,7 +223,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // -----------------------------------------------------------------------
     const initialOrder = await loadOrderData();
     if (!initialOrder) {
-        document.body.innerHTML = '<p style="text-align:center;padding:60px;color:#999;">Invoice tidak ditemukan atau nomor WA tidak cocok. Silakan pesan ulang tiket.</p>';
+        document.body.innerHTML = '<p class="x-text-align-center-padding-60px">Invoice tidak ditemukan atau nomor WA tidak cocok. Silakan pesan ulang tiket.</p>';
         return;
     }
     renderInvoiceHeader(initialOrder);
@@ -325,10 +249,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         const btnUbah = document.getElementById('btn-ubah-pesanan');
         if (btnUbah) {
             btnUbah.textContent = '💬 Butuh Bantuan? Hubungi Admin';
-            btnUbah.style.cssText = 'background:#1a1a1a;border:1px solid #333;color:#999;padding:10px 20px;border-radius:8px;cursor:pointer;font-size:13px;';
+            btnUbah.classList.add('x-background-1a1a1a-border-1px-solid-3');
             btnUbah.onclick = (e) => {
                 e.preventDefault();
-                const NO_ADMIN_WA = "6283890435689";
+                const NO_ADMIN_WA = APP_CONFIG.waHelp;
                 const teks = `Halo Kak, saya butuh bantuan terkait order tiket Tumbuk Siswa.\n\nNo. Invoice: *${initialOrder.invoice_code}*\n\nMohon bantuannya. Terima kasih!`;
                 window.open(`https://wa.me/${NO_ADMIN_WA}?text=${encodeURIComponent(teks)}`, '_blank');
             };
@@ -383,7 +307,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const btnWa = document.getElementById('btn-wa-confirm');
     if (btnWa) {
         btnWa.addEventListener('click', () => {
-            const NO_ADMIN_WA = "62895330829033";
+            const NO_ADMIN_WA = APP_CONFIG.waConfirm;
 
             const daftarNama  = (initialOrder.qr_data || []).map(t => t.nama_pengunjung);
             const namaDisplay = daftarNama.length > 1
@@ -396,7 +320,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             const linkTiket = `${window.location.origin}${window.location.pathname}?token=${encodeURIComponent(token)}`;
 
             const teksPesan = [
-                `Halo Kak, saya mau konfirmasi pembayaran tiket *Tumbuk Siswa Vol. 4* 🥊`,
+                `Halo Kak, saya mau konfirmasi pembayaran tiket *Tumbuk Siswa Vol. ${APP_CONFIG.volume}* 🥊`,
                 ``,
                 `*📋 DETAIL TRANSAKSI:*`,
                 `• No. Invoice : *${initialOrder.invoice_code}*`,

@@ -1,18 +1,15 @@
 /* ==========================================================================
-   TUMBUK SISWA — NAVBAR FLOATING PILL
-   Ganti semua navbar CSS yang ada di masing-masing style.css dengan ini,
-   atau link file ini setelah style utama.
+   TUMBUK SISWA — NAVBAR FULL-WIDTH EVEN SPACING (DEAD-CENTER LOGO)
    ========================================================================== */
 
-/* Reset navbar lama */
 .navbar {
     position: fixed !important;
-    top: 20px !important;
-    left: 50% !important;
-    transform: translateX(-50%) !important;
-    width: auto !important;
-    max-width: calc(100% - 32px) !important;
-    background: transparent !important;
+    top: 0 !important;
+    left: 0 !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    background: linear-gradient(to bottom, rgba(3, 3, 3, 0.88) 0%, rgba(3, 3, 3, 0.42) 68%, transparent 100%) !important;
     border-bottom: none !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
@@ -23,156 +20,242 @@
 .nav-container {
     display: flex !important;
     align-items: center !important;
-    gap: 0 !important;
-    background: rgba(12, 12, 12, 0.75) !important;
-    backdrop-filter: blur(20px) !important;
-    -webkit-backdrop-filter: blur(20px) !important;
-    border: 1px solid rgba(255, 255, 255, 0.07) !important;
-    border-radius: 999px !important;
-    padding: 8px 8px 8px 20px !important;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.05) !important;
-    width: max-content !important;
-    min-width: 0 !important;
+    justify-content: space-between !important;
+    position: relative !important;
+    max-width: 1440px !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    padding: 22px clamp(20px, 4vw, 56px) !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
 }
 
-/* Logo */
+/* Logo terkunci tepat di titik tengah 50% layar, tanpa frame */
 .logo {
+    position: absolute !important;
+    left: 50% !important;
+    top: 50% !important;
+    transform: translate(-50%, -50%) !important;
     display: flex !important;
     align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
     text-decoration: none !important;
-    margin-right: 16px !important;
-    flex-shrink: 0 !important;
+    z-index: 2 !important;
 }
 
 .logo-img {
-    height: 32px !important;
+    height: 54px !important;
     width: auto !important;
-}
-
-/* Divider setelah logo */
-.nav-container::after {
-    content: '' !important;
     display: block !important;
-    width: 1px !important;
-    height: 20px !important;
-    background: rgba(255, 255, 255, 0.12) !important;
-    margin: 0 16px !important;
-    flex-shrink: 0 !important;
 }
 
-/* Nav links */
+.nav-container::after {
+    display: none !important;
+}
+
+/* 3 kolom kiri + kolom spacer tengah logo + 3 kolom kanan (rata penuh) */
 .nav-links {
-    display: flex !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr 1fr clamp(180px, 21vw, 310px) 1fr 1fr 1fr !important;
     align-items: center !important;
-    gap: 4px !important;
-    flex-direction: row !important;
-    position: static !important;
-    background: transparent !important;
-    padding: 0 !important;
-    border: none !important;
-    box-shadow: none !important;
-    width: auto !important;
+    gap: 0 !important;
+    width: 100% !important;
+    padding-left: 0 !important;
 }
 
 .nav-links a {
-    color: rgba(255, 255, 255, 0.6) !important;
+    color: rgba(255, 255, 255, 0.78) !important;
     text-decoration: none !important;
-    font-size: 13px !important;
-    font-weight: 500 !important;
-    letter-spacing: 0.3px !important;
-    padding: 8px 14px !important;
-    border-radius: 999px !important;
-    transition: color 0.2s ease, background 0.2s ease !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    letter-spacing: 1.8px !important;
+    text-transform: uppercase !important;
+    padding: 8px 0 !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    position: relative !important;
+    transition: color 0.25s ease !important;
     white-space: nowrap !important;
-    border-left: none !important;
-    display: block !important;
-    width: auto !important;
 }
 
-.nav-links a:hover {
-    color: #ffffff !important;
-    background: rgba(255, 255, 255, 0.08) !important;
-    padding-left: 14px !important;
+/* Distribusi simetris kiri */
+.nav-links a:nth-child(1) {
+    grid-column: 1 !important;
+    justify-self: start !important;
 }
 
+.nav-links a:nth-child(2) {
+    grid-column: 2 !important;
+    justify-self: center !important;
+}
+
+.nav-links a:nth-child(3) {
+    grid-column: 3 !important;
+    justify-self: end !important;
+    margin-right: 0 !important;
+}
+
+/* Distribusi simetris kanan (lompati kolom 4 tempat logo) */
+.nav-links a:nth-child(4) {
+    grid-column: 5 !important;
+    justify-self: start !important;
+    margin-left: 0 !important;
+}
+
+.nav-links a:nth-child(5) {
+    grid-column: 6 !important;
+    justify-self: center !important;
+}
+
+.nav-links a:nth-child(6) {
+    grid-column: 7 !important;
+    justify-self: end !important;
+}
+
+.nav-links a:hover,
 .nav-links a.active {
     color: #ffffff !important;
-    background: rgba(255, 255, 255, 0.1) !important;
-    border-left: none !important;
-    padding-left: 14px !important;
+    background: transparent !important;
 }
 
-/* CTA Button — Tickets */
+/* Garis indikator merah di bawah link aktif */
+.nav-links a.active::after {
+    content: '' !important;
+    position: absolute !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    height: 2px !important;
+    background: #CD0100 !important;
+    box-shadow: none !important;
+}
+
+/* Tombol Tickets solid merah, teks putih */
 .nav-links a[href="tiket.html"] {
     background: #CD0100 !important;
+    border: 1px solid #CD0100 !important;
+    border-radius: 3px !important;
     color: #ffffff !important;
-    font-weight: 600 !important;
+    font-weight: 700 !important;
     padding: 10px 20px !important;
-    margin-left: 8px !important;
-    letter-spacing: 0.5px !important;
+    margin-left: 0 !important;
+    letter-spacing: 1.6px !important;
+    text-transform: uppercase !important;
+    font-size: 11px !important;
+    transition: background 0.25s ease, border-color 0.25s ease, transform 0.2s ease !important;
 }
 
 .nav-links a[href="tiket.html"]:hover {
-    background: #e50200 !important;
+    background: #e00000 !important;
+    border-color: #e00000 !important;
     color: #ffffff !important;
+    transform: translateY(-1px) !important;
 }
 
-/* Hamburger — hidden desktop */
+.nav-links a[href="tiket.html"].active::after {
+    display: none !important;
+}
+
 .menu-toggle {
     display: none !important;
 }
 
-/* Body padding biar konten ga ketutup navbar */
-body {
-    padding-top: 0 !important;
-}
-
-/* Section pertama: kasih padding top biar ga ketutup */
+/* Offset halaman selain hero */
 body > *:not(.navbar):first-of-type,
-.hero,
 .about-header,
 .fighters-header,
 .gallery-header,
 .matches-header,
 section:first-of-type {
-    padding-top: calc(80px + 40px) !important;
+    padding-top: 96px !important;
+}
+
+/* ==========================================================================
+   LAPTOP KECIL (1025px – 1180px) — Perkecil gap tengah agar tidak sempit
+   ========================================================================== */
+@media (min-width: 1025px) and (max-width: 1180px) {
+    .nav-links {
+        grid-template-columns: 1fr 1fr 1fr 150px 1fr 1fr 1fr !important;
+    }
+}
+
+/* ==========================================================================
+   TABLET (769px – 1024px) — Jarak & ukuran font diperkecil biar aman
+   ========================================================================== */
+@media (min-width: 769px) and (max-width: 1024px) {
+    .nav-container {
+        padding: 18px 24px !important;
+    }
+
+    .logo-img {
+        height: 44px !important;
+    }
+
+    .nav-links {
+        grid-template-columns: 1fr 1fr 1fr clamp(96px, 12vw, 140px) 1fr 1fr 1fr !important;
+    }
+
+    .nav-links a {
+        font-size: 11px !important;
+        letter-spacing: 1.1px !important;
+        padding: 6px 0 !important;
+    }
+
+    .nav-links a[href="tiket.html"] {
+        padding: 8px 12px !important;
+        font-size: 11px !important;
+        letter-spacing: 1px !important;
+    }
 }
 
 /* ==========================================================================
    MOBILE — Hamburger Mode
    ========================================================================== */
 @media (max-width: 768px) {
-
     .navbar {
-        top: 12px !important;
-        max-width: calc(100% - 24px) !important;
+        background: rgba(3, 3, 3, 0.92) !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+        backdrop-filter: blur(10px) !important;
+        -webkit-backdrop-filter: blur(10px) !important;
     }
 
     .nav-container {
-        padding: 8px 8px 8px 16px !important;
-        width: calc(100vw - 24px) !important;
-        max-width: calc(100vw - 24px) !important;
         justify-content: space-between !important;
-        border-radius: 999px !important;
+        padding: 12px 20px !important;
     }
 
-    /* Sembunyiin nav-links default di mobile */
+    .logo {
+        position: static !important;
+        left: auto !important;
+        top: auto !important;
+        transform: none !important;
+    }
+
+    .logo-img {
+        height: 44px !important;
+    }
+
     .nav-links {
         display: none !important;
         position: fixed !important;
-        top: 72px !important;
-        left: 12px !important;
-        right: 12px !important;
+        top: 68px !important;
+        left: 16px !important;
+        right: 16px !important;
         width: auto !important;
+        padding: 16px !important;
         flex-direction: column !important;
-        background: rgba(10, 10, 10, 0.97) !important;
-        backdrop-filter: blur(20px) !important;
-        -webkit-backdrop-filter: blur(20px) !important;
-        border: 1px solid rgba(255, 255, 255, 0.07) !important;
-        border-radius: 24px !important;
-        padding: 12px !important;
-        gap: 4px !important;
-        box-shadow: 0 16px 48px rgba(0,0,0,0.6) !important;
+        align-items: stretch !important;
+        background: rgba(10, 10, 10, 0.98) !important;
+        border: 1px solid rgba(205, 1, 0, 0.25) !important;
+        gap: 6px !important;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85) !important;
         z-index: 99 !important;
     }
 
@@ -180,56 +263,50 @@ section:first-of-type {
         display: flex !important;
     }
 
-    .nav-links a {
-        font-size: 15px !important;
-        padding: 14px 16px !important;
-        border-radius: 14px !important;
+    .nav-links a,
+    .nav-links a:nth-child(1),
+    .nav-links a:nth-child(2),
+    .nav-links a:nth-child(3),
+    .nav-links a:nth-child(4),
+    .nav-links a:nth-child(5),
+    .nav-links a:nth-child(6) {
+        grid-column: auto !important;
+        justify-self: stretch !important;
+        font-size: 13px !important;
+        padding: 12px 14px !important;
         width: 100% !important;
-        color: rgba(255,255,255,0.7) !important;
+        margin: 0 !important;
     }
 
-    .nav-links a:hover,
-    .nav-links a.active {
-        background: rgba(255,255,255,0.07) !important;
-        color: #ffffff !important;
-        padding-left: 16px !important;
-    }
-
-    /* Tickets CTA di mobile */
-    .nav-links a[href="tiket.html"] {
-        background: #CD0100 !important;
-        color: #ffffff !important;
-        margin-left: 0 !important;
-        margin-top: 8px !important;
-        text-align: center !important;
-        padding: 14px 16px !important;
-    }
-
-    /* Sembunyiin divider di mobile */
-    .nav-container::after {
+    .nav-links a.active::after {
         display: none !important;
     }
 
-    /* Tampilkan hamburger */
+    .nav-links a.active {
+        border-left: 2px solid #CD0100 !important;
+        background: rgba(205, 1, 0, 0.08) !important;
+    }
+
+    .nav-links a[href="tiket.html"] {
+        margin-left: 0 !important;
+        margin-top: 8px !important;
+        text-align: center !important;
+        padding: 14px !important;
+        background: #CD0100 !important;
+        color: #ffffff !important;
+    }
+
     .menu-toggle {
         display: flex !important;
         flex-direction: column !important;
         justify-content: center !important;
         align-items: center !important;
         gap: 5px !important;
-        background: rgba(255,255,255,0.08) !important;
-        border: none !important;
-        border-radius: 999px !important;
-        width: 40px !important;
-        height: 40px !important;
+        background: rgba(255, 255, 255, 0.06) !important;
+        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+        width: 42px !important;
+        height: 42px !important;
         cursor: pointer !important;
-        flex-shrink: 0 !important;
-        padding: 0 !important;
-        transition: background 0.2s !important;
-    }
-
-    .menu-toggle:hover {
-        background: rgba(255,255,255,0.12) !important;
     }
 
     .menu-toggle span {
@@ -237,22 +314,14 @@ section:first-of-type {
         width: 18px !important;
         height: 1.5px !important;
         background: #ffffff !important;
-        border-radius: 2px !important;
-        transition: transform 0.3s ease, opacity 0.3s ease !important;
-        transform-origin: center !important;
+        transition: transform 0.3s ease !important;
     }
 
-    /* Animasi X */
     .menu-toggle.active span:nth-child(1) {
-        transform: translateY(6.5px) rotate(45deg) !important;
+        transform: translateY(3.25px) rotate(45deg) !important;
     }
 
     .menu-toggle.active span:nth-child(2) {
-        transform: translateY(-6.5px) rotate(-45deg) !important;
-    }
-
-    /* Logo lebih kecil */
-    .logo-img {
-        height: 28px !important;
+        transform: translateY(-3.25px) rotate(-45deg) !important;
     }
 }

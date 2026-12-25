@@ -6,13 +6,14 @@
     <title>Pesan Tiket - Tumbuk Siswa</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/base/style.css">
     <link rel="stylesheet" href="css/components/navbar.css">
     <link rel="stylesheet" href="css/pages/tiket-style.css">
     <link rel="stylesheet" href="css/base/mobile.css">
     <link rel="icon" type="image/svg+xml" href="icon-light.svg" media="(prefers-color-scheme: light)">
     <link rel="icon" type="image/svg+xml" href="icon-dark.svg" media="(prefers-color-scheme: dark)">
+    <link rel="stylesheet" href="css/components/utilities.css">
 </head>
 <body>
 
@@ -36,123 +37,324 @@
         </div>
     </nav>
 
-    <main class="booking-container max-width">
-        <div class="booking-form-section reveal">
-            <h1 class="page-title">SEE U AT VOL. 5</h1>
-            <p class="page-subtitle">soon 2027</p>
+    <!-- HERO HEADER -->
+    <header class="tiket-hero">
+        <div class="tiket-hero-bg" aria-hidden="true"></div>
+        <div class="tiket-hero-grid-lines" aria-hidden="true"></div>
+        <div class="tiket-hero-glow" aria-hidden="true"></div>
+        <div class="tiket-hero-fade" aria-hidden="true"></div>
 
-            <form class="main-form">
-                <div class="form-group">
-                    <label for="event">Pilih Pertandingan</label>
-                    <select id="event" name="event" required>
-                        <option value="vol4">Tumbuk Siswa Vol. 4 - Jumat, 4 September 2026</option>
-                        <option value="vol5" disabled>Tumbuk Siswa Vol. 5 - (Segera Hadir)</option>
-                    </select>
+        <div class="tiket-wrap">
+            <div class="tiket-hero-grid">
+                <!-- Kiri: Headline Besar + Deskripsi -->
+                <div class="tiket-hero-main">
+                    <h1 class="tiket-headline">TICKETS</h1>
+                    <p class="tiket-lead">
+                        Penjualan resmi sudah dibuka &mdash; pilih kategori, bayar instan via <strong>QRIS</strong>, dan amankan slotmu di arena.
+                    </p>
                 </div>
 
-                <div class="form-group">
-                    <h2 class="form-section-title">Pilih Kategori Kelas</h2>
-                    <div class="ticket-options-grid">
-                        
-                        <label for="tribun" class="ticket-card-option">
-                            <input type="radio" name="tier" id="tribun" value="35000" checked>
-                            <div class="ticket-card-content">
-                                <div class="ticket-info-top">
-                                    <h3>Kelas Reguler</h3>
-                                    <span class="price">Rp 35.000</span>
-                                </div>
-                                <p>Regular standing area. For 1 person.</p>
-                                <div style="margin-top: 12px; display: flex; justify-content: flex-end;">
-                                    <span class="ticket-status">MEMUAT...</span>
-                                </div>
-                            </div>
-                        </label>
+                <!-- Kanan: Info Event Minimalis (tanpa card / tanpa efek kertas) -->
+                <aside class="tiket-hero-side">
+                    <span class="tiket-brand-eyebrow">TUMBUK SISWA</span>
 
-                        <label for="ringside" class="ticket-card-option">
-                            <input type="radio" name="tier" id="ringside" value="75000">
-                            <div class="ticket-card-content">
-                                <div class="ticket-info-top">
-                                    <h3>Kelas Unggulan</h3>
-                                    <span class="price">Rp 75.000</span>
-                                </div>
-                                <p>Regular standing area. For 1 person.</p>
-                                <div style="margin-top: 12px; display: flex; justify-content: flex-end;">
-                                    <span class="ticket-status">MEMUAT...</span>
-                                </div>
-                            </div>
-                        </label>
+                    <div class="tiket-event-meta">
+                        <div class="tiket-event-date">
+                            <span class="tiket-date-day" id="heroEventDay">30</span>
+                            <span class="tiket-date-month" id="heroEventMonth">JAN 2027</span>
+                        </div>
 
-                        <label for="vvip" class="ticket-card-option VIP">
-                            <input type="radio" name="tier" id="vvip" value="150000">
-                            <div class="ticket-card-content">
-                                <div class="ticket-info-top">
-                                    <h3>Kelas Akselerasi VVIP</h3>
-                                    <span class="price">Rp 150.000</span>
+                        <div class="tiket-event-stats">
+                            <span class="tiket-meta-eyebrow">FIGHT CARD</span>
+                            <div class="tiket-event-stats-row">
+                                <div class="tiket-event-stat">
+                                    <span class="tiket-stat-num" id="heroFighterCount">50</span>
+                                    <span class="tiket-stat-lbl">FIGHTERS</span>
                                 </div>
-                                <p>Regular standing area. For 1 person.</p>
-                                <div style="margin-top: 12px; display: flex; justify-content: flex-end;">
-                                    <span class="ticket-status">MEMUAT...</span>
+                                <div class="tiket-event-stat">
+                                    <span class="tiket-stat-num" id="heroMatchCount">25</span>
+                                    <span class="tiket-stat-lbl">MATCHES</span>
                                 </div>
                             </div>
-                        </label>
+                        </div>
                     </div>
-                </div>
 
-               <div class="form-group">
-    <label for="jumlah">Jumlah Tiket</label>
-    <div class="counter-wrapper">
-        <button type="button" class="counter-btn" id="btn-minus">−</button>
-        <span id="jumlah-display">1</span>
-        <input type="hidden" id="jumlah" value="1">
-        <button type="button" class="counter-btn" id="btn-plus">+</button>
-    </div>
-    <small class="input-note">*Maksimal pembelian 5 tiket per transaksi</small>
-</div>
-                <div class="form-group">
-                    <div class="total-display">
-                        <span>Total Tagihan:</span>
-                        <h2 id="total">Rp 35.000</h2>
+                    <div class="tiket-event-loc">
+                        <svg class="tiket-loc-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                            <circle cx="12" cy="10" r="3"></circle>
+                        </svg>
+                        <span id="heroEventVenue">Moza Barbar Pamulang, Tangerang Selatan</span>
                     </div>
-                </div>
 
-                <div class="form-section-divider">
-                    <h2>Data Identitas Penonton</h2>
-                </div>
+                    <p class="tiket-event-note">Pembayaran QRIS &middot; Maks. 5 tiket per transaksi</p>
+                </aside>
+            </div>
+        </div>
+    </header>
 
-                <div class="form-group">
-                    <label for="nama">Nama Lengkap</label>
-                    <input type="text" id="nama" placeholder="Masukkan nama sesuai kartu pelajar/KTP" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="kontak">Nomor WhatsApp Active</label>
-                    <input type="tel" id="kontak" placeholder="Contoh: 081234567890" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="school">Asal Sekolah / Sasana (Opsional)</label>
-                    <input type="text" id="school" placeholder="Misal: Thunder Boarding School">
-                </div>
-
-                <button type="submit" class="submit-btn">Kirim Pesanan</button>
-            </form>
+    <!-- MAIN BOOKING SECTION -->
+    <main class="tiket-board">
+        <div class="tiket-watermark" aria-hidden="true">
+            <span>TICKETS</span>
         </div>
 
-       <div class="booking-sidebar">
-    <div class="sidebar-sticky-card reveal reveal-delay-1">
-                <div class="sidebar-graphic">
-                    <img src="assets/images/hero-fighter.jpg" alt="Arena Preview">
-                    <div class="sidebar-gradient"></div>
+        <div class="tiket-wrap">
+            <!-- Top Box-Office Ledger Bar -->
+            <div class="booking-ledger-bar">
+            </div>
+
+            <!-- Coming Soon Banner (aktif selama .main-form di-hide) -->
+            <section class="tiket-coming-soon reveal">
+                <div class="tiket-cs-inner">
+                    <span class="tiket-eyebrow">// BOX OFFICE STATUS</span>
+                    <h2 class="tiket-cs-title">PENJUALAN BELUM DIBUKA</h2>
+                    <p class="tiket-cs-desc">
+                        Sistem pemesanan tiket untuk Tumbuk Siswa Vol. 5 sedang disiapkan. Sambil menunggu, cek line-up petarung dan dokumentasi laga sebelumnya.
+                    </p>
+                    <div class="tiket-cs-actions">
+                        <a href="matches.html" class="tiket-cs-btn">LIHAT MATCHES</a>
+                        <a href="gallery.html" class="tiket-cs-btn is-ghost">BUKA GALLERY</a>
+                    </div>
                 </div>
-                <div class="sidebar-info-box">
-                    <h3>⚠️ Regulasi Arena</h3>
-                    <ul>
-                        <li>Dilarang membawa senjata tajam atau miras.</li>
-                        <li>Wajib menjaga ketertiban antar pendukung sekolah.</li>
-                        <li>Dilarang melakukan provokasi fisik di luar area ring.</li>
-                    </ul>
-                    <p class="notice">Melanggar aturan ini akan langsung diserahkan ke pihak berwajib.</p>
+            </section>
+
+            <!-- Booking Grid -->
+            <div class="booking-container">
+                <div class="booking-form-section reveal">
+                    <form class="main-form">
+
+                        <!-- STEP 01: EVENT & KATEGORI -->
+                        <section class="booking-step">
+                            <div class="booking-step-head">
+                                <div class="booking-step-title-wrap">
+                                    <span class="step-num" aria-hidden="true">01</span>
+                                    <h2 class="form-section-title">Pilih Event &amp; Kategori</h2>
+                                </div>
+                                <span class="step-hint">Wajib pilih 1</span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="event">Pertandingan</label>
+                                <select id="event" name="event" required>
+                                    <option value="vol5">Tumbuk Siswa Vol. 5 - Sabtu, 30 Januari 2027</option>
+                                    <option value="vol6" disabled>Tumbuk Siswa Vol. 6 - (doain moga tahun ini, aamiin)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <span class="field-label">Kategori Tiket</span>
+                                <div class="ticket-options-grid">
+                                    <label for="tribun" class="ticket-card-option">
+                                        <input type="radio" name="tier" id="tribun" value="35000" checked>
+                                        <div class="ticket-card-content">
+                                            <div class="ticket-stub" aria-hidden="true">
+                                                <span class="stub-code">T-01</span>
+                                                <span class="stub-check"></span>
+                                            </div>
+                                            <div class="ticket-main">
+                                                <div class="ticket-info-top">
+                                                    <h3>Kelas Reguler</h3>
+                                                </div>
+                                                <p>Regular standing area. For 1 person.</p>
+                                            </div>
+                                            <div class="ticket-price-col">
+                                                <span class="price">Rp 35.000</span>
+                                                <div class="ticket-status-row">
+                                                    <span class="ticket-status">MEMUAT...</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </label>
+
+                                    <label for="ringside" class="ticket-card-option">
+                                        <input type="radio" name="tier" id="ringside" value="75000">
+                                        <div class="ticket-card-content">
+                                            <div class="ticket-stub" aria-hidden="true">
+                                                <span class="stub-code">T-02</span>
+                                                <span class="stub-check"></span>
+                                            </div>
+                                            <div class="ticket-main">
+                                                <div class="ticket-info-top">
+                                                    <h3>Kelas Unggulan</h3>
+                                                </div>
+                                                <p>Regular standing area. For 1 person.</p>
+                                            </div>
+                                            <div class="ticket-price-col">
+                                                <span class="price">Rp 75.000</span>
+                                                <div class="ticket-status-row">
+                                                    <span class="ticket-status">MEMUAT...</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </label>
+
+                                    <label for="vvip" class="ticket-card-option VIP">
+                                        <input type="radio" name="tier" id="vvip" value="150000">
+                                        <div class="ticket-card-content">
+                                            <div class="ticket-stub" aria-hidden="true">
+                                                <span class="stub-code">VVIP</span>
+                                                <span class="stub-check"></span>
+                                            </div>
+                                            <div class="ticket-main">
+                                                <div class="ticket-info-top">
+                                                    <h3>Kelas Akselerasi VVIP</h3>
+                                                </div>
+                                                <p>Regular standing area. For 1 person.</p>
+                                            </div>
+                                            <div class="ticket-price-col">
+                                                <span class="price">Rp 150.000</span>
+                                                <div class="ticket-status-row">
+                                                    <span class="ticket-status">MEMUAT...</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- STEP 02: JUMLAH & VOUCHER -->
+                        <section class="booking-step">
+                            <div class="booking-step-head">
+                                <div class="booking-step-title-wrap">
+                                    <span class="step-num" aria-hidden="true">02</span>
+                                    <h2 class="form-section-title">Jumlah &amp; Voucher</h2>
+                                </div>
+                                <span class="step-hint">Maks. 5 tiket</span>
+                            </div>
+
+                            <div class="step-split-row">
+                                <div class="form-group">
+                                    <label for="jumlah">Jumlah Tiket</label>
+                                    <div class="counter-wrapper">
+                                        <button type="button" class="counter-btn" id="btn-minus" aria-label="Kurangi jumlah tiket">&minus;</button>
+                                        <span id="jumlah-display">1</span>
+                                        <input type="hidden" id="jumlah" value="1">
+                                        <button type="button" class="counter-btn" id="btn-plus" aria-label="Tambah jumlah tiket">+</button>
+                                    </div>
+                                    <small class="input-note">*Maksimal 5 tiket per transaksi</small>
+                                </div>
+
+                                <div class="voucher-box">
+                                    <label for="voucher" class="voucher-label">Kode Voucher (Opsional)</label>
+                                    <div class="voucher-input-row">
+                                        <input
+                                            type="text"
+                                            id="voucher"
+                                            placeholder="CONTOH: TUMSIS10"
+                                            maxlength="32"
+                                            autocomplete="off"
+                                        >
+                                        <button type="button" id="btn-apply-voucher" class="btn-voucher-apply">Pakai</button>
+                                        <button type="button" id="btn-remove-voucher" class="btn-voucher-remove is-hidden">Hapus</button>
+                                    </div>
+                                    <div id="voucher-feedback" class="voucher-feedback is-hidden"></div>
+                                    <div id="voucher-summary" class="voucher-summary is-hidden">
+                                        <div class="voucher-summary-row">
+                                            <span>Subtotal</span>
+                                            <span id="voucher-subtotal">Rp 0</span>
+                                        </div>
+                                        <div class="voucher-summary-row discount">
+                                            <span>Diskon (<span id="voucher-applied-code"></span>)</span>
+                                            <span id="voucher-discount">-Rp 0</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- STEP 03: DATA IDENTITAS -->
+                        <section class="booking-step">
+                            <div class="booking-step-head">
+                                <div class="booking-step-title-wrap">
+                                    <span class="step-num" aria-hidden="true">03</span>
+                                    <h2 class="form-section-title">Data Identitas Penonton</h2>
+                                </div>
+                                <span class="step-hint">Sesuai Kartu Identitas</span>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="nama">Nama Lengkap</label>
+                                    <input type="text" id="nama" placeholder="Masukkan nama sesuai kartu identitas" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="kontak">Nomor WhatsApp Active</label>
+                                    <input type="tel" id="kontak" placeholder="Contoh: 081234567890" required>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="school">Asal Sekolah / Sasana <span class="label-optional">(Opsional)</span></label>
+                                <input type="text" id="school" placeholder="Misal: Thunder Boarding School">
+                            </div>
+                        </section>
+
+                        <!-- CHECKOUT BAR -->
+                        <div class="checkout-bar">
+                            <div class="total-display">
+                                <span>Total Tagihan</span>
+                                <h2 id="total">Rp 35.000</h2>
+                            </div>
+                            <button type="submit" class="submit-btn">
+                                <span>Kirim Pesanan</span>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                    <polyline points="12 5 19 12 12 19"></polyline>
+                                </svg>
+                            </button>
+                        </div>
+
+                    </form>
                 </div>
+
+                <!-- RIGHT SIDEBAR: ARENA PASS & REGULASI -->
+                <aside class="booking-sidebar">
+                    <div class="sidebar-sticky-card reveal reveal-delay-1">
+                        <div class="sidebar-graphic">
+                            <img src="assets/images/hero-fighter.jpg" alt="Arena Preview">
+                            <div class="sidebar-gradient"></div>
+                            <div class="sidebar-graphic-stamp">
+                                <span class="stamp-kicker">TUMBUK SISWA</span>
+                                <span class="stamp-title">ARENA PASS</span>
+                            </div>
+                        </div>
+
+                        <div class="pass-meta-grid">
+                            <div class="pass-meta-cell">
+                                <span class="pass-meta-lbl">Pembayaran</span>
+                                <span class="pass-meta-val">QRIS</span>
+                            </div>
+                            <div class="pass-meta-cell">
+                                <span class="pass-meta-lbl">Maks. Order</span>
+                                <span class="pass-meta-val">5 Tiket</span>
+                            </div>
+                        </div>
+
+                        <div class="pass-perforation" aria-hidden="true"></div>
+
+                        <div class="sidebar-info-box">
+                            <h3 class="sidebar-rules-title">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                                </svg>
+                                <span>Regulasi Arena</span>
+                            </h3>
+                            <ul>
+                                <li>Dilarang membawa senjata tajam atau miras.</li>
+                                <li>Wajib menjaga ketertiban antar pendukung sekolah.</li>
+                                <li>Dilarang melakukan provokasi fisik di luar area ring.</li>
+                            </ul>
+                            <p class="notice">Melanggar aturan ini akan langsung diserahkan ke pihak berwajib.</p>
+                        </div>
+
+                       
+                    </div>
+                </aside>
             </div>
         </div>
     </main>
@@ -170,13 +372,13 @@
             <div class="modal-instructions">
                 <p>1. Scan kode QRIS di atas pake DANA, OVO, GoPay, ShopeePay, atau M-Banking lu.</p>
                 <p>2. Pastikan nominal pembayaran sama persis dengan tagihan.</p>
-                <p>3. **WAJIB:** Klik tombol hijau di bawah ini buat kirim konfirmasi chat & bukti transfer langsung ke WhatsApp Admin!</p>
+                <p>3. <strong>WAJIB:</strong> Klik tombol hijau di bawah ini buat kirim konfirmasi chat & bukti transfer langsung ke WhatsApp Admin!</p>
             </div>
             <a id="btn-wa-dinamis" href="#" class="wa-confirm-btn">Sudah Bayar, Kirim Bukti Transfer →</a>
         </div>
     </div>
 
-    <!-- [FIX ATURAN] Modal syarat & ketentuan, wajib dicentang sebelum lanjut bayar -->
+    <!-- Modal syarat & ketentuan, wajib dicentang sebelum lanjut bayar -->
     <div id="rules-modal" class="payment-modal">
         <div class="payment-modal-content rules-modal-content">
             <span class="payment-close" id="rules-close">&times;</span>
@@ -227,63 +429,55 @@
     </div>
 
     <footer class="footer-modern">
-    <div class="footer-max-w">
-        
-        <!-- Main Footer Content -->
-        <div class="footer-main-grid">
-            <!-- Brand Column -->
-            <div class="footer-brand-side">
-                <a href="index.html" class="footer-logo">TUMBUK SISWA</a>
-                <p class="footer-brand-desc">
-                    Platform manajemen olahraga tarung pelajar berprestasi, aman, legal, dan menjunjung tinggi kehormatan olahraga.
-                </p>
-                <!-- Tombol Download / Aksi (Opsional, Meniru Mac Download Button di Referensi) -->
-            
+        <div class="footer-max-w">
+            <div class="footer-main-grid">
+                <div class="footer-brand-side">
+                    <a href="index.html" class="footer-logo">TUMBUK SISWA</a>
+                    <p class="footer-brand-desc">
+                        Platform manajemen olahraga tarung pelajar berprestasi, aman, legal, dan menjunjung tinggi kehormatan olahraga.
+                    </p>
+                </div>
+
+                <div class="footer-links-side">
+                    <div class="footer-col-nav">
+                        <h4>Company</h4>
+                        <ul>
+                            <li><a href="about.html">Tentang Kami</a></li>
+                            <li><a href="#">Aturan Medis</a></li>
+                            <li><a href="#">Kontak</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-col-nav">
+                        <h4>Matches</h4>
+                        <ul>
+                            <li><a href="matches.html">Jadwal Vol.5</a></li>
+                            <li><a href="#">Arsip Match</a></li>
+                            <li><a href="tiket.html">Beli Tiket</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-col-nav">
+                        <h4>Socials</h4>
+                        <ul>
+                            <li><a href="#">Instagram</a></li>
+                            <li><a href="#">YouTube</a></li>
+                            <li><a href="#">TikTok</a></li>
+                        </ul>
+                    </div>
+                </div>
             </div>
 
-            <!-- Links Columns -->
-            <div class="footer-links-side">
-                <div class="footer-col-nav">
-                    <h3>Company</h3>
-                    <ul>
-                        <li><a href="about.html">Tentang Kami</a></li>
-                        <li><a href="#">Aturan Medis</a></li>
-                        <li><a href="#">Kontak</a></li>
-                    </ul>
-                </div>
-                <div class="footer-col-nav">
-                    <h3>Matches</h3>
-                    <ul>
-                        <li><a href="matches.html">Jadwal Vol.4</a></li>
-                        <li><a href="#">Arsip Match</a></li>
-                        <li><a href="tiket.html">Beli Tiket</a></li>
-                    </ul>
-                </div>
-                <div class="footer-col-nav">
-                    <h3>Socials</h3>
-                    <ul>
-                        <li><a href="#">Instagram</a></li>
-                        <li><a href="#">YouTube</a></li>
-                        <li><a href="#">TikTok</a></li>
-                    </ul>
-                </div>
+            <div class="footer-meta-row">
+                <p class="copyright">© 2026 Tumbuk Siswa. All rights reserved.</p>
+                <p class="credits">Built with ❤️ by GNZX Studio</p>
             </div>
         </div>
 
-        <!-- Middle Info / Copyright Section -->
-        <div class="footer-meta-row">
-            <p class="copyright">© 2026 Tumbuk Siswa. All rights reserved.</p>
-            <p class="credits">Built with ❤️ by GNZX Studio</p>
+        <div class="footer-giant-bg-text">
+            <span>Tumbuksiswa</span>
         </div>
+    </footer>
 
-    </div>
-
-    <!-- Giant Background Text (Efek Teks Besar di Belakang) -->
-    <div class="footer-giant-bg-text">
-        <span>Tumbuksiswa</span>
-    </div>
-</footer>
-
+    <script src="js/core/config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/core/supabase-client.js"></script>
     <script src="js/core/global.js"></script>

@@ -1,191 +1,968 @@
 /* ==========================================================================
    MATCHES PAGE STYLING
    Mengandalkan css/base/style.css dan css/components/navbar.css.
+   Selaras dengan gaya editorial hitam-merah halaman About & Index.
    ========================================================================== */
 
-:root {
-    /* [FIX] Sebelumnya undefined (sisa font Anton yang udah di-drop).
-       Sekarang dipetakan ke font-display utama (Bebas Neue) biar konsisten. */
-    --font-fighter: var(--font-display);
-    --font-vs: var(--font-display);
+/* 01. CONTAINER & UTILITY */
+.matches-wrap {
+    position: relative;
+    z-index: 2;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 clamp(20px, 4vw, 56px);
 }
 
-/* HEADER */
-.matches-header { padding-top: 80px; padding-bottom: 48px; }
+.matches-eyebrow {
+    display: block;
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2.6px;
+    color: var(--red);
+    text-transform: uppercase;
+}
 
-/* MATCHES GRID SYSTEM */
-.matches-container { padding-bottom: 128px; padding-top: 64px; display: flex; flex-direction: column; gap: 32px; }
-.match-section { display: flex; flex-direction: column; gap: 24px; }
-.fight-cards-list { display: flex; flex-direction: column; gap: 32px; }
+/* 02. HERO HEADER */
+.matches-hero {
+    position: relative;
+    background: var(--bg);
+    padding: clamp(108px, 10.5vw, 142px) 0 clamp(44px, 5vw, 68px);
+    overflow: hidden;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
 
-/* ==========================================================================
-   FIGHT CARD POSTER — full-bleed editorial style (DAZN/BOXXER ref)
-   ========================================================================== */
+.matches-hero-glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+        radial-gradient(ellipse 52% 64% at 86% 24%, rgba(205, 1, 0, 0.22) 0%, transparent 72%),
+        radial-gradient(ellipse 46% 52% at 14% 92%, rgba(205, 1, 0, 0.12) 0%, transparent 72%);
+}
+
+.matches-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.9fr);
+    gap: clamp(28px, 4vw, 64px);
+    align-items: end;
+}
+
+.matches-title-row {
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(14px, 2vw, 24px);
+}
+
+.matches-badge {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    margin-top: 8px;
+    background: var(--red);
+    color: #ffffff;
+    font-family: var(--font-display);
+    font-size: 31px;
+    line-height: 1;
+    letter-spacing: 0.5px;
+    transform: rotate(10deg);
+    box-shadow: 0 10px 26px rgba(205, 1, 0, 0.44);
+    user-select: none;
+}
+
+.matches-headline {
+    font-family: var(--font-display);
+    font-size: clamp(50px, 6.8vw, 94px);
+    font-weight: 400;
+    line-height: 0.88;
+    letter-spacing: 0.8px;
+    color: #ffffff;
+    text-transform: uppercase;
+    margin: 0;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fade-up 0.65s 0.08s ease forwards;
+}
+
+.matches-headline-accent {
+    display: inline-block;
+    padding: 0.02em 0.06em 0 0;
+    background: linear-gradient(180deg, #ff3832 10%, #CD0100 94%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 10px 26px rgba(205, 1, 0, 0.28));
+}
+
+.matches-lead {
+    margin: clamp(16px, 2vw, 24px) 0 0;
+    padding-left: calc(54px + clamp(14px, 2vw, 24px));
+    max-width: 540px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.72);
+    opacity: 0;
+    transform: translateY(16px);
+    animation: fade-up 0.65s 0.2s ease forwards;
+}
+
+/* Side Column: Countdown + 3 Mini Stats */
+.matches-hero-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 28px;
+    opacity: 0;
+    transform: translateY(16px);
+    animation: fade-up 0.65s 0.28s ease forwards;
+}
+
+.matches-countdown-note {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transform: rotate(-4deg);
+    pointer-events: none;
+    user-select: none;
+}
+
+.matches-cd-num {
+    font-family: 'Caveat', cursive;
+    font-size: clamp(48px, 4.8vw, 68px);
+    font-weight: 700;
+    line-height: 0.78;
+    color: #e61616;
+    transform: rotate(-4deg);
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.9), 0 0 22px rgba(205, 1, 0, 0.42);
+}
+
+.matches-cd-text {
+    font-family: 'Caveat', cursive;
+    font-size: clamp(20px, 1.9vw, 25px);
+    font-weight: 600;
+    line-height: 0.92;
+    color: rgba(255, 255, 255, 0.92);
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.92);
+}
+
+.matches-meta-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(12, 12, 12, 0.75);
+}
+
+.matches-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 16px;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.matches-meta-val {
+    font-family: var(--font-display);
+    font-size: clamp(26px, 2.4vw, 34px);
+    line-height: 0.95;
+    letter-spacing: 0.8px;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+}
+
+.matches-meta-lbl {
+    font-family: var(--font-body);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    color: rgba(255, 255, 255, 0.52);
+    text-transform: uppercase;
+}
+
+/* 03. FIGHT CARDS BOARD & WATERMARK */
+.matches-board {
+    position: relative;
+    background: #050505;
+    padding: clamp(44px, 5vw, 68px) 0 clamp(80px, 9vw, 120px);
+    overflow: hidden;
+}
+
+.matches-watermark {
+    position: absolute;
+    top: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 0;
+    pointer-events: none;
+    user-select: none;
+    white-space: nowrap;
+}
+
+.matches-watermark span {
+    font-family: var(--font-display);
+    font-size: clamp(130px, 23vw, 340px);
+    line-height: 0.82;
+    letter-spacing: 14px;
+    color: rgba(255, 255, 255, 0.025);
+    text-transform: uppercase;
+}
+
+/* 04. TOOLBAR & FILTER TABS */
+.matches-toolbar {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px 28px;
+    padding-bottom: 18px;
+    margin-bottom: clamp(28px, 3.5vw, 40px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.matches-toolbar-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.matches-count-label {
+    font-family: var(--font-display);
+    font-size: clamp(20px, 2vw, 26px);
+    letter-spacing: 1px;
+    line-height: 1;
+    color: #ffffff;
+    text-transform: uppercase;
+}
+
+.matches-filter-tabs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.matches-filter-btn {
+    position: relative;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 2px;
+    padding: 8px 16px;
+    color: rgba(255, 255, 255, 0.68);
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.matches-filter-btn:hover {
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.34);
+}
+
+.matches-filter-btn.is-active {
+    background: var(--red);
+    border-color: var(--red);
+    color: #ffffff;
+    box-shadow: 0 6px 20px rgba(205, 1, 0, 0.38);
+}
+
+/* 05. FIGHT CARD LIST & POSTER */
+.match-section {
+    position: relative;
+    z-index: 2;
+}
+
+.fight-cards-list {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(22px, 2.8vw, 32px);
+}
+
+@keyframes fight-card-in {
+    from {
+        opacity: 0;
+        transform: translateY(22px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 .fight-card-poster {
     position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: clamp(320px, 31vw, 410px);
+    background: #0b0b0b;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 0;
+    overflow: hidden;
+    isolation: isolate;
+    opacity: 0;
+    animation: fight-card-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: var(--card-delay, 0ms);
+    transition: border-color 0.3s ease, box-shadow 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fight-card-poster.is-main {
+    border-color: rgba(205, 1, 0, 0.42);
+    box-shadow: 0 18px 46px rgba(205, 1, 0, 0.14);
+}
+
+@media (hover: hover) {
+    .fight-card-poster:hover {
+        border-color: rgba(205, 1, 0, 0.55);
+        box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(205, 1, 0, 0.25);
+        transform: translateY(-3px);
+    }
+
+    .fight-card-poster:hover .poster-img-wrap img {
+        transform: scale(1.045);
+        filter: grayscale(28%) contrast(1.16) brightness(0.84) !important;
+    }
+}
+
+/* Split Photos Layer (Desktop Full-Bleed, Mobile Stacked Top) */
+.poster-media-grid {
+    position: absolute;
+    inset: 0;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    align-items: stretch;
-    border-radius: 12px;
-    overflow: hidden;
-    min-height: 420px;
-    isolation: isolate;
+    z-index: 0;
 }
 
 .poster-side {
     position: relative;
+    overflow: hidden;
+    background: #101010;
 }
 
 .poster-img-wrap {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
+    position: relative;
+    width: 100%;
+    height: 100%;
 }
 
 .poster-img-wrap img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: top center;
-    filter: grayscale(100%) contrast(135%) brightness(0.7);
-    transition: filter 0.4s ease, transform 0.6s ease;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center 18% !important;
+    filter: grayscale(88%) contrast(1.24) brightness(0.68) !important;
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
 }
 
-.fight-card-poster:hover .poster-img-wrap img {
-    transform: scale(1.04);
-}
-
+/* Corner Tint Overlays (Red Corner vs Cool Slate-Blue Corner) */
 .poster-fade {
     position: absolute;
     inset: 0;
     z-index: 1;
+    pointer-events: none;
 }
 
-/* Foto sebagai background, warna jadi overlay di atasnya — lebih saturated di pinggir luar */
 .red-side .poster-fade {
     background:
-        linear-gradient(95deg, rgba(6,46,52,0.85) 0%, rgba(6,46,52,0.6) 40%, rgba(6,46,52,0.15) 80%, transparent 100%);
+        radial-gradient(ellipse 70% 80% at 14% 50%, rgba(205, 1, 0, 0.52) 0%, transparent 72%),
+        linear-gradient(90deg, rgba(165, 8, 8, 0.62) 0%, rgba(5, 5, 5, 0.42) 68%, rgba(5, 5, 5, 0.88) 100%);
 }
 
 .blue-side .poster-fade {
     background:
-        linear-gradient(265deg, rgba(64,6,30,0.85) 0%, rgba(64,6,30,0.6) 40%, rgba(64,6,30,0.15) 80%, transparent 100%);
+        radial-gradient(ellipse 70% 80% at 86% 50%, rgba(28, 82, 152, 0.52) 0%, transparent 72%),
+        linear-gradient(270deg, rgba(18, 52, 98, 0.62) 0%, rgba(5, 5, 5, 0.42) 68%, rgba(5, 5, 5, 0.88) 100%);
 }
 
-/* MUDAR DI TENGAH: blend kedua sisi jadi satu gradasi mulus, ngilangin kesan "dua kotak nempel" */
-.fight-card-poster::after {
-    content: "";
+/* Garis tipis merah di kiri & biru di kanan agar jelas corner fighter */
+.red-side::after,
+.blue-side::after {
+    content: '';
     position: absolute;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-    background: linear-gradient(
-        90deg,
-        transparent 0%,
-        transparent 32%,
-        var(--bg-pitch) 50%,
-        transparent 68%,
-        transparent 100%
-    );
-    opacity: 0.55;
-    mix-blend-mode: multiply;
-}
-
-/* Vignette atas-bawah biar teks tengah kebaca di semua kondisi foto */
-.fight-card-poster::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-    background: linear-gradient(180deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.05) 18%, rgba(0,0,0,0.05) 82%, rgba(0,0,0,0.65) 100%);
-}
-
-.poster-center {
-    position: absolute;
-    inset: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
     z-index: 3;
+    pointer-events: none;
+}
+
+.red-side::after {
+    left: 0;
+    background: linear-gradient(180deg, transparent 0%, #CD0100 30%, #ff352f 50%, #CD0100 70%, transparent 100%);
+}
+
+.blue-side::after {
+    right: 0;
+    background: linear-gradient(180deg, transparent 0%, #1d4f91 30%, #3b82f6 50%, #1d4f91 70%, transparent 100%);
+}
+
+/* Center Dark Blend agar tipografi putih & merah selalu kontras tajam */
+.poster-media-grid::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse 56% 78% at 50% 52%, rgba(5, 5, 5, 0.82) 0%, rgba(5, 5, 5, 0.44) 55%, transparent 100%),
+        linear-gradient(180deg, rgba(5, 5, 5, 0.72) 0%, transparent 24%, transparent 74%, rgba(5, 5, 5, 0.84) 100%);
+}
+
+/* Label Sudut Fighter di Bawah Foto */
+.corner-tag {
+    position: absolute;
+    bottom: 16px;
+    z-index: 4;
+    padding: 4px 10px;
+    font-family: var(--font-body);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.9);
+    background: rgba(5, 5, 5, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    pointer-events: none;
+}
+
+.red-side .corner-tag {
+    left: 18px;
+    border-left: 2px solid var(--red);
+}
+
+.blue-side .corner-tag {
+    right: 18px;
+    border-right: 2px solid #3b82f6;
+}
+
+/* Topbar Strip inside Poster */
+.poster-topbar {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 22px;
+    background: linear-gradient(180deg, rgba(5, 5, 5, 0.78) 0%, transparent 100%);
+}
+
+.poster-bout-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.poster-bout-num {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    background: var(--red);
+    color: #ffffff;
+    font-family: var(--font-display);
+    font-size: 14px;
+    line-height: 1;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+}
+
+.poster-title-label {
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: rgba(255, 255, 255, 0.85);
+    text-transform: uppercase;
+}
+
+.poster-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(5, 5, 5, 0.68);
+    color: #ffffff;
+    font-family: var(--font-body);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.poster-status.is-main {
+    border-color: var(--red);
+    background: rgba(205, 1, 0, 0.24);
+    color: #ff625c;
+}
+
+.poster-status.is-live {
+    border-color: #ff2b2b;
+    background: rgba(205, 1, 0, 0.9);
+    color: #ffffff;
+}
+
+.poster-status.is-live::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #ffffff;
+    animation: live-pulse 1.2s ease-in-out infinite;
+}
+
+.poster-status.is-done {
+    border-color: rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.56);
+}
+
+@keyframes live-pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.35; transform: scale(0.8); }
+}
+
+/* Center Matchup Copy */
+.poster-center {
+    position: relative;
+    z-index: 4;
+    margin: auto 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 18px;
-    padding: 24px;
+    gap: 14px;
+    padding: 20px clamp(20px, 4vw, 56px) 46px;
     text-align: center;
 }
 
-.poster-status {
-    font-family: var(--font-sans);
+.poster-weight {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-body);
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 4px;
-    color: var(--accent);
+    letter-spacing: 2.6px;
+    color: rgba(255, 255, 255, 0.88);
     text-transform: uppercase;
 }
 
-.poster-names {
-    display: flex;
+.poster-weight::before,
+.poster-weight::after {
+    content: '';
+    width: 22px;
+    height: 1px;
+    background: var(--red);
+}
+
+.poster-matchup {
+    width: 100%;
+    max-width: 980px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
-    gap: 20px;
-    flex-wrap: wrap;
-    justify-content: center;
+    gap: clamp(14px, 3vw, 40px);
 }
 
-.poster-names h3 {
-    font-family: var(--font-fighter);
-    font-size: clamp(32px, 4.6vw, 58px);
+.fighter-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.fighter-block.is-red {
+    align-items: flex-end;
+    text-align: right;
+}
+
+.fighter-block.is-blue {
+    align-items: flex-start;
+    text-align: left;
+}
+
+.fighter-name {
+    font-family: var(--font-display);
+    font-size: clamp(32px, 4.4vw, 60px);
     font-weight: 400;
+    line-height: 0.92;
+    letter-spacing: 0.8px;
+    color: #ffffff;
     text-transform: uppercase;
-    line-height: 0.95;
-    letter-spacing: 0.5px;
-    text-shadow: 0 4px 28px rgba(0,0,0,0.7);
+    text-shadow: 0 6px 26px rgba(0, 0, 0, 0.92);
+    word-break: break-word;
+}
+
+.fighter-gym {
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.8px;
+    color: rgba(255, 255, 255, 0.68);
+    text-transform: uppercase;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
+}
+
+.fighter-block.is-red .fighter-gym {
+    color: #ff8a86;
+}
+
+.fighter-block.is-blue .fighter-gym {
+    color: #93c5fd;
 }
 
 .vs-mark {
-    font-family: var(--font-vs);
-    font-size: clamp(18px, 2vw, 24px);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 54px;
+    height: 54px;
+    padding: 0 12px;
+    background: var(--red);
+    color: #ffffff;
+    font-family: var(--font-display);
+    font-size: clamp(22px, 2.2vw, 28px);
+    line-height: 1;
+    letter-spacing: 1.5px;
+    transform: rotate(-8deg);
+    box-shadow: 0 10px 28px rgba(205, 1, 0, 0.48);
+    user-select: none;
+}
+
+/* Loading Skeleton & Empty / Error State */
+.fight-card-skeleton {
+    height: clamp(280px, 28vw, 360px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: linear-gradient(
+        100deg,
+        #0c0c0c 25%,
+        #161616 50%,
+        #0c0c0c 75%
+    );
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.5s linear infinite;
+}
+
+@keyframes skeleton-shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+}
+
+.matches-state-box {
+    padding: clamp(48px, 6vw, 76px) 24px;
+    text-align: center;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: #0a0a0a;
+}
+
+.matches-state-title {
+    font-family: var(--font-display);
+    font-size: clamp(30px, 4vw, 44px);
     font-weight: 400;
-    letter-spacing: 2px;
-    color: var(--text-gray);
-    flex-shrink: 0;
-    align-self: center;
-    transform: translateY(2px);
-}
-
-.poster-weight {
-    font-family: var(--font-sans);
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--text-main);
+    line-height: 0.96;
+    letter-spacing: 1px;
+    color: #ffffff;
     text-transform: uppercase;
-    letter-spacing: 2px;
+    margin: 0 0 8px;
 }
 
-.poster-gyms {
-    font-family: var(--font-sans);
+.matches-state-desc {
+    font-family: var(--font-body);
+    font-size: 13px;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.62);
+    max-width: 440px;
+    margin: 0 auto;
+}
+
+.matches-state-box.is-error .matches-state-title {
+    color: #ff453e;
+}
+
+/* 06. BOTTOM TICKET CTA BAND */
+.matches-cta-band {
+    position: relative;
+    background: #050505;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    padding: clamp(68px, 8vw, 108px) 0;
+    overflow: hidden;
+}
+
+.matches-cta-glow {
+    position: absolute;
+    left: 50%;
+    bottom: -40px;
+    transform: translateX(-50%);
+    width: min(920px, 95vw);
+    height: 180px;
+    background: radial-gradient(ellipse 65% 85% at 50% 100%, rgba(205, 1, 0, 0.28) 0%, transparent 74%);
+    pointer-events: none;
+}
+
+.matches-cta-inner {
     display: flex;
     align-items: center;
-    gap: 14px;
-    font-size: 11px;
-    text-transform: uppercase;
+    justify-content: space-between;
+    gap: 28px 48px;
+    flex-wrap: wrap;
+}
+
+.matches-cta-copy {
+    max-width: 560px;
+}
+
+.matches-cta-title {
+    font-family: var(--font-display);
+    font-size: clamp(40px, 5.5vw, 72px);
+    font-weight: 400;
+    line-height: 0.9;
     letter-spacing: 1px;
-    color: rgba(255,255,255,0.45);
+    color: #ffffff;
+    text-transform: uppercase;
+    margin: 8px 0 10px;
 }
 
-.poster-gyms .gym-red::after {
-    content: "•";
-    margin-left: 14px;
-    color: rgba(255,255,255,0.25);
+.matches-cta-desc {
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.68);
+    margin: 0;
 }
 
-@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
-
-/* RESPONSIVE */
-@media (max-width: 1024px) {
-    .fight-card-poster { grid-template-columns: 1fr; min-height: 520px; }
-    .poster-side { min-height: 260px; }
-    .poster-names { flex-direction: column; gap: 8px; }
-    .vs-mark { order: 2; }
-    .poster-gyms { flex-direction: column; gap: 4px; }
+.matches-cta-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 36px;
+    background: var(--red);
+    color: #ffffff;
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 2px;
+    box-shadow: 0 10px 28px rgba(205, 1, 0, 0.42);
+    transition: background-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
 }
 
+.matches-cta-btn:hover {
+    background: #ff2121;
+    transform: translateY(-2px);
+    box-shadow: 0 14px 34px rgba(205, 1, 0, 0.58);
+}
+
+/* 07. FOOTER TUNE-UPS */
+.footer-modern .footer-col-nav h4 {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-main);
+    margin-bottom: 16px;
+}
+
+.footer-modern .copyright,
+.footer-modern .credits {
+    color: rgba(255, 255, 255, 0.74);
+}
+
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS
+   ========================================================================== */
+
+@media (max-width: 960px) {
+    .matches-hero-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+
+    .matches-lead {
+        padding-left: 0;
+    }
+
+    .matches-hero-side {
+        align-items: flex-start;
+        gap: 20px;
+    }
+
+    .matches-countdown-note {
+        transform: rotate(-3deg);
+    }
+}
+
+@media (max-width: 768px) {
+    .matches-hero {
+        padding: 96px 0 40px;
+    }
+
+    .matches-badge {
+        width: 44px;
+        height: 44px;
+        margin-top: 4px;
+        font-size: 25px;
+    }
+
+    .matches-headline {
+        font-size: clamp(42px, 12vw, 60px);
+    }
+
+    .matches-meta-strip {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .matches-meta-item {
+        padding: 12px 10px;
+    }
+
+    .matches-meta-val {
+        font-size: 22px;
+    }
+
+    .matches-meta-lbl {
+        font-size: 9px;
+        letter-spacing: 1px;
+    }
+
+    .matches-watermark {
+        top: 16px;
+    }
+
+    .matches-watermark span {
+        font-size: clamp(86px, 24vw, 148px);
+        letter-spacing: 6px;
+    }
+
+    .matches-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .matches-filter-tabs {
+        width: 100%;
+    }
+
+    .matches-filter-btn {
+        min-height: 44px;
+        padding: 0 14px;
+    }
+
+    /* Mobile Poster Layout: Topbar -> Side-by-Side Photos -> Matchup Text (Wajah Bersih) */
+    .fight-card-poster {
+        min-height: auto;
+    }
+
+    .poster-topbar {
+        order: 1;
+        padding: 12px 14px;
+        background: #0e0e0e;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .poster-media-grid {
+        order: 2;
+        position: relative;
+        inset: auto;
+        width: 100%;
+        aspect-ratio: 16 / 9.5;
+    }
+
+    .poster-media-grid::after {
+        background:
+            linear-gradient(90deg, transparent 48%, rgba(5, 5, 5, 0.9) 50%, transparent 52%),
+            linear-gradient(180deg, transparent 60%, rgba(12, 12, 12, 0.85) 100%);
+    }
+
+    .red-side .poster-fade {
+        background: linear-gradient(90deg, rgba(205, 1, 0, 0.34) 0%, transparent 70%);
+    }
+
+    .blue-side .poster-fade {
+        background: linear-gradient(270deg, rgba(28, 82, 152, 0.34) 0%, transparent 70%);
+    }
+
+    .corner-tag {
+        bottom: 8px;
+        font-size: 8px;
+        letter-spacing: 1.4px;
+        padding: 3px 7px;
+    }
+
+    .red-side .corner-tag {
+        left: 8px;
+    }
+
+    .blue-side .corner-tag {
+        right: 8px;
+    }
+
+    .poster-center {
+        order: 3;
+        padding: 20px 16px 24px;
+        gap: 14px;
+        background: #0c0c0c;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .poster-matchup {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .fighter-block.is-red,
+    .fighter-block.is-blue {
+        align-items: center;
+        text-align: center;
+    }
+
+    .fighter-name {
+        font-size: clamp(28px, 8.5vw, 38px);
+    }
+
+    .vs-mark {
+        justify-self: center;
+        min-width: 44px;
+        height: 40px;
+        font-size: 20px;
+        margin: 2px 0;
+    }
+
+    .matches-cta-inner {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .matches-cta-btn {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .matches-headline,
+    .matches-lead,
+    .matches-hero-side,
+    .fight-card-poster,
+    .fight-card-skeleton,
+    .poster-status.is-live::before {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}

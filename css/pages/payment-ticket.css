@@ -1,0 +1,78 @@
+                .success-title-zone { text-align: center; margin-bottom: 30px; animation: ticketFadeIn 0.5s ease-out; }
+                .success-title-zone h2 { font-family: 'Bebas Neue', sans-serif; font-size: 32px; color: #00ff66; text-transform: uppercase; margin: 0; letter-spacing: 1px; }
+                .success-title-zone p  { font-size: 13px; color: #999999; margin: 6px 0 0 0; }
+                .action-download-area  { text-align: center; margin-bottom: 40px; }
+                .btn-save-ticket-pdf {
+                    background-color: #CD0100; color: #ffffff; border: none;
+                    font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 700;
+                    padding: 14px 32px; cursor: pointer; letter-spacing: 2px;
+                    box-shadow: 0 0 20px rgba(205, 1, 0, 0.5); border-radius: 6px;
+                    text-transform: uppercase; transition: all 0.2s;
+                }
+                .btn-save-ticket-pdf:hover { background-color: #ff002a; transform: translateY(-1px); }
+                .h-ticket-card {
+                    width: 100%; max-width: 700px; height: 310px; margin: 0 auto 30px auto;
+                    background-color: #0a0a0a; border: 2px solid #1c1c1c; position: relative;
+                    display: flex; overflow: hidden; box-shadow: 0px 10px 30px rgba(0,0,0,0.5);
+                    animation: ticketSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+                }
+                .h-ticket-card::before {
+                    content: ''; position: absolute; top: -15px; left: -15px;
+                    width: 30px; height: 30px; background-color: #060606;
+                    transform: rotate(45deg); border-right: 2px solid #1c1c1c; z-index: 2;
+                }
+                .h-hud-corner { position: absolute; width: 12px; height: 12px; border-color: #CD0100; border-style: solid; z-index: 5; }
+                .h-tl { top: 12px; left: 12px;   border-width: 3px 0 0 3px; }
+                .h-tr { top: 12px; right: 12px;  border-width: 3px 3px 0 0; }
+                .h-bl { bottom: 12px; left: 12px;  border-width: 0 0 3px 3px; }
+                .h-br { bottom: 12px; right: 12px; border-width: 0 3px 3px 0; }
+                .h-left-panel  { flex: 1; padding: 25px 30px; display: flex; flex-direction: column; justify-content: space-between; border-right: 2px dashed #1f1f1f; position: relative; }
+                .h-brand-row   { display: flex; justify-content: space-between; align-items: center; }
+                .h-logo-txt    { font-family: 'Bebas Neue', sans-serif; font-size: 26px; font-weight: 400; letter-spacing: 0.5px; color: #fff; }
+                .h-event-tag   { font-family: 'Inter', sans-serif; font-size: 11px; color: #ff002a; letter-spacing: 2px; font-weight: bold; }
+                .h-flex-row    { display: flex; gap: 15px; }
+                .h-info-box    { background: #111111; border: 1px solid #1f1f1f; padding: 10px 14px; flex: 1; position: relative; margin-top: 10px; }
+                .h-info-box::after { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: #CD0100; }
+                .h-mini-lbl    { font-family: 'Inter', sans-serif; font-size: 9px; color: #555555; text-transform: uppercase; letter-spacing: 2px; font-weight: bold; }
+                .h-main-val    { font-size: 14px; font-weight: 700; text-transform: uppercase; margin-top: 2px; color: #ffffff; }
+                .h-name-txt    { font-family: 'Bebas Neue', sans-serif; font-size: 24px; font-weight: 400; letter-spacing: 0.5px; }
+                .h-tier-txt    { font-family: 'Bebas Neue', sans-serif; font-size: 24px; font-weight: 400; color: #CD0100; text-shadow: 0 0 8px rgba(205, 1, 0, 0.4); }
+                .h-footer-lbl  { font-family: 'Inter', sans-serif; font-size: 8px; color: #333333; line-height: 1.3; border-top: 1px dashed #262626; padding-top: 8px; text-transform: uppercase; }
+                .h-right-panel { width: 190px; background-color: #0d0d0d; padding: 25px 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+                .h-qr-border   { padding: 10px; border: 2px solid #CD0100; background-color: #050505; box-shadow: 0 0 15px rgba(205, 1, 0, 0.2); margin-bottom: 8px; }
+                .h-qr-img      { width: 125px; height: 125px; display: block; border: 3px solid #ffffff; background: #ffffff; }
+                .h-qr-code-str { font-family: 'Inter', sans-serif; font-size: 11px; font-weight: bold; letter-spacing: 2px; color: #ffffff; text-align: center; }
+                .h-vertical-tag { font-family: 'Inter', sans-serif; font-size: 8px; font-weight: 700; color: #222; letter-spacing: 4px; transform: rotate(90deg); position: absolute; right: -28px; top: 45%; text-transform: uppercase; }
+                @keyframes ticketFadeIn  { from { opacity: 0; } to { opacity: 1; } }
+                @keyframes ticketSlideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+                @media print {
+                    body { background-color: #030303 !important; padding: 0 !important; }
+                    .navbar, .secure-tag, .success-title-zone, .action-download-area, .footer-mini { display: none !important; }
+                    .payment-container { padding-top: 0 !important; padding-bottom: 0 !important; }
+                    .h-ticket-card { margin: 40px auto !important; page-break-after: always !important; box-shadow: none !important; border: 2px solid #1c1c1c !important; }
+                    @page { size: landscape; margin: 0; }
+                }
+                    @media (max-width: 640px) {
+    .h-ticket-card {
+        flex-direction: column;
+        height: auto;
+        max-width: 100%;
+    }
+    .h-left-panel {
+        border-right: none;
+        border-bottom: 2px dashed #1f1f1f;
+        padding: 20px;
+    }
+    .h-flex-row {
+        flex-wrap: wrap;
+    }
+    .h-right-panel {
+        width: 100%;
+        padding: 20px 15px 25px;
+    }
+    .h-vertical-tag {
+        display: none;
+    }
+}
+
+.h-qr-img img, .h-qr-img canvas { width: 100%; height: 100%; }

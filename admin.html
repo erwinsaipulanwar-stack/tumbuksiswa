@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>Dashboard Admin - Tumbuk Siswa Vol. 5</title>
+    <title>Dashboard Admin - Tumbuk Siswa</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="css/pages/admin-style.css">
     <link rel="icon" type="image/svg+xml" href="icon-light.svg" media="(prefers-color-scheme: light)">
     <link rel="icon" type="image/svg+xml" href="icon-dark.svg" media="(prefers-color-scheme: dark)">
+    <link rel="stylesheet" href="css/components/utilities.css">
 </head>
 <body class="cyber-dark">
 
@@ -56,7 +57,7 @@
         </div>
     </div>
 
-    <div class="admin-layout" style="display:none;">
+    <div class="admin-layout is-hidden">
         <!-- SIDEBAR -->
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-brand">
@@ -76,13 +77,13 @@
                     <i class="fa-solid fa-gavel"></i> <span>CRUD Match</span>
                 </a>
                 <a href="#" class="menu-item" data-section="tickets" data-owner-only="true">
-                    <i class="fa-solid fa-ticket"></i> <span>Data Pesanan & Tiket</span>
+                    <i class="fa-solid fa-ticket"></i> <span>Data Pesanan &amp; Tiket</span>
                 </a>
                 <a href="#" class="menu-item" data-section="pricing" data-owner-only="true">
                     <i class="fa-solid fa-tags"></i> <span>Ticket Pricing</span>
                 </a>
                 <a href="#" class="menu-item" data-section="verify">
-                    <i class="fa-solid fa-qrcode"></i> <span>Verify & Print</span>
+                    <i class="fa-solid fa-qrcode"></i> <span>Verify &amp; Print</span>
                 </a>
                 <a href="#" class="menu-item" data-section="ots">
                     <i class="fa-solid fa-cash-register"></i> <span>Tiket OTS</span>
@@ -105,7 +106,7 @@
                     <div class="notification-wrapper" id="topbarNotifWrapper">
                         <button class="topbar-btn" id="notifDropdownBtn">
                             <i class="fa-solid fa-bell"></i>
-                            <span class="notif-badge" id="notifBadgeCount" style="display:none;"></span>
+                            <span class="notif-badge is-hidden" id="notifBadgeCount"></span>
                         </button>
                         <div class="dropdown-panel" id="notifDropdown">
                             <div class="dropdown-header">
@@ -113,7 +114,7 @@
                                 <a href="#" class="btn-text-action" id="notifGoToTickets">LIHAT SEMUA</a>
                             </div>
                             <div class="dropdown-body" id="notifContainer">
-                                <p style="font-size:12px; color:#555; padding:12px;">Memuat notifikasi...</p>
+                                <p class="x-font-size-12px-color-555">Memuat notifikasi...</p>
                             </div>
                         </div>
                     </div>
@@ -262,13 +263,13 @@
                                 <i class="fa-solid fa-magnifying-glass"></i>
                                 <input type="text" id="searchOrder" placeholder="Cari Invoice atau Nama...">
                             </div>
-                            <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                                <select id="filterOrderVol" class="modern-select" style="min-width:130px;">
+                            <div class="filter-group">
+                                <select id="filterOrderVol" class="modern-select filter-vol">
                                     <option value="vol5" selected>Vol. 5 (Aktif)</option>
                                     <option value="ALL">Semua Vol.</option>
                                     <option value="vol4">Arsip Vol. 4</option>
                                 </select>
-                                <select id="filterOrderStatus" class="modern-select" style="min-width:160px;">
+                                <select id="filterOrderStatus" class="modern-select filter-status">
                                     <option value="ALL">Semua Status</option>
                                     <option value="WAITING">Menunggu (WAITING)</option>
                                     <option value="PAID">Lunas (PAID)</option>
@@ -298,6 +299,40 @@
                         <div class="pricing-cards-grid" id="pricingTierContainer"></div>
                     </section>
 
+
+                    <!-- SECTION: VOUCHER DISKON -->
+<section id="section-vouchers" class="content-section">
+    <div class="table-actions">
+        <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="searchVoucher" placeholder="Cari kode voucher...">
+        </div>
+        <button class="btn btn-primary" id="addVoucherBtn">
+            <i class="fa-solid fa-plus"></i> Buat Voucher
+        </button>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table" id="voucherTable">
+            <thead>
+                <tr>
+                    <th>Kode</th>
+                    <th>Potongan</th>
+                    <th>Syarat</th>
+                    <th>Kuota</th>
+                    <th>Berlaku Sampai</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</section>
+
+                    <a href="#" class="menu-item" data-section="vouchers" data-owner-only="true">
+    <i class="fa-solid fa-percent"></i> <span>Voucher Diskon</span>
+</a>
+
                     <!-- SECTION: VERIFY & PRINT -->
                     <section id="section-verify" class="content-section">
                         <div class="scanner-container">
@@ -308,12 +343,11 @@
                             </header>
 
                             <!-- Input Manual -->
-                            <div class="card-panel input-fallback-panel" style="margin-bottom: 24px; padding: 16px;">
-                                <div class="verification-box" style="display: flex; gap: 10px; flex-direction: row; margin-bottom: 0;">
+                            <div class="card-panel input-fallback-panel scanner-manual-panel">
+                                <div class="verification-box scanner-manual-row">
                                     <input type="text" id="ticketScannerInput" class="modern-input scan-input-manual"
-                                        placeholder="Ketik Manual ID QR Unik Penonton"
-                                        style="flex: 1; margin: 0; font-size: 0.85rem; text-align: left; padding: 11px 14px; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: rgba(0,0,0,0.2); color:#fff; outline:none;">
-                                    <button class="btn btn-primary" id="btnVerifyTicket" style="padding: 11px 20px; white-space: nowrap;">
+                                        placeholder="Ketik Manual ID QR Unik Penonton">
+                                    <button class="btn btn-primary scanner-manual-btn" id="btnVerifyTicket">
                                         <i class="fa-solid fa-keyboard"></i> Proses
                                     </button>
                                 </div>
@@ -333,7 +367,7 @@
                                 <label for="qr-input-file" class="btn-upload-file">
                                     📁 // UPLOAD IMAGE / SCREENSHOT FROM GALLERY
                                 </label>
-                                <input type="file" id="qr-input-file" accept="image/*" style="display: none;">
+                                <input class="is-hidden" type="file" id="qr-input-file" accept="image/*">
                             </div>
 
                             <!-- Hasil Scan -->
@@ -347,14 +381,13 @@
                     </section>
 
                     <!-- SECTION: TIKET OTS (AKSES OWNER & GATE TICKETING) -->
-                    <!-- SECTION: TIKET OTS (AKSES OWNER & GATE TICKETING) -->
                     <section id="section-ots" class="content-section">
-                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px; align-items: start; max-width: 1020px;">
+                        <div class="ots-grid">
                             <!-- KOLOM KIRI: FORM KASIR OTS -->
-                            <div class="card-panel" style="padding: 24px;">
-                                <h2 class="hud-title" style="margin-bottom: 20px;">JUAL TIKET <span>OTS</span></h2>
+                            <div class="card-panel ots-panel">
+                                <h2 class="hud-title ots-title">JUAL TIKET <span>OTS</span></h2>
 
-                                <div id="otsStatusAlert" style="display:none; padding:12px; border-radius:8px; margin-bottom:16px; background:rgba(205,1,0,0.15); border:1px solid #CD0100; color:#ff6b6b; font-size:13px;"></div>
+                                <div id="otsStatusAlert" class="ots-alert is-hidden"></div>
 
                                 <form id="otsForm" class="modern-form">
                                     <div class="form-group">
@@ -371,104 +404,103 @@
 
                                     <div class="form-group">
                                         <label>Metode Bayar</label>
-                                        <div style="display:flex; gap:16px; margin-top:8px;">
-                                            <label style="display:flex; align-items:center; gap:6px; font-weight:normal; cursor:pointer;">
+                                        <div class="ots-radio-row">
+                                            <label class="ots-radio-label">
                                                 <input type="radio" name="otsMetode" value="CASH" checked> Cash
                                             </label>
-                                            <label style="display:flex; align-items:center; gap:6px; font-weight:normal; cursor:pointer;">
+                                            <label class="ots-radio-label">
                                                 <input type="radio" name="otsMetode" value="QRIS"> QRIS
                                             </label>
                                         </div>
                                     </div>
 
-                                    <div style="padding:12px; border-radius:8px; background:rgba(255,255,255,0.03); border:1px solid var(--border-color); margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
-                                        <span style="font-size:12px; color:#888;">TOTAL TAGIHAN OTS</span>
-                                        <strong id="otsTotalText" style="font-size:18px; color:#fff;">Rp 0</strong>
+                                    <div class="ots-total-box">
+                                        <span class="ots-total-lbl">TOTAL TAGIHAN OTS</span>
+                                        <strong id="otsTotalText" class="ots-total-val">Rp 0</strong>
                                     </div>
 
-                                    <div id="otsQrisBox" style="display:none; margin-top:12px; margin-bottom:14px; text-align:center;">
-                                        <p style="font-size:13px; color:var(--text-gray); margin-bottom:10px;">
-                                            Scan QRIS: <strong id="otsQrisNominal" style="color:#fff;"></strong>
+                                    <div id="otsQrisBox" class="ots-qris-box is-hidden">
+                                        <p class="ots-qris-caption">
+                                            Scan QRIS: <strong id="otsQrisNominal"></strong>
                                         </p>
-                                        <div style="background:#fff; border-radius:12px; padding:14px; display:inline-flex; align-items:center; justify-content:center; min-height:208px; min-width:208px;">
-                                            <div id="otsQrisCanvas" style="display:none;"></div>
-                                            <img id="otsQrisImage" src="" alt="QRIS" style="width:180px; height:180px; display:none;">
-                                            <p id="otsQrisLoader" style="font-size:12px; color:#333; max-width:180px; margin:0;">Memuat QRIS...</p>
+                                        <div class="ots-qris-frame">
+                                            <div class="is-hidden" id="otsQrisCanvas"></div>
+                                            <img id="otsQrisImage" src="" alt="QRIS" class="ots-qris-img is-hidden">
+                                            <p id="otsQrisLoader" class="ots-qris-loader">Memuat QRIS...</p>
                                         </div>
                                     </div>
 
-                                    <button type="submit" class="btn btn-primary" id="btnSubmitOts" style="width:100%; margin-top:8px;">
-                                        <i class="fa-solid fa-check"></i> Catat & Simpan Tiket OTS
+                                    <button type="submit" class="btn btn-primary btn-full ots-submit-btn" id="btnSubmitOts">
+                                        <i class="fa-solid fa-check"></i> Catat &amp; Simpan Tiket OTS
                                     </button>
                                 </form>
 
-                                <div id="otsResultBox" style="display:none; margin-top:20px; padding:16px; border:1px solid var(--border-color); border-radius:var(--radius-md); background:rgba(0,255,0,0.05);">
-                                    <p style="margin:0 0 8px;">✅ Tersimpan! Invoice: <code id="otsResultInvoice" style="color:#ff003c;"></code></p>
-                                    <button type="button" class="btn btn-primary" id="btnPrintOts" style="width:100%;">
+                                <div id="otsResultBox" class="ots-result-box is-hidden">
+                                    <p class="ots-result-txt">✅ Tersimpan! Invoice: <code id="otsResultInvoice"></code></p>
+                                    <button type="button" class="btn btn-primary btn-full" id="btnPrintOts">
                                         <i class="fa-solid fa-print"></i> Print Tiket OTS
                                     </button>
                                 </div>
                             </div>
 
                             <!-- KOLOM KANAN: STATUS & REKAP KASIR OTS -->
-                            <!-- KOLOM KANAN: STATUS & REKAP KASIR OTS -->
-                            <div class="card-panel" style="padding: 24px;">
-                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px; gap: 8px;">
-                                    <h2 class="hud-title" style="margin:0;">STATUS <span>OTS</span></h2>
-                                    <div style="display:flex; align-items:center; gap: 8px;">
-                                        <button type="button" id="btnToggleOtsVisibility" class="btn btn-secondary" style="padding: 6px 10px; font-size: 12px;" title="Sembunyikan / Tampilkan Status OTS">
+                            <div class="card-panel ots-panel">
+                                <div class="ots-stats-header">
+                                    <h2 class="hud-title ots-title-inline">STATUS <span>OTS</span></h2>
+                                    <div class="ots-stats-actions">
+                                        <button type="button" id="btnToggleOtsVisibility" class="btn btn-secondary ots-btn-sm" title="Sembunyikan / Tampilkan Status OTS">
                                             <i class="fa-solid fa-eye"></i>
                                         </button>
-                                        <button type="button" id="btnRefreshOtsStats" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" title="Refresh Status OTS">
+                                        <button type="button" id="btnRefreshOtsStats" class="btn btn-secondary ots-btn-sm" title="Refresh Status OTS">
                                             <i class="fa-solid fa-rotate-right"></i> Refresh
                                         </button>
                                     </div>
                                 </div>
 
-                                <div id="otsStatsHiddenNote" style="display:none; padding: 18px; border-radius: 10px; background: rgba(255,255,255,0.02); border: 1px dashed var(--border-color); text-align: center; color: #666; font-size: 12px;">
-                                    <i class="fa-solid fa-eye-slash" style="margin-right: 6px;"></i> Status & nominal OTS disembunyikan.
+                                <div id="otsStatsHiddenNote" class="ots-hidden-note is-hidden">
+                                    <i class="fa-solid fa-eye-slash"></i> Status &amp; nominal OTS disembunyikan.
                                 </div>
 
                                 <div id="otsStatsBody">
                                     <!-- Card Penonton Beli -->
-                                    <div style="padding: 16px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); margin-bottom: 12px; display:flex; justify-content:space-between; align-items:center;">
+                                    <div class="ots-stat-row">
                                         <div>
-                                            <span style="font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 1px; display:block;">Penonton Beli (OTS)</span>
-                                            <strong id="otsStatPenonton" style="font-size: 24px; color: #fff;">0 Orang</strong>
+                                            <span class="ots-stat-lbl">Penonton Beli (OTS)</span>
+                                            <strong id="otsStatPenonton" class="ots-stat-num">0 Orang</strong>
                                         </div>
                                         <span id="otsStatTransaksi" class="badge badge-info">0 Transaksi</span>
                                     </div>
 
                                     <!-- Grid Cash & QRIS -->
-                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
-                                        <div style="padding: 14px; border-radius: 10px; background: rgba(0,255,102,0.05); border: 1px solid rgba(0,255,102,0.2);">
-                                            <span style="font-size: 11px; color: #00ff66; text-transform: uppercase; letter-spacing: 1px; display:block; margin-bottom: 4px;">
+                                    <div class="ots-channel-grid">
+                                        <div class="ots-channel-card cash">
+                                            <span class="ots-channel-lbl">
                                                 <i class="fa-solid fa-money-bill-wave"></i> Masuk Cash
                                             </span>
-                                            <strong id="otsStatCash" style="font-size: 16px; color: #fff;">Rp 0</strong>
+                                            <strong id="otsStatCash" class="ots-channel-val">Rp 0</strong>
                                         </div>
 
-                                        <div style="padding: 14px; border-radius: 10px; background: rgba(56,189,248,0.05); border: 1px solid rgba(56,189,248,0.2);">
-                                            <span style="font-size: 11px; color: #38bdf8; text-transform: uppercase; letter-spacing: 1px; display:block; margin-bottom: 4px;">
+                                        <div class="ots-channel-card qris">
+                                            <span class="ots-channel-lbl">
                                                 <i class="fa-solid fa-qrcode"></i> Masuk QRIS
                                             </span>
-                                            <strong id="otsStatQris" style="font-size: 16px; color: #fff;">Rp 0</strong>
+                                            <strong id="otsStatQris" class="ots-channel-val">Rp 0</strong>
                                         </div>
                                     </div>
 
                                     <!-- Total Uang Masuk -->
-                                    <div style="padding: 14px 16px; border-radius: 10px; background: rgba(205,1,0,0.1); border: 1px solid rgba(205,1,0,0.35); margin-bottom: 20px; display:flex; justify-content:space-between; align-items:center;">
-                                        <span style="font-size: 12px; color: #ccc; font-weight: 600;">TOTAL UANG MASUK OTS</span>
-                                        <strong id="otsStatTotalUang" style="font-size: 18px; color: #fff;">Rp 0</strong>
+                                    <div class="ots-total-masuk">
+                                        <span class="ots-total-masuk-lbl">TOTAL UANG MASUK OTS</span>
+                                        <strong id="otsStatTotalUang" class="ots-total-masuk-val">Rp 0</strong>
                                     </div>
 
                                     <!-- Riwayat 5 Transaksi OTS Terakhir -->
                                     <div>
-                                        <div style="font-size: 11px; color: #666; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px;">
+                                        <div class="ots-recent-heading">
                                             // 5 TRANSAKSI OTS TERAKHIR
                                         </div>
-                                        <div id="otsRecentList" style="display:flex; flex-direction:column; gap:8px;">
-                                            <p style="font-size:12px; color:#555; margin:0;">Memuat riwayat OTS...</p>
+                                        <div id="otsRecentList" class="ots-recent-list">
+                                            <p class="x-font-size-12px-color-555-2">Memuat riwayat OTS...</p>
                                         </div>
                                     </div>
                                 </div>
@@ -580,7 +612,7 @@
     <div class="modal-backdrop" id="orderModal">
         <div class="modal-dialog">
             <div class="modal-header">
-                <h3>Kelola Data & Status Tiket</h3>
+                <h3>Kelola Data &amp; Status Tiket</h3>
                 <button class="btn-close-modal close-modal-trigger"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="modal-body">
@@ -598,7 +630,7 @@
                         <label>Aksi Validasi Pembayaran</label>
                         <select id="orderStatusSelect" class="modern-select">
                             <option value="KEEP">Biarkan Status Saat Ini</option>
-                            <option value="PAID">Set LUNAS & Generate QR Masuk Gate (HMAC)</option>
+                            <option value="PAID">Set LUNAS &amp; Generate QR Masuk Gate (HMAC)</option>
                         </select>
                     </div>
                     <div class="modal-actions">
@@ -609,6 +641,75 @@
             </div>
         </div>
     </div>
+
+    <!-- MODAL: VOUCHER -->
+<div class="modal-backdrop" id="voucherModal">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <h3 id="voucherModalTitle">Buat Voucher Diskon</h3>
+            <button class="btn-close-modal close-modal-trigger"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+            <form id="voucherForm" class="modern-form">
+                <input type="hidden" id="voucherId">
+                <div class="form-group">
+                    <label for="voucherCode">Kode Voucher (3–32 huruf/angka)</label>
+                    <input class="x-text-transform-uppercase" type="text" id="voucherCode" maxlength="32" placeholder="Contoh: TUMSIS10" required>
+                </div>
+                <div class="form-group-row">
+                    <div class="form-group">
+                        <label for="voucherType">Tipe Diskon</label>
+                        <select id="voucherType" class="modern-select">
+                            <option value="PERCENT">Persentase (%)</option>
+                            <option value="FIXED">Nominal Tetap (Rp)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="voucherValue">Nilai Diskon</label>
+                        <input type="number" id="voucherValue" min="1" placeholder="10 atau 15000" required>
+                    </div>
+                </div>
+                <div class="form-group-row">
+                    <div class="form-group" id="voucherMaxDiscountGroup">
+                        <label for="voucherMaxDiscount">Maks. Potongan (Rp, Opsional)</label>
+                        <input type="number" id="voucherMaxDiscount" min="1" placeholder="Kosong = tanpa batas">
+                    </div>
+                    <div class="form-group">
+                        <label for="voucherMinPurchase">Min. Pembelian (Rp)</label>
+                        <input type="number" id="voucherMinPurchase" min="0" value="0" required>
+                    </div>
+                </div>
+                <div class="form-group-row">
+                    <div class="form-group">
+                        <label for="voucherTier">Khusus Kategori</label>
+                        <select id="voucherTier" class="modern-select">
+                            <option value="">Semua Kategori Publik</option>
+                            <option value="tribun">Tribun</option>
+                            <option value="ringside">Ringside</option>
+                            <option value="vvip">VVIP</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="voucherQuota">Kuota Pemakaian</label>
+                        <input type="number" id="voucherQuota" min="1" value="50" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="voucherExpiry">Berlaku Sampai (Opsional)</label>
+                    <input type="datetime-local" id="voucherExpiry">
+                </div>
+                <div class="form-group x-display-flex-flex-direction-row">
+                    <label class="x-margin-0-cursor-pointer" for="voucherActive">Aktifkan Voucher</label>
+                    <input class="x-width-18px-height-18px" type="checkbox" id="voucherActive" checked>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary close-modal-trigger">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan Voucher</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 
     <!-- MODAL: CONFIRM DELETE -->
     <div class="modal-backdrop" id="deleteConfirmModal">
@@ -630,10 +731,22 @@
     <!-- TOAST CONTAINER -->
     <div class="toast-container" id="toastContainer"></div>
 
+    <script src="js/core/config.js"></script>
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/core/supabase-client.js"></script>
-    <script src="js/pages/admin.js"></script>
+    <script src="js/admin/state.js"></script>
+    <script src="js/admin/auth.js"></script>
+    <script src="js/admin/data.js"></script>
+    <script src="js/admin/dashboard.js"></script>
+    <script src="js/admin/orders.js"></script>
+    <script src="js/admin/pricing-vouchers.js"></script>
+    <script src="js/admin/ots.js"></script>
+    <script src="js/admin/print.js"></script>
+    <script src="js/admin/ui.js"></script>
+    <script src="js/admin/forms.js"></script>
+    <script src="js/admin/scanner.js"></script>
+    <script src="js/admin/navigation.js"></script>
 </body>
 </html>

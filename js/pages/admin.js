@@ -6,6 +6,7 @@
  *      * 'ticketing'     -> Hanya akses Gate Scanner (#section-verify) & Kasir Tiket OTS (#section-ots)
  *  - Dedicated OTS tier ('ots') dikontrol harga, kapasitas, & statusnya oleh Owner
  *  - Server-side HMAC QR generation & Atomic Gate Check-In
+ *  - Manajemen Voucher Diskon (Owner only)
  * ==========================================================================
  */
 
@@ -24,6 +25,7 @@ let appState = {
     matches: [],
     logs: [],
     pricing: [],
+    vouchers: [],
     total_hadir: 0
 };
 
@@ -182,7 +184,7 @@ function applyRoleUIRestrictions() {
         el.style.display = 'none';
     });
 
-    ['dashboard', 'fighters', 'matches', 'tickets', 'pricing'].forEach(secName => {
+    ['dashboard', 'fighters', 'matches', 'tickets', 'pricing', 'vouchers'].forEach(secName => {
         const secEl = document.getElementById(`section-${secName}`);
         if (secEl) {
             secEl.classList.remove('active');
@@ -368,7 +370,7 @@ async function fetchDataFromSupabase(silent = false) {
     }
     if (!silent) toggleSkeleton(true);
     try {
-        const [fightersRes, matchesRes, ordersRes, pricingRes, logsRes] = await Promise.all([
+        const [fightersRes, matchesRes, ordersRes, pricingRes, logsRes, vouchersRes] = await Promise.all([
             sb.from('fighters').select('*').order('created_at', { ascending: false }),
             sb.from('matches').select(`
                 id, title, weight_class, status, result, match_order,
@@ -378,11 +380,13 @@ async function fetchDataFromSupabase(silent = false) {
             `).order('match_order', { ascending: true }),
             sb.from('orders').select(`
                 id, invoice_code, access_token, event_vol, nama_pemesan, kontak_wa, tier_key,
-                jumlah_tiket, harga_satuan, total_harga, payment_status, created_at,
+                jumlah_tiket, harga_satuan, subtotal_harga, diskon_nominal, voucher_code, total_harga,
+                payment_status, created_at,
                 ticket_holders ( id, nama_pengunjung, qr_code, checked_in, checked_in_at )
             `).order('created_at', { ascending: false }),
             sb.rpc('get_tier_availability'),
-            sb.from('activity_logs').select('*').order('created_at', { ascending: false }).limit(50)
+            sb.from('activity_logs').select('*').order('created_at', { ascending: false }).limit(50),
+            sb.from('vouchers').select('*').order('created_at', { ascending: false })
         ]);
 
         if (fightersRes.error) throw fightersRes.error;
@@ -390,11 +394,13 @@ async function fetchDataFromSupabase(silent = false) {
         if (ordersRes.error) throw ordersRes.error;
         if (pricingRes.error) throw pricingRes.error;
         if (logsRes.error) throw logsRes.error;
+        if (vouchersRes.error) throw vouchersRes.error;
 
         appState.fighters = fightersRes.data || [];
         appState.matches = matchesRes.data || [];
         appState.pesanan = ordersRes.data || [];
         appState.pricing = pricingRes.data || [];
+        appState.vouchers = vouchersRes.data || [];
         appState.logs = (logsRes.data || []).map(l => ({
             teks: l.log_text,
             type: l.log_type,
@@ -436,6 +442,7 @@ function subscribeRealtimeAdmin() {
         .on('postgres_changes', { event: '*', schema: 'public', table: 'fighters' }, triggerRealtimeRefresh)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'activity_logs' }, triggerRealtimeRefresh)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'pricing_tiers' }, triggerRealtimeRefresh)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'vouchers' }, triggerRealtimeRefresh)
         .subscribe();
 }
 
@@ -481,6 +488,7 @@ function renderAllModules() {
     renderMatchesTable();
     triggerOrderFilter();
     renderPricingCards();
+    renderVouchersTable(document.getElementById('searchVoucher')?.value || '');
     renderOtsTierOptions();
     fetchOtsStats();
 }
@@ -749,6 +757,10 @@ function renderOrdersTable(filterQuery = "", statusFilter = "ALL", volFilter = "
             ? `<a href="https://wa.me/${encodeURIComponent(o.kontak_wa)}" target="_blank" class="text-info" style="text-decoration:none;"><i class="fa-brands fa-whatsapp"></i> +${escapeHtml(o.kontak_wa)}</a>`
             : `<span style="color:#666;">OTS Gate</span>`;
 
+        const voucherInfo = o.voucher_code
+            ? `<div style="font-size:10px; color:var(--warning); margin-top:3px;"><i class="fa-solid fa-tag"></i> ${escapeHtml(o.voucher_code)} (-Rp ${Number(o.diskon_nominal || 0).toLocaleString('id-ID')})</div>`
+            : '';
+
         const trMain = document.createElement('tr');
         trMain.className = "order-main-row";
         trMain.innerHTML = `
@@ -758,7 +770,7 @@ function renderOrdersTable(filterQuery = "", statusFilter = "ALL", volFilter = "
                 </button>
             </td>
             <td><code>${escapeHtml(o.invoice_code)}</code></td>
-            <td><strong>${escapeHtml(o.nama_pemesan)}</strong> <small class="text-muted">(${o.jumlah_tiket} Tiket)</small></td>
+            <td><strong>${escapeHtml(o.nama_pemesan)}</strong> <small class="text-muted">(${o.jumlah_tiket} Tiket)</small>${voucherInfo}</td>
             <td>${waColumnHtml}</td>
             <td><span class="badge badge-info">${escapeHtml(String(o.tier_key).toUpperCase())}</span></td>
             <td>${statusBadge}</td>
@@ -908,6 +920,88 @@ function renderPricingCards() {
             }
             toggleSkeleton(false);
         });
+    });
+}
+
+// ==========================================================================
+// RENDER: VOUCHER DISKON (KHUSUS OWNER)
+// ==========================================================================
+function toLocalDatetimeInput(isoStr) {
+    if (!isoStr) return '';
+    const d = new Date(isoStr);
+    if (isNaN(d.getTime())) return '';
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function syncVoucherTypeUI() {
+    const typeEl = document.getElementById('voucherType');
+    const maxGroup = document.getElementById('voucherMaxDiscountGroup');
+    const valEl = document.getElementById('voucherValue');
+    if (!typeEl || !maxGroup || !valEl) return;
+
+    const isPercent = typeEl.value === 'PERCENT';
+    maxGroup.style.display = isPercent ? 'flex' : 'none';
+    valEl.max = isPercent ? '100' : '';
+    if (!isPercent) {
+        const maxEl = document.getElementById('voucherMaxDiscount');
+        if (maxEl) maxEl.value = '';
+    }
+}
+
+function renderVouchersTable(filterQuery = '') {
+    const tbody = document.querySelector('#voucherTable tbody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+
+    const q = filterQuery.trim().toLowerCase();
+    const filtered = (appState.vouchers || []).filter(v =>
+        String(v.kode || '').toLowerCase().includes(q)
+    );
+
+    if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:24px; color:#555;">Belum ada voucher diskon.</td></tr>`;
+        return;
+    }
+
+    filtered.forEach(v => {
+        const isExpired = v.berlaku_sampai && new Date(v.berlaku_sampai) < new Date();
+        const isFull = Number(v.terpakai) >= Number(v.kuota);
+
+        let statusBadge = `<span class="badge badge-success">AKTIF</span>`;
+        if (!v.is_active) statusBadge = `<span class="badge badge-danger">NONAKTIF</span>`;
+        else if (isExpired) statusBadge = `<span class="badge badge-warning">EXPIRED</span>`;
+        else if (isFull) statusBadge = `<span class="badge badge-warning">HABIS</span>`;
+
+        const potonganText = v.tipe_diskon === 'PERCENT'
+            ? `${Number(v.nilai_diskon)}%${v.max_diskon ? ` (maks Rp ${Number(v.max_diskon).toLocaleString('id-ID')})` : ''}`
+            : `Rp ${Number(v.nilai_diskon).toLocaleString('id-ID')}`;
+
+        const syaratList = [];
+        if (Number(v.min_pembelian) > 0) {
+            syaratList.push(`Min. Rp ${Number(v.min_pembelian).toLocaleString('id-ID')}`);
+        }
+        if (v.tier_khusus) {
+            const tierObj = (appState.pricing || []).find(t => t.tier_key === v.tier_khusus);
+            syaratList.push(tierObj ? tierObj.nama_tampil : String(v.tier_khusus).toUpperCase());
+        }
+        const syaratText = syaratList.length > 0 ? syaratList.join(' • ') : 'Semua order publik';
+        const expText = v.berlaku_sampai ? new Date(v.berlaku_sampai).toLocaleString('id-ID') : 'Tanpa batas';
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td><code>${escapeHtml(v.kode)}</code></td>
+            <td><strong>${escapeHtml(potonganText)}</strong></td>
+            <td>${escapeHtml(syaratText)}</td>
+            <td>${Number(v.terpakai)} / ${Number(v.kuota)}</td>
+            <td>${escapeHtml(expText)}</td>
+            <td>${statusBadge}</td>
+            <td>
+                <button class="btn-action-icon edit-trigger" onclick="openEditVoucher('${escapeHtml(v.id)}')"><i class="fa-solid fa-pen-to-square"></i></button>
+                <button class="btn-action-icon delete-trigger" onclick="triggerDeleteConfirm('voucher', '${escapeHtml(v.id)}')"><i class="fa-solid fa-trash-can"></i></button>
+            </td>
+        `;
+        tbody.appendChild(tr);
     });
 }
 
@@ -1325,12 +1419,14 @@ function initSearchEngines() {
     const so = document.getElementById('searchOrder');
     const fs = document.getElementById('filterOrderStatus');
     const fv = document.getElementById('filterOrderVol');
+    const sv = document.getElementById('searchVoucher');
 
     if (sf) sf.addEventListener('input', (e) => renderFightersTable(e.target.value));
     if (sm) sm.addEventListener('input', (e) => renderMatchesTable(e.target.value));
     if (so) so.addEventListener('input', triggerOrderFilter);
     if (fs) fs.addEventListener('change', triggerOrderFilter);
     if (fv) fv.addEventListener('change', triggerOrderFilter);
+    if (sv) sv.addEventListener('input', (e) => renderVouchersTable(e.target.value));
 }
 
 // ==========================================================================
@@ -1360,6 +1456,19 @@ function initModalSystem() {
             document.getElementById('matchId').value = "";
             document.getElementById('matchModalTitle').innerText = "Buat Jadwal Match Arena Baru";
             openModal('matchModal');
+        });
+    }
+
+    const addVoucherBtn = document.getElementById('addVoucherBtn');
+    if (addVoucherBtn) {
+        addVoucherBtn.addEventListener('click', () => {
+            document.getElementById('voucherForm').reset();
+            document.getElementById('voucherId').value = '';
+            document.getElementById('voucherActive').checked = true;
+            document.getElementById('voucherModalTitle').innerText = 'Buat Voucher Diskon';
+            globalTargetId = null;
+            syncVoucherTypeUI();
+            openModal('voucherModal');
         });
     }
 
@@ -1440,6 +1549,25 @@ window.openEditOrder = function(orderId, nama, kontak) {
     openModal('orderModal');
 };
 
+window.openEditVoucher = function(voucherId) {
+    const v = (appState.vouchers || []).find(item => item.id === voucherId);
+    if (!v) return;
+    globalTargetId = voucherId;
+    document.getElementById('voucherId').value = 'EDIT_MODE';
+    document.getElementById('voucherCode').value = v.kode || '';
+    document.getElementById('voucherType').value = v.tipe_diskon || 'PERCENT';
+    document.getElementById('voucherValue').value = v.nilai_diskon || 1;
+    document.getElementById('voucherMaxDiscount').value = v.max_diskon || '';
+    document.getElementById('voucherMinPurchase').value = v.min_pembelian || 0;
+    document.getElementById('voucherTier').value = v.tier_khusus || '';
+    document.getElementById('voucherQuota').value = v.kuota || 1;
+    document.getElementById('voucherExpiry').value = toLocalDatetimeInput(v.berlaku_sampai);
+    document.getElementById('voucherActive').checked = Boolean(v.is_active);
+    document.getElementById('voucherModalTitle').innerText = 'Edit Voucher Diskon';
+    syncVoucherTypeUI();
+    openModal('voucherModal');
+};
+
 window.triggerDeleteConfirm = function(type, id) {
     globalTargetType = type;
     globalTargetId = id;
@@ -1465,6 +1593,12 @@ async function executeDeleteItem() {
             if (error) throw error;
             showToast("Roster Fighter berhasil dihapus!", "success");
             await logActivity(`Hapus fighter ${globalTargetId}`);
+        } else if (globalTargetType === 'voucher' && globalTargetId) {
+            const target = (appState.vouchers || []).find(v => v.id === globalTargetId);
+            const { error } = await sb.from('vouchers').delete().eq('id', globalTargetId);
+            if (error) throw error;
+            showToast("Voucher berhasil dihapus!", "success");
+            await logActivity(`Hapus voucher ${target ? target.kode : globalTargetId}`);
         }
         await fetchDataFromSupabase();
     } catch (err) {
@@ -1611,6 +1745,90 @@ function initFormHandlers() {
             } catch (err) {
                 console.error(err);
                 showToast(`Gagal: ${err.message}`, "danger");
+            } finally {
+                toggleSkeleton(false);
+            }
+        });
+    }
+
+    const voucherType = document.getElementById('voucherType');
+    if (voucherType) voucherType.addEventListener('change', syncVoucherTypeUI);
+
+    const voucherForm = document.getElementById('voucherForm');
+    if (voucherForm) {
+        voucherForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const isEdit = document.getElementById('voucherId').value === 'EDIT_MODE';
+            const kode = document.getElementById('voucherCode').value.trim().toUpperCase();
+            const tipe = document.getElementById('voucherType').value;
+            const nilai = parseInt(document.getElementById('voucherValue').value, 10) || 0;
+            const maxRaw = document.getElementById('voucherMaxDiscount').value.trim();
+            const maxDiskon = (tipe === 'PERCENT' && maxRaw) ? parseInt(maxRaw, 10) : null;
+            const minBeli = parseInt(document.getElementById('voucherMinPurchase').value, 10) || 0;
+            const tierKhusus = document.getElementById('voucherTier').value || null;
+            const kuota = parseInt(document.getElementById('voucherQuota').value, 10) || 0;
+            const expiryRaw = document.getElementById('voucherExpiry').value;
+            const expDate = expiryRaw ? new Date(expiryRaw) : null;
+            const isActive = document.getElementById('voucherActive').checked;
+
+            if (kode.length < 3 || kode.length > 32) {
+                showToast('Kode voucher harus 3 sampai 32 karakter!', 'danger');
+                return;
+            }
+            if (nilai < 1 || (tipe === 'PERCENT' && nilai > 100)) {
+                showToast(tipe === 'PERCENT' ? 'Diskon persen harus 1–100%!' : 'Nilai diskon minimal Rp 1!', 'danger');
+                return;
+            }
+            if (maxDiskon !== null && (isNaN(maxDiskon) || maxDiskon < 1)) {
+                showToast('Maks. potongan harus lebih dari Rp 0!', 'danger');
+                return;
+            }
+            if (minBeli < 0 || kuota < 1) {
+                showToast('Minimal pembelian atau kuota tidak valid!', 'danger');
+                return;
+            }
+            if (isEdit) {
+                const current = (appState.vouchers || []).find(v => v.id === globalTargetId);
+                if (current && kuota < Number(current.terpakai)) {
+                    showToast(`Kuota minimal ${current.terpakai} (sesuai jumlah sudah terpakai).`, 'danger');
+                    return;
+                }
+            }
+
+            const payload = {
+                kode,
+                tipe_diskon: tipe,
+                nilai_diskon: nilai,
+                max_diskon: maxDiskon,
+                min_pembelian: minBeli,
+                tier_khusus: tierKhusus,
+                kuota,
+                berlaku_sampai: (expDate && !isNaN(expDate.getTime())) ? expDate.toISOString() : null,
+                is_active: isActive,
+                updated_at: new Date().toISOString()
+            };
+
+            toggleSkeleton(true);
+            try {
+                if (isEdit) {
+                    const { error } = await sb.from('vouchers').update(payload).eq('id', globalTargetId);
+                    if (error) throw error;
+                    showToast(`Voucher ${kode} berhasil diperbarui!`, 'success');
+                    await logActivity(`Update voucher ${kode}`);
+                } else {
+                    const { error } = await sb.from('vouchers').insert(payload);
+                    if (error) throw error;
+                    showToast(`Voucher ${kode} berhasil dibuat!`, 'success');
+                    await logActivity(`Buat voucher baru ${kode}`);
+                }
+                closeModal('voucherModal');
+                await fetchDataFromSupabase();
+            } catch (err) {
+                console.error(err);
+                const msg = err.code === '23505'
+                    ? `Kode voucher "${kode}" sudah dipakai!`
+                    : `Gagal simpan voucher: ${err.message}`;
+                showToast(msg, 'danger');
             } finally {
                 toggleSkeleton(false);
             }

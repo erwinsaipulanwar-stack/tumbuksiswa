@@ -6,13 +6,14 @@
     <title>Tentang Kami - Tumbuk Siswa</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/base/style.css">
     <link rel="stylesheet" href="css/components/navbar.css">
     <link rel="stylesheet" href="css/pages/about-style.css">
     <link rel="stylesheet" href="css/base/mobile.css">
     <link rel="icon" type="image/svg+xml" href="icon-light.svg" media="(prefers-color-scheme: light)">
     <link rel="icon" type="image/svg+xml" href="icon-dark.svg" media="(prefers-color-scheme: dark)">
+    <link rel="stylesheet" href="css/components/utilities.css">
 </head>
 <body>
 
@@ -36,129 +37,226 @@
         </div>
     </nav>
 
-    <header class="about-header max-width">
-        <h1 class="page-title">TURNING CHAOS <br>INTO <span class="text-accent">PRESTIGE.</span></h1>
-    </header>
 
-    <section class="about-story max-width">
-        <div class="story-grid reveal">
-            <div class="story-content">
-                <h2>Ring Bukan Jalanan</h2>
-                <p>Tumbuk Siswa lahir dari kegelisahan bersama melihat besarnya energi fisik dan potensi beladiri di kalangan pelajar yang sering kali tidak terfasilitasi dengan tepat. Kami percaya bahwa minat dan bakat olahraga ketangkasan ini tidak harus diredam, melainkan wajib diarahkan secara terstruktur, aman, dan terhormat.</p>
-                <p>Kami mendirikan platform ini sebagai ruang latihan bersama yang aman, positif, dan terstandarisasi. Misi kami adalah mengalihkan energi kompetitif di luar sekolah menjadi sebuah pencapaian nyata mengubah potensi konflik menjadi kedisiplinan, sportivitas murni, dan kebanggaan akademik.</p>
-            </div>
-            <div class="story-graphic">
-                <div class="graphic-frame">
-                    <img src="assets/images/approach-train.jpg" alt="Gritty Ring Preview">
-                    <div class="frame-overlay"></div>
+    <!-- SECTION 1: RING BUKAN JALANAN -->
+    <section class="story-section" id="storySection">
+        <div class="story-wrap">
+            <div class="story-editorial reveal">
+                <!-- Badge Miring Kiri Atas -->
+        
+            
+
+                <!-- Kolom Kiri: Headline Besar + Cerita + CTA -->
+                <div class="story-copy-col">
+                    <h2 class="story-headline">
+                        RING BUKAN JALANAN,<br>
+                        UBAH ENERGI JADI<br>
+                        PRESTASI.
+                    </h2>
+
+                    <div class="story-bottom">
+                        <p>Tumbuk Siswa lahir dari kegelisahan bersama melihat besarnya energi fisik dan potensi beladiri di kalangan pelajar yang sering kali tidak terfasilitasi dengan tepat. Kami percaya bahwa minat dan bakat olahraga ketangkasan ini tidak harus diredam, melainkan wajib diarahkan secara terstruktur, aman, dan terhormat.</p>
+                        <p>Kami mendirikan platform ini sebagai ruang latihan bersama yang aman, positif, dan terstandarisasi. Misi kami adalah mengalihkan energi kompetitif di luar sekolah menjadi sebuah pencapaian nyata mengubah potensi konflik menjadi kedisiplinan, sportivitas murni, dan kebanggaan akademik.</p>
+                        <a href="#pillarsSection" class="story-cta">SELENGKAPNYA</a>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan: Foto Tajam + Catatan Countdown Tulisan Tangan -->
+                <div class="story-photo-col">
+                    <div class="story-photo-frame">
+                        <img src="assets/images/approach-train.jpg" alt="Gritty Ring Preview">
+                    </div>
+
+                    <div class="story-countdown-note" id="storyCountdownNote" aria-hidden="true">
+                        <span class="story-cd-num" id="storyCdDays">41</span>
+                        <span class="story-cd-text">hari menuju<br>vol.5</span>
+                    </div>
                 </div>
             </div>
         </div>
+
+        <script src="js/core/config.js"></script>
+        <script src="js/pages/about-countdown.js"></script>
     </section>
 
-    <section class="pillars-section">
-        <div class="max-width">
-            <div class="pillars-header reveal">
-                <h2 class="section-title-alt">Our Three Pillars</h2>
-            </div>
-            <div class="pillars-grid">
-                <div class="pillar-card reveal">
-                    <div class="pillar-num">01</div>
-                    <h3>Disiplin Baja</h3>
-                    <p>Karakter yang tangguh dibentuk melalui rutinitas latihan yang terstruktur, kontrol emosi yang matang, serta kepatuhan penuh pada instruksi dan kode etik olahraga.</p>
-                </div>
-                <div class="pillar-card active reveal reveal-delay-1">
-                    <div class="pillar-num">02</div>
-                    <h3>Sportivitas Murni</h3>
-                    <p>Selesai bel berbunyi, seluruh kompetisi selesai. Di atas ring kita menguji kemampuan teknik secara optimal, dan di luar area tanding kita kembali berangkulan sebagai sesama pelajar terdidik.</p>
-                </div>
-                <div class="pillar-card reveal reveal-delay-2">
-                    <div class="pillar-num">03</div>
-                    <h3>kehormatan Akademik</h3>
-                    <p>Setiap performa terbaik dan prestasi sportivitas yang diraih di area simulasi didedikasikan untuk menjunjung tinggi nama baik pribadi, komunitas, dan almamater.</p>
-                </div>
+    <!-- SECTION 2: OUR THREE PILLARS (CENTERED INFINITE LOOP CAROUSEL) -->
+    <section class="pillars-spotlight" id="pillarsSection">
+        <div class="pillars-watermark" aria-hidden="true">
+            <span>PILLARS</span>
+        </div>
+
+        <div class="pillars-head reveal">
+            <h2 class="pillars-title">OUR THREE PILLARS</h2>
+            <p class="pillars-subtitle">
+                TIGA FONDASI UTAMA YANG MEMBENTUK KARAKTER, SPORTIVITAS, DAN KEHORMATAN SETIAP FIGHTER TUMBUK SISWA.
+            </p>
+        </div>
+
+        <div class="pillars-viewport reveal reveal-delay-1" id="pillarsViewport">
+            <div class="pillars-track" id="pillarsTrack">
+
+                <!-- PILAR 01: SPORT -->
+                <article class="pillar-slide is-active" data-slide="0">
+                    <div class="pillar-slide-media is-tone-red">
+                        <!-- Ganti src ke foto khusus pilar SPORT kalau udah siap -->
+                        <img src="assets/images/approach-train.jpg" alt="SPORT — Olahraga dan Kompetisi">
+                    </div>
+                    <div class="pillar-slide-body">
+                        <div class="pillar-slide-top">
+                            <h3 class="pillar-slide-title">SPORT</h3>
+                            <p class="pillar-slide-kicker">01 — OLAHRAGA DAN KOMPETISI</p>
+                        </div>
+                        <p class="pillar-slide-desc">
+                            Tumbuk Siswa menjadikan olahraga tinju sebagai wadah kompetisi yang positif, terarah, dan resmi bagi pelajar. Melalui pertandingan, pelajar diberikan ruang untuk menyalurkan bakat, mengembangkan kemampuan, serta menguji hasil latihan mereka dalam lingkungan yang menjunjung tinggi keselamatan, sportivitas, dan aturan pertandingan.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- PILAR 02: EDUCATION -->
+                <article class="pillar-slide" data-slide="1">
+                    <div class="pillar-slide-media is-tone-sharp">
+                        <!-- Ganti src ke foto khusus pilar EDUCATION kalau udah siap -->
+                        <img src="assets/images/hero-fighter.jpg" alt="EDUCATION — Pendidikan dan Pembentukan Karakter">
+                    </div>
+                    <div class="pillar-slide-body">
+                        <div class="pillar-slide-top">
+                            <h3 class="pillar-slide-title">EDUCATION</h3>
+                            <p class="pillar-slide-kicker">02 — PENDIDIKAN DAN PEMBENTUKAN KARAKTER</p>
+                        </div>
+                        <p class="pillar-slide-desc">
+                            Tumbuk Siswa tidak hanya berfokus pada kemampuan fisik dan keterampilan bertanding, tetapi juga pada pembentukan karakter generasi muda. Melalui olahraga, pelajar diajak memahami pentingnya disiplin, tanggung jawab, rasa hormat, pengendalian diri, dan sportivitas. Nilai-nilai tersebut diharapkan dapat diterapkan tidak hanya di dalam ring, tetapi juga dalam kehidupan sehari-hari.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- PILAR 03: SOCIAL MOVEMENT -->
+                <article class="pillar-slide" data-slide="2">
+                    <div class="pillar-slide-media is-tone-crimson">
+                        <!-- Ganti src ke foto khusus pilar SOCIAL MOVEMENT kalau udah siap -->
+                        <img src="assets/images/approach-train.jpg" alt="SOCIAL MOVEMENT — Gerakan dan Perubahan Sosial">
+                    </div>
+                    <div class="pillar-slide-body">
+                        <div class="pillar-slide-top">
+                            <h3 class="pillar-slide-title">SOCIAL MOVEMENT</h3>
+                            <p class="pillar-slide-kicker">03 — GERAKAN DAN PERUBAHAN SOSIAL</p>
+                        </div>
+                        <p class="pillar-slide-desc">
+                            Tumbuk Siswa hadir sebagai gerakan sosial yang mengajak pelajar mengubah budaya konflik menjadi kompetisi yang positif melalui kampanye No Tawuran. Dengan mempertemukan pelajar dari berbagai sekolah dalam satu ruang kompetisi, Tumbuk Siswa ingin membangun solidaritas, mempererat persaudaraan antarpelajar, serta menciptakan lingkungan yang lebih positif bagi generasi muda.
+                        </p>
+                    </div>
+                </article>
+
             </div>
         </div>
+
+        <div class="pillars-nav" aria-label="Navigasi pilar Tumbuk Siswa">
+            <button type="button" class="pillars-nav-btn" id="pillarsPrev" aria-label="Pilar sebelumnya">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="11 18 5 12 11 6"></polyline>
+                </svg>
+            </button>
+            <button type="button" class="pillars-nav-btn" id="pillarsNext" aria-label="Pilar berikutnya">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="13 6 19 12 13 18"></polyline>
+                </svg>
+            </button>
+        </div>
+
+        <script src="js/pages/about-pillars.js"></script>
     </section>
 
-    <section class="safety-section max-width">
-        <div class="safety-container reveal">
-            <div class="safety-graphic">
-                <img src="assets/images/hero-fighter.jpg" alt="Medical Safety Check">
-                <div class="safety-overlay-grad"></div>
+    <!-- SECTION 3: OUR LEGACY -->
+    <section class="legacy-section" id="legacySection">
+        <div class="legacy-bg" aria-hidden="true">
+            <!-- Ganti src ke foto ring / venue ramai kalau udah ada -->
+            <img src="assets/images/approach-train.jpg" alt="">
+        </div>
+        <div class="legacy-ring-glow" aria-hidden="true"></div>
+
+        <div class="legacy-wrap">
+            <div class="legacy-header reveal">
+                <div class="legacy-title-box">
+                    <h2 class="legacy-title">OUR LEGACY</h2>
+                </div>
+                <p class="legacy-subtitle">
+                    DARI VOL.1 SAMPAI VOL.5. MEMBANGUN KARAKTER, SPORTIVITAS, TANPA TAWURAN.
+                </p>
             </div>
-            <div class="safety-content">
-                <span class="sub-tag">// REGULASI MEDIS KETAT</span>
-                <h2 class="section-title-alt">Safety is Our Ultimate Priority</h2>
-                <p>Kami tidak mentoleransi kecerobohan sekecil apa pun. Setiap sparing di bawah naungan Tumbuk Siswa wajib melewati standarisasi keamanan berlapis:</p>
-                <ul class="safety-list">
-                    <li>Pengecekan riwayat kesehatan dan fisik atlet 24 jam sebelum laga dimulai.</li>
-                    <li>Penggunaan perlengkapan pelindung (Headgear, Mouthguard, & Handwraps) standar komite.</li>
-                    <li>Kehadiran tim medis darurat profesional dan ambulans siaga penuh di pinggir ring.</li>
-                </ul>
+
+            <div class="legacy-stats reveal reveal-delay-1" id="legacyStats">
+                <div class="legacy-stat">
+                    <span class="legacy-num" data-target="4" data-suffix="X">4X</span>
+                    <span class="legacy-label">VOL. SELESAI</span>
+                </div>
+
+                <div class="legacy-stat">
+                    <span class="legacy-num">2025</span>
+                    <span class="legacy-label">ESTABLISHED</span>
+                </div>
+
+                <div class="legacy-stat">
+                    <span class="legacy-num" data-target="71" data-suffix="">71</span>
+                    <span class="legacy-label">TOTAL FIGHTERS</span>
+                </div>
             </div>
         </div>
+
+        <script src="js/pages/about-legacy-stats.js"></script>
     </section>
 
     <footer class="footer-modern">
-    <div class="footer-max-w">
-        
-        <!-- Main Footer Content -->
-        <div class="footer-main-grid">
-            <!-- Brand Column -->
-            <div class="footer-brand-side">
-                <a href="index.html" class="footer-logo">TUMBUK SISWA</a>
-                <p class="footer-brand-desc">
-                    Platform manajemen olahraga tarung pelajar berprestasi, aman, legal, dan menjunjung tinggi kehormatan olahraga.
-                </p>
-                <!-- Tombol Download / Aksi (Opsional, Meniru Mac Download Button di Referensi) -->
-               
+        <div class="footer-max-w">
+            <div class="footer-main-grid">
+                <div class="footer-brand-side">
+                    <a href="index.html" class="footer-logo">TUMBUK SISWA</a>
+                    <p class="footer-brand-desc">
+                        Platform manajemen olahraga tarung pelajar berprestasi, aman, legal, dan menjunjung tinggi kehormatan olahraga.
+                    </p>
+                </div>
+
+                <div class="footer-links-side">
+                    <div class="footer-col-nav">
+                        <h3>Company</h3>
+                        <ul>
+                            <li><a href="about.html">Tentang Kami</a></li>
+                            <li><a href="#">Aturan Medis</a></li>
+                            <li><a href="#">Kontak</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-col-nav">
+                        <h3>Matches</h3>
+                        <ul>
+                            <li><a href="matches.html">Jadwal Vol.5</a></li>
+                            <li><a href="#">Arsip Match</a></li>
+                            <li><a href="tiket.html">Beli Tiket</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-col-nav">
+                        <h3>Socials</h3>
+                        <ul>
+                            <li><a href="#">Instagram</a></li>
+                            <li><a href="#">YouTube</a></li>
+                            <li><a href="#">TikTok</a></li>
+                        </ul>
+                    </div>
+                </div>
             </div>
 
-            <!-- Links Columns -->
-            <div class="footer-links-side">
-                <div class="footer-col-nav">
-                    <h3>Company</h3>
-                    <ul>
-                        <li><a href="about.html">Tentang Kami</a></li>
-                        <li><a href="#">Aturan Medis</a></li>
-                        <li><a href="#">Kontak</a></li>
-                    </ul>
-                </div>
-                <div class="footer-col-nav">
-                    <h3>Matches</h3>
-                    <ul>
-                        <li><a href="matches.html">Jadwal Vol.4</a></li>
-                        <li><a href="#">Arsip Match</a></li>
-                        <li><a href="tiket.html">Beli Tiket</a></li>
-                    </ul>
-                </div>
-                <div class="footer-col-nav">
-                    <h3>Socials</h3>
-                    <ul>
-                        <li><a href="#">Instagram</a></li>
-                        <li><a href="#">YouTube</a></li>
-                        <li><a href="#">TikTok</a></li>
-                    </ul>
-                </div>
+            <div class="footer-meta-row">
+                <p class="copyright">© 2026 Tumbuk Siswa. All rights reserved.</p>
+                <p class="credits">Built with ❤️ by GNZX Studio</p>
             </div>
         </div>
 
-        <!-- Middle Info / Copyright Section -->
-        <div class="footer-meta-row">
-            <p class="copyright">© 2026 Tumbuk Siswa. All rights reserved.</p>
-            <p class="credits">Built with ❤️ by GNZX Studio</p>
+        <div class="footer-giant-bg-text">
+            <span>Tumbuksiswa</span>
         </div>
+    </footer>
 
-    </div>
-
-    <!-- Giant Background Text (Efek Teks Besar di Belakang) -->
-    <div class="footer-giant-bg-text">
-        <span>Tumbuksiswa</span>
-    </div>
-</footer>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/core/supabase-client.js"></script>
-<script src="js/core/global.js"></script>
+    <script src="js/core/supabase-client.js"></script>
+    <script src="js/core/global.js"></script>
 </body>
 </html>

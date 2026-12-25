@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="css/base/mobile.css">
     <link rel="icon" type="image/svg+xml" href="icon-light.svg" media="(prefers-color-scheme: light)">
     <link rel="icon" type="image/svg+xml" href="icon-dark.svg" media="(prefers-color-scheme: dark)">
+    <link rel="stylesheet" href="css/components/utilities.css">
 </head>
 <body>
 
@@ -36,113 +37,279 @@
         </div>
     </nav>
 
-    <header class="gallery-header max-width">
-        <h1 class="page-title">THE ARENA GALLERY</h1>
-        <p class="page-subtitle">Kumpulan tangkapan lensa penuh darah, keringat, dan kehormatan dari Vol. 1 hingga laga terbaru.</p>
+    <!-- HERO HEADER: CENTERED TITLE + INFINITE 3D CURVED SHOWCASE -->
+    <header class="gallery-hero">
+        <div class="gh-grid-lines" aria-hidden="true"></div>
+        <div class="gh-glow" aria-hidden="true"></div>
+        <div class="gh-fade-bottom" aria-hidden="true"></div>
+
+        <div class="gh-head">
+            <span class="gh-eyebrow">Vol. 1 &ndash; Vol. 4 Archive</span>
+            <h1 class="gh-title">
+                Galeri Arena
+                <span>Tumbuk Siswa</span>
+            </h1>
+            <p class="gh-desc">
+                Kumpulan momen terdokumentasi dari setiap volume &mdash; aksi ring, emosi, sportivitas, dan perjuangan para pelajar.
+            </p>
+            <a href="#galleryBoard" class="gh-cta" id="galleryScrollBtn">
+                Jelajahi Arsip <span aria-hidden="true">&rarr;</span>
+            </a>
+        </div>
+
+        <!-- Carousel 3D Melengkung Infinite Loop (bebas jumlah foto, otomatis ngeloop) -->
+        <div class="gh-arc-stage" id="ghArcStage" aria-label="Sorotan foto arena">
+            <div class="gh-arc-track" id="ghArcTrack">
+                <button type="button" class="gh-arc-card" data-open-idx="0" aria-label="Lihat foto Main Event Fight">
+                    <img src="assets/images/gallery-1.jpg" alt="Main Event Fight" loading="eager">
+                </button>
+                <button type="button" class="gh-arc-card" data-open-idx="1" aria-label="Lihat foto Shadow Boxing">
+                    <img src="assets/images/gallery-2.jpg" alt="Shadow Boxing" loading="eager">
+                </button>
+                <button type="button" class="gh-arc-card" data-open-idx="2" aria-label="Lihat foto Preparation">
+                    <img src="assets/images/gallery-3.jpg" alt="Preparation" loading="eager">
+                </button>
+                <button type="button" class="gh-arc-card" data-open-idx="3" aria-label="Lihat foto Medics">
+                    <img src="assets/images/gallery-4.jpg" alt="Medics" loading="eager">
+                </button>
+                <button type="button" class="gh-arc-card" data-open-idx="4" aria-label="Lihat foto The Ring">
+                    <img src="assets/images/gallery-5.jpg" alt="The Ring" loading="eager">
+                </button>
+                <button type="button" class="gh-arc-card" data-open-idx="5" aria-label="Lihat foto Fighter Faceoff">
+                    <img src="assets/images/gallery-6.jpg" alt="Fighter Faceoff" loading="eager">
+                </button>
+                <button type="button" class="gh-arc-card" data-open-idx="6" aria-label="Lihat foto Victory Celebration">
+                    <img src="assets/images/gallery-7.jpg" alt="Victory Celebration" loading="eager">
+                </button>
+            </div>
+        </div>
+
+        <!-- Tombol Kecil Geser Kiri/Kanan + Indikator -->
+        <div class="gh-arc-nav" id="ghArcNav" aria-label="Kontrol geser sorotan foto">
+            <button type="button" class="gh-arc-nav-btn" id="ghArcPrev" aria-label="Foto sebelumnya">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+            </button>
+            <span class="gh-arc-counter" id="ghArcCounter" aria-live="polite">01 / 07</span>
+            <button type="button" class="gh-arc-nav-btn" id="ghArcNext" aria-label="Foto berikutnya">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </button>
+        </div>
     </header>
 
-    <main class="gallery-container max-width">
-        <div class="main-gallery-grid reveal">
-            
-            <div class="g-card grid-w-6">
-                <img src="assets/images/gallery-1.jpg" alt="Main Event Fight">
+    <!-- MAIN GALLERY BOARD: RIGID CROPPED GRID (21 FOTO / 7 BARIS x 3) -->
+    <main class="gallery-board" id="galleryBoard">
+        <div class="gallery-wrap">
+            <div class="gallery-board-head reveal">
+                <div class="gallery-board-title-row">
+                    <span class="gallery-head-dash" aria-hidden="true"></span>
+                    <h2 class="gallery-board-title">Gallery</h2>
+                </div>
+                <span class="gallery-count-label" id="galleryShowingCount">21 Foto</span>
             </div>
 
-            <div class="g-card grid-w-6">
-                <img src="assets/images/gallery-2.jpg" alt="Shadow Boxing">
-            </div>
+            <div class="main-gallery-grid" id="mainGalleryGrid">
+                <!-- Baris 1 (3 | 5 | 4) -->
+                <figure class="g-card" data-title="Main Event Fight">
+                    <img src="assets/images/gallery-1.jpg" alt="Main Event Fight" loading="lazy">
+                    <figcaption class="g-caption">Main Event Fight</figcaption>
+                </figure>
+                <figure class="g-card" data-title="Shadow Boxing">
+                    <img src="assets/images/gallery-2.jpg" alt="Shadow Boxing" loading="lazy">
+                    <figcaption class="g-caption">Shadow Boxing</figcaption>
+                </figure>
+                <figure class="g-card" data-title="Preparation">
+                    <img src="assets/images/gallery-3.jpg" alt="Preparation" loading="lazy">
+                    <figcaption class="g-caption">Preparation</figcaption>
+                </figure>
 
-            <div class="g-card grid-w-4">
-                <img src="assets/images/gallery-3.jpg" alt="Preparation">
-            </div>
+                <!-- Baris 2 (5 | 4 | 3) -->
+                <figure class="g-card" data-title="Medics">
+                    <img src="assets/images/gallery-4.jpg" alt="Medics" loading="lazy">
+                    <figcaption class="g-caption">Medics</figcaption>
+                </figure>
+                <figure class="g-card" data-title="The Ring">
+                    <img src="assets/images/gallery-5.jpg" alt="The Ring" loading="lazy">
+                    <figcaption class="g-caption">The Ring</figcaption>
+                </figure>
+                <figure class="g-card" data-title="Fighter Faceoff">
+                    <img src="assets/images/gallery-6.jpg" alt="Fighter Faceoff" loading="lazy">
+                    <figcaption class="g-caption">Fighter Faceoff</figcaption>
+                </figure>
 
-            <div class="g-card grid-w-4">
-                <img src="assets/images/gallery-4.jpg" alt="Medics">
-            </div>
+                <!-- Baris 3 (4 | 3 | 5) -->
+                <figure class="g-card" data-title="Victory Celebration">
+                    <img src="assets/images/gallery-7.jpg" alt="Victory Celebration" loading="lazy">
+                    <figcaption class="g-caption">Victory Celebration</figcaption>
+                </figure>
+                <!-- Foto 08: ganti src ke assets/images/gallery-8.jpg -->
+                <figure class="g-card" data-title="Hand Wrapping">
+                    <img src="assets/images/gallery-3.jpg" alt="Hand Wrapping" loading="lazy">
+                    <figcaption class="g-caption">Hand Wrapping</figcaption>
+                </figure>
+                <!-- Foto 09: ganti src ke assets/images/gallery-9.jpg -->
+                <figure class="g-card" data-title="Arena Atmosphere">
+                    <img src="assets/images/gallery-5.jpg" alt="Arena Atmosphere" loading="lazy">
+                    <figcaption class="g-caption">Arena Atmosphere</figcaption>
+                </figure>
 
-            <div class="g-card grid-w-4">
-                <img src="assets/images/gallery-5.jpg" alt="The Ring">
-            </div>
+                <!-- Baris 4 (3 | 5 | 4) -->
+                <!-- Foto 10: ganti src ke assets/images/gallery-10.jpg -->
+                <figure class="g-card" data-title="Corner Check">
+                    <img src="assets/images/gallery-4.jpg" alt="Corner Check" loading="lazy">
+                    <figcaption class="g-caption">Corner Check</figcaption>
+                </figure>
+                <!-- Foto 11: ganti src ke assets/images/gallery-11.jpg -->
+                <figure class="g-card" data-title="Exchange">
+                    <img src="assets/images/gallery-1.jpg" alt="Exchange" loading="lazy">
+                    <figcaption class="g-caption">Exchange</figcaption>
+                </figure>
+                <!-- Foto 12: ganti src ke assets/images/gallery-12.jpg -->
+                <figure class="g-card" data-title="Tunnel Walk">
+                    <img src="assets/images/gallery-2.jpg" alt="Tunnel Walk" loading="lazy">
+                    <figcaption class="g-caption">Tunnel Walk</figcaption>
+                </figure>
 
-            <div class="g-card grid-w-8">
-                <img src="assets/images/gallery-6.jpg" alt="Fighter Faceoff">
-            </div>
+                <!-- Baris 5 (5 | 4 | 3) -->
+                <!-- Foto 13: ganti src ke assets/images/gallery-13.jpg -->
+                <figure class="g-card" data-title="Staredown">
+                    <img src="assets/images/gallery-6.jpg" alt="Staredown" loading="lazy">
+                    <figcaption class="g-caption">Staredown</figcaption>
+                </figure>
+                <!-- Foto 14: ganti src ke assets/images/gallery-14.jpg -->
+                <figure class="g-card" data-title="Final Bell">
+                    <img src="assets/images/gallery-7.jpg" alt="Final Bell" loading="lazy">
+                    <figcaption class="g-caption">Final Bell</figcaption>
+                </figure>
+                <!-- Foto 15: ganti src ke assets/images/gallery-15.jpg -->
+                <figure class="g-card" data-title="Red Corner">
+                    <img src="assets/images/gallery-3.jpg" alt="Red Corner" loading="lazy">
+                    <figcaption class="g-caption">Red Corner</figcaption>
+                </figure>
 
-            <div class="g-card grid-w-4">
-                <img src="assets/images/gallery-7.jpg" alt="Victory Celebration">
-            </div>
+                <!-- Baris 6 (4 | 3 | 5) -->
+                <!-- Foto 16: ganti src ke assets/images/gallery-16.jpg -->
+                <figure class="g-card" data-title="Warm Up Drills">
+                    <img src="assets/images/gallery-2.jpg" alt="Warm Up Drills" loading="lazy">
+                    <figcaption class="g-caption">Warm Up Drills</figcaption>
+                </figure>
+                <!-- Foto 17: ganti src ke assets/images/gallery-17.jpg -->
+                <figure class="g-card" data-title="Safety Brief">
+                    <img src="assets/images/gallery-4.jpg" alt="Safety Brief" loading="lazy">
+                    <figcaption class="g-caption">Safety Brief</figcaption>
+                </figure>
+                <!-- Foto 18: ganti src ke assets/images/gallery-18.jpg -->
+                <figure class="g-card" data-title="Main Stage">
+                    <img src="assets/images/gallery-5.jpg" alt="Main Stage" loading="lazy">
+                    <figcaption class="g-caption">Main Stage</figcaption>
+                </figure>
 
+                <!-- Baris 7 (3 | 5 | 4) -->
+                <!-- Foto 19: ganti src ke assets/images/gallery-19.jpg -->
+                <figure class="g-card" data-title="Respect">
+                    <img src="assets/images/gallery-7.jpg" alt="Respect" loading="lazy">
+                    <figcaption class="g-caption">Respect</figcaption>
+                </figure>
+                <!-- Foto 20: ganti src ke assets/images/gallery-20.jpg -->
+                <figure class="g-card" data-title="Head to Head">
+                    <img src="assets/images/gallery-6.jpg" alt="Head to Head" loading="lazy">
+                    <figcaption class="g-caption">Head to Head</figcaption>
+                </figure>
+                <!-- Foto 21: ganti src ke assets/images/gallery-21.jpg -->
+                <figure class="g-card" data-title="Round One">
+                    <img src="assets/images/gallery-1.jpg" alt="Round One" loading="lazy">
+                    <figcaption class="g-caption">Round One</figcaption>
+                </figure>
+            </div>
         </div>
     </main>
 
-    <!-- LIGHTBOX (dikontrol oleh js/core/global.js) -->
-    <div id="lightbox" class="lightbox">
+    <!-- BOTTOM CTA BAND -->
+    <section class="gallery-cta-band">
+        <div class="gallery-wrap">
+            <div class="gallery-cta-inner reveal">
+                <div class="gallery-cta-copy">
+                  
+                    <h2 class="gallery-cta-title">Siap Untuk Vol.5?</h2>
+                    <p class="gallery-cta-desc">Jangan cuma lihat dari layar. Datang langsung ke arena dan jadi bagian dari sejarah berikutnya.</p>
+                </div>
+                <div class="gallery-cta-actions">
+                    <a href="matches.html" class="gallery-cta-btn">Lihat Match</a>
+                    <a href="tiket.html" class="gallery-cta-btn is-ghost">Beli Tiket</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- LIGHTBOX (dikontrol oleh js/core/global.js + caption sinkron) -->
+    <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Pratinjau foto galeri">
         <button class="lightbox-close" aria-label="Tutup">&times;</button>
         <button class="lightbox-prev" aria-label="Sebelumnya">&lsaquo;</button>
         <img id="lightbox-img" src="" alt="Pratinjau galeri">
         <button class="lightbox-next" aria-label="Selanjutnya">&rsaquo;</button>
+        <div class="lightbox-caption" id="lightboxCaption" aria-live="polite">
+            <span class="lightbox-counter" id="lightboxCounter">01 / 21</span>
+            <span class="lightbox-title" id="lightboxTitle">Main Event Fight</span>
+        </div>
     </div>
 
     <footer class="footer-modern">
-    <div class="footer-max-w">
-        
-        <!-- Main Footer Content -->
-        <div class="footer-main-grid">
-            <!-- Brand Column -->
-            <div class="footer-brand-side">
-                <a href="index.html" class="footer-logo">TUMBUK SISWA</a>
-                <p class="footer-brand-desc">
-                    Platform manajemen olahraga tarung pelajar berprestasi, aman, legal, dan menjunjung tinggi kehormatan olahraga.
-                </p>
-                <!-- Tombol Download / Aksi (Opsional, Meniru Mac Download Button di Referensi) -->
-        
+        <div class="footer-max-w">
+            <div class="footer-main-grid">
+                <div class="footer-brand-side">
+                    <a href="index.html" class="footer-logo">TUMBUK SISWA</a>
+                    <p class="footer-brand-desc">
+                        Platform manajemen olahraga tarung pelajar berprestasi, aman, legal, dan menjunjung tinggi kehormatan olahraga.
+                    </p>
+                </div>
+
+                <div class="footer-links-side">
+                    <div class="footer-col-nav">
+                        <h4>Company</h4>
+                        <ul>
+                            <li><a href="about.html">Tentang Kami</a></li>
+                            <li><a href="#">Aturan Medis</a></li>
+                            <li><a href="#">Kontak</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-col-nav">
+                        <h4>Matches</h4>
+                        <ul>
+                            <li><a href="matches.html">Jadwal Vol.5</a></li>
+                            <li><a href="#">Arsip Match</a></li>
+                            <li><a href="tiket.html">Beli Tiket</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-col-nav">
+                        <h4>Socials</h4>
+                        <ul>
+                            <li><a href="#">Instagram</a></li>
+                            <li><a href="#">YouTube</a></li>
+                            <li><a href="#">TikTok</a></li>
+                        </ul>
+                    </div>
+                </div>
             </div>
 
-            <!-- Links Columns -->
-            <div class="footer-links-side">
-                <div class="footer-col-nav">
-                    <h4>Company</h4>
-                    <ul>
-                        <li><a href="about.html">Tentang Kami</a></li>
-                        <li><a href="#">Aturan Medis</a></li>
-                        <li><a href="#">Kontak</a></li>
-                    </ul>
-                </div>
-                <div class="footer-col-nav">
-                    <h4>Matches</h4>
-                    <ul>
-                        <li><a href="matches.html">Jadwal Vol.4</a></li>
-                        <li><a href="#">Arsip Match</a></li>
-                        <li><a href="tiket.html">Beli Tiket</a></li>
-                    </ul>
-                </div>
-                <div class="footer-col-nav">
-                    <h4>Socials</h4>
-                    <ul>
-                        <li><a href="#">Instagram</a></li>
-                        <li><a href="#">YouTube</a></li>
-                        <li><a href="#">TikTok</a></li>
-                    </ul>
-                </div>
+            <div class="footer-meta-row">
+                <p class="copyright">&copy; 2026 Tumbuk Siswa. All rights reserved.</p>
+                <p class="credits">Built with &#10084;&#65039; by GNZX Studio</p>
             </div>
         </div>
 
-        <!-- Middle Info / Copyright Section -->
-        <div class="footer-meta-row">
-            <p class="copyright">© 2026 Tumbuk Siswa. All rights reserved.</p>
-            <p class="credits">Built with ❤️ by GNZX Studio</p>
+        <div class="footer-giant-bg-text">
+            <span>Tumbuksiswa</span>
         </div>
+    </footer>
 
-    </div>
-
-    <!-- Giant Background Text (Efek Teks Besar di Belakang) -->
-    <div class="footer-giant-bg-text">
-        <span>Tumbuksiswa</span>
-    </div>
-</footer>
-
+    <script src="js/core/config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/core/supabase-client.js"></script>
     <script src="js/core/global.js"></script>
+
+    <script src="js/pages/gallery-gallery.js"></script>
 </body>
 </html>

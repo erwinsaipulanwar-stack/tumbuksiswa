@@ -1,86 +1,683 @@
 /* ==========================================================================
-   GALLERY PAGE STYLING
+   GALLERY PAGE STYLING — 3D CURVED HERO (LOOP) + RIGID EDITORIAL GRID
    Mengandalkan css/base/style.css dan css/components/navbar.css.
    ========================================================================== */
 
-/* GALLERY HEADER */
-.gallery-header {
-    padding-top: 80px;
-    padding-bottom: 48px;
+/* 01. CONTAINER & UTILITY */
+.gallery-wrap {
+    position: relative;
+    z-index: 2;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 0 clamp(18px, 3.6vw, 48px);
 }
 
-/* PREMIUM GRID SYSTEM */
-.gallery-container {
-    padding-bottom: 128px;
+.gallery-eyebrow {
+    display: block;
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: var(--red);
+    text-transform: uppercase;
+}
+
+/* 02. HERO HEADER (CENTERED + INFINITE 3D CONCAVE ARC) */
+html body > header.gallery-hero {
+    position: relative;
+    background: var(--bg);
+    padding: clamp(114px, 10.5vw, 148px) 0 clamp(30px, 4vw, 52px) !important;
+    overflow: hidden;
+    border-bottom: none;
+}
+
+.gh-grid-lines {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 88% 82% at 50% 34%, rgba(0, 0, 0, 1) 0%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 88% 82% at 50% 34%, rgba(0, 0, 0, 1) 0%, transparent 100%);
+}
+
+.gh-glow {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse 46% 42% at 50% 28%, rgba(205, 1, 0, 0.22) 0%, transparent 72%),
+        radial-gradient(ellipse 75% 38% at 50% 82%, rgba(205, 1, 0, 0.14) 0%, transparent 76%);
+}
+
+/* Fade bawah menyatu mulus ke .gallery-board (#050505) */
+.gh-fade-bottom {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: clamp(64px, 8vw, 112px);
+    z-index: 3;
+    pointer-events: none;
+    background: linear-gradient(
+        to bottom,
+        rgba(5, 5, 5, 0) 0%,
+        rgba(5, 5, 5, 0.65) 60%,
+        #050505 100%
+    );
+}
+
+.gh-head {
+    position: relative;
+    z-index: 4;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 0 24px;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(16px);
+    animation: fade-up 0.65s 0.08s ease forwards;
+}
+
+.gh-eyebrow {
+    display: inline-block;
+    margin-bottom: 12px;
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    color: rgba(255, 255, 255, 0.56);
+    text-transform: uppercase;
+}
+
+.gh-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(54px, 7.6vw, 108px);
+    font-weight: 400;
+    line-height: 0.86;
+    letter-spacing: 1.4px;
+    color: #ffffff;
+    text-transform: uppercase;
+    text-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+.gh-title span {
+    display: block;
+    background: linear-gradient(180deg, #ff342e 10%, #CD0100 94%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.gh-desc {
+    max-width: 480px;
+    margin: 18px auto 26px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.66);
+}
+
+.gh-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 26px;
+    border-radius: 999px;
+    background: rgba(14, 8, 8, 0.88);
+    border: 1px solid rgba(205, 1, 0, 0.52);
+    color: #ffffff;
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    box-shadow: 0 0 28px rgba(205, 1, 0, 0.22);
+    transition: background-color 0.22s ease, border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.gh-cta:hover {
+    background: var(--red);
+    border-color: var(--red);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(205, 1, 0, 0.45);
+}
+
+/* 3D Concave Arc Stage (posisi & sudut tiap kartu diatur presisi oleh JS) */
+.gh-arc-stage {
+    --arc-w: clamp(134px, 13.8vw, 220px);
+    --arc-h: calc(var(--arc-w) * 1.3333);
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    perspective: 1050px;
+    perspective-origin: 50% 50%;
+    padding: clamp(22px, 3vw, 36px) 0 clamp(8px, 1.5vw, 18px);
+    overflow: hidden;
+    touch-action: pan-y;
+    opacity: 0;
+    transform: translateY(18px);
+    animation: fade-up 0.75s 0.2s ease forwards;
+}
+
+.gh-arc-track {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: calc(var(--arc-h) * 1.32);
+    transform-style: preserve-3d;
+}
+
+.gh-arc-card {
+    position: absolute;
+    width: var(--arc-w);
+    height: var(--arc-h);
+    padding: 0;
+    margin: 0;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    overflow: hidden;
+    background: #111111;
+    cursor: pointer;
+    transform-origin: 50% 50%;
+    backface-visibility: hidden;
+    box-shadow: 0 22px 46px rgba(0, 0, 0, 0.72);
+    will-change: transform, opacity;
+    transition:
+        transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.45s ease,
+        border-color 0.28s ease,
+        box-shadow 0.28s ease;
+}
+
+/* Dipakai sesaat oleh JS saat kartu muter balik dari ujung kiri ke kanan (tak terlihat) */
+.gh-arc-card.is-instant {
+    transition: none !important;
+}
+
+.gh-arc-card img {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center 22%;
+    border-radius: 0 !important;
+    filter: contrast(1.06) brightness(0.92);
+    pointer-events: none;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+}
+
+@media (hover: hover) {
+    .gh-arc-card:hover {
+        border-color: rgba(205, 1, 0, 0.72);
+        box-shadow: 0 28px 54px rgba(0, 0, 0, 0.85), 0 0 26px rgba(205, 1, 0, 0.24);
+    }
+
+    .gh-arc-card:hover img {
+        transform: scale(1.06);
+        filter: contrast(1.08) brightness(1.02);
+    }
+}
+
+/* Tombol kecil geser kiri/kanan + indikator angka di bawah lengkungan */
+.gh-arc-nav {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 6px;
+}
+
+.gh-arc-nav-btn {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(12, 12, 12, 0.78);
+    color: rgba(255, 255, 255, 0.88);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.gh-arc-nav-btn:hover {
+    background: var(--red);
+    border-color: var(--red);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.gh-arc-nav-btn:active {
+    transform: scale(0.92);
+}
+
+.gh-arc-counter {
+    min-width: 52px;
+    text-align: center;
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.14em;
+    color: rgba(255, 255, 255, 0.56);
+    user-select: none;
+}
+
+/* 03. MAIN GALLERY BOARD (RIGID CROP GRID) */
+html body > main.gallery-board {
+    position: relative;
+    background: #050505;
+    padding: clamp(56px, 6.5vw, 92px) 0 clamp(84px, 9.5vw, 128px);
+    scroll-margin-top: 72px;
+}
+
+.gallery-board-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px 32px;
+    margin-bottom: clamp(24px, 3vw, 34px);
+}
+
+.gallery-board-title-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.gallery-head-dash {
+    width: 30px;
+    height: 1.5px;
+    background: rgba(255, 255, 255, 0.78);
+    flex-shrink: 0;
+}
+
+.gallery-board-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(28px, 3vw, 38px);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    color: #ffffff;
+    text-transform: uppercase;
+}
+
+.gallery-count-label {
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.16em;
+    color: rgba(255, 255, 255, 0.46);
+    text-transform: uppercase;
+    white-space: nowrap;
 }
 
 .main-gallery-grid {
     display: grid;
-    grid-template-columns: repeat(12, 1fr);
-    gap: 24px;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 12px;
 }
 
-.g-card {
+.gallery-board .g-card {
     position: relative;
-    border: 1px solid var(--bg-light);
-    border-radius: 28px;
+    margin: 0;
+    padding: 0;
+    height: clamp(220px, 21vw, 290px);
+    border: none;
+    border-radius: 0 !important;
     overflow: hidden;
-    background-color: var(--bg-dark);
-    aspect-ratio: 1 / 1;
-    cursor: pointer;
+    background: #101010;
+    cursor: zoom-in;
 }
 
-.grid-w-4 { grid-column: span 4; }
-.grid-w-6 { grid-column: span 6; aspect-ratio: 16 / 10; }
-.grid-w-8 { grid-column: span 8; aspect-ratio: 16 / 9; }
+.main-gallery-grid > .g-card:nth-child(9n + 1) { grid-column: span 3; }
+.main-gallery-grid > .g-card:nth-child(9n + 2) { grid-column: span 5; }
+.main-gallery-grid > .g-card:nth-child(9n + 3) { grid-column: span 4; }
 
-.g-card:hover img {
-    transform: scale(1.03);
-    filter: grayscale(40%) contrast(115%);
+.main-gallery-grid > .g-card:nth-child(9n + 4) { grid-column: span 5; }
+.main-gallery-grid > .g-card:nth-child(9n + 5) { grid-column: span 4; }
+.main-gallery-grid > .g-card:nth-child(9n + 6) { grid-column: span 3; }
+
+.main-gallery-grid > .g-card:nth-child(9n + 7) { grid-column: span 4; }
+.main-gallery-grid > .g-card:nth-child(9n + 8) { grid-column: span 3; }
+.main-gallery-grid > .g-card:nth-child(9n + 9) { grid-column: span 5; }
+
+.gallery-board .g-card img {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center 24%;
+    border-radius: 0 !important;
+    filter: contrast(1.04) brightness(0.95);
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
 }
 
-.g-card:hover {
-    border-color: rgba(205, 1, 0, 0.4);
-}
-
-.g-overlay {
+.gallery-board .g-card::after {
+    content: '';
     position: absolute;
-    inset: 0;
-    background: linear-gradient(to top, rgba(6, 6, 6, 0.95) 5%, rgba(6, 6, 6, 0.4) 50%, transparent 100%);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 46%;
+    background: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.8) 0%,
+        rgba(0, 0, 0, 0.3) 48%,
+        transparent 100%
+    );
+    pointer-events: none;
+    z-index: 1;
+}
+
+.g-caption {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 12px;
+    z-index: 2;
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    line-height: 1.25;
+    color: rgba(255, 255, 255, 0.94);
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+    pointer-events: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@media (hover: hover) {
+    .gallery-board .g-card:hover img {
+        transform: scale(1.045);
+        filter: contrast(1.08) brightness(1.03);
+    }
+}
+
+/* 04. LIGHTBOX */
+.lightbox img {
+    border-radius: 0 !important;
+    border: none;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8);
+}
+
+.lightbox-close,
+.lightbox-prev,
+.lightbox-next {
+    border-radius: 2px !important;
+}
+
+.lightbox-caption {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
     display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    padding: 32px;
-    opacity: 0;
-    transition: opacity 0.3s ease;
+    align-items: baseline;
+    gap: 14px;
+    padding: 8px 18px;
+    background: rgba(8, 8, 8, 0.84);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    pointer-events: none;
+    white-space: nowrap;
 }
 
-.g-card:hover .g-overlay {
-    opacity: 1;
+.lightbox-counter {
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.14em;
+    color: var(--red);
 }
 
-.g-tag {
-    font-size: 10px;
-    font-weight: 700;
-    text-transform: uppercase;
-    color: var(--accent);
-    letter-spacing: 1px;
-    margin-bottom: 6px;
-}
-
-.g-overlay h3 {
+.lightbox-title {
     font-family: var(--font-display);
-    font-size: 20px;
+    font-size: 17px;
+    letter-spacing: 0.8px;
+    color: #ffffff;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
-    line-height: 1.2;
 }
 
-/* RESPONSIVE DESIGN */
+/* 05. BOTTOM CTA BAND */
+.gallery-cta-band {
+    position: relative;
+    background: linear-gradient(180deg, #050505 0%, #090505 100%);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding: clamp(68px, 8vw, 108px) 0;
+}
+
+.gallery-cta-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px 48px;
+    flex-wrap: wrap;
+}
+
+.gallery-cta-copy {
+    max-width: 540px;
+}
+
+.gallery-cta-title {
+    margin: 8px 0 10px;
+    font-family: var(--font-display);
+    font-size: clamp(40px, 5.4vw, 72px);
+    font-weight: 400;
+    line-height: 0.9;
+    letter-spacing: 1px;
+    color: #ffffff;
+    text-transform: uppercase;
+}
+
+.gallery-cta-desc {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.64);
+}
+
+.gallery-cta-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.gallery-cta-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 32px;
+    background: var(--red);
+    color: #ffffff;
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: 1px solid var(--red);
+    border-radius: 2px;
+    transition: background-color 0.22s ease, border-color 0.22s ease, transform 0.22s ease;
+}
+
+.gallery-cta-btn:hover {
+    background: #ff2121;
+    border-color: #ff2121;
+    transform: translateY(-2px);
+}
+
+.gallery-cta-btn.is-ghost {
+    background: transparent;
+    border-color: rgba(255, 255, 255, 0.24);
+}
+
+.gallery-cta-btn.is-ghost:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: #ffffff;
+}
+
+/* 06. FOOTER TUNE-UPS */
+.footer-modern .footer-col-nav h4 {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-main);
+    margin-bottom: 16px;
+}
+
+.footer-modern .copyright,
+.footer-modern .credits {
+    color: rgba(255, 255, 255, 0.74);
+}
+
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS
+   ========================================================================== */
+
 @media (max-width: 1024px) {
-    .main-gallery-grid { gap: 16px; }
-    .grid-w-4, .grid-w-6, .grid-w-8 { grid-column: span 6; aspect-ratio: 1 / 1; }
+    .gh-arc-stage {
+        --arc-w: clamp(120px, 16vw, 172px);
+    }
+
+    .main-gallery-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .main-gallery-grid > .g-card:nth-child(n) {
+        grid-column: span 1;
+    }
+
+    .gallery-board .g-card {
+        height: 240px;
+    }
+
+    .main-gallery-grid > .g-card:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+        height: 290px;
+    }
 }
 
+@media (max-width: 768px) {
+    html body > header.gallery-hero {
+        padding: 100px 0 26px !important;
+    }
 
+    .gh-title {
+        font-size: clamp(46px, 14vw, 68px);
+    }
 
+    .gh-desc {
+        font-size: 13.5px;
+    }
+
+    .gh-arc-stage {
+        --arc-w: clamp(156px, 48vw, 210px);
+        padding: 18px 0 8px;
+    }
+
+    .gh-arc-card {
+        border-radius: 12px;
+    }
+
+    .gh-arc-nav {
+        margin-top: 10px;
+    }
+
+    .gh-arc-nav-btn {
+        width: 40px;
+        height: 40px;
+    }
+
+    .gh-fade-bottom {
+        display: none;
+    }
+
+    html body > main.gallery-board {
+        padding: 36px 0 72px;
+    }
+
+    .gallery-board-head {
+        margin-bottom: 18px;
+    }
+
+    .main-gallery-grid {
+        gap: 8px;
+    }
+
+    .gallery-board .g-card {
+        height: 185px;
+    }
+
+    .main-gallery-grid > .g-card:last-child:nth-child(odd) {
+        height: 215px;
+    }
+
+    .g-caption {
+        left: 10px;
+        right: 10px;
+        bottom: 9px;
+        font-size: 12px;
+    }
+
+    .gallery-cta-inner {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .gallery-cta-actions {
+        width: 100%;
+    }
+
+    .gallery-cta-btn {
+        flex: 1 1 150px;
+    }
+
+    .lightbox-caption {
+        bottom: 16px;
+        padding: 6px 14px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gh-head,
+    .gh-arc-stage {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .gh-arc-card,
+    .gh-arc-card img,
+    .gh-arc-nav-btn,
+    .gallery-board .g-card img,
+    .gh-cta,
+    .gallery-cta-btn {
+        transition: none !important;
+    }
+}
